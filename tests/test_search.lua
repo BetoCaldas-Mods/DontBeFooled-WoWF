@@ -1,0 +1,35 @@
+local ns = T.ns({ "Core/Search.lua" })
+local S = ns.Search
+
+T.test("search: normalize lowercases and strips Portuguese accents", function()
+	T.eq(S.Normalize("Braçadeiras ÁÉÍÓÚÃÕÂÊÔ"), "bracadeiras aeiouaoaeo")
+	T.eq(S.Normalize("àèìòù äëïöü ç"), "aeiou aeiou c")
+end)
+
+T.test("search: every word must appear in name or description", function()
+	T.eq(S.Matches("vigor braç", "Encantamento de Vigor - Braçadeiras", ""), true)
+	T.eq(S.Matches("agilidade", "Encantamento de Vigor - Braçadeiras", "Aumenta o Vigor em 1."), false)
+	T.eq(S.Matches("aumenta", "X", "Aumenta o Vigor em 1."), true)
+	T.eq(S.Matches("vigor aumenta", "Encantamento de Vigor", "Aumenta em 1."), true)
+	T.eq(S.Matches("", "X", ""), true)
+	T.eq(S.Matches("   ", "X", nil), true)
+	T.eq(S.Matches("x", nil, nil), false)
+	-- English name as a third source; words may mix languages
+	T.eq(S.Matches("crusader", "Encantar Arma - Cruzado", "", "Enchant Weapon - Crusader"), true)
+	T.eq(S.Matches("arma crusader", "Encantar Arma - Cruzado", "", "Enchant Weapon - Crusader"), true)
+	T.eq(S.Matches("crusader", "Encantar Arma - Cruzado", "", nil), false)
+end)
+
+T.test("search: special characters in the query are plain text", function()
+	T.eq(S.Matches("+5", "Encantamento - +5 Agilidade", ""), true)
+	T.eq(S.Matches("(", "Sem parênteses", ""), false)
+end)
+
+T.test("search: short name drops the slot and the enchant prefix", function()
+	T.eq(S.ShortName("Encantamento Reduzido de Vigor - Braçadeiras"), "Reduzido de Vigor")
+	T.eq(S.ShortName("Encantamento de Vigor - Braçadeiras"), "Vigor")
+	T.eq(S.ShortName("Enchant Bracer - Minor Stamina"), "Minor Stamina")
+	T.eq(S.ShortName("Sem traço"), "Sem traço")
+	T.eq(S.ShortName("Armschiene - Schwache Ausdauer"), "Armschiene - Schwache Ausdauer")
+	T.eq(S.ShortName(nil), "")
+end)

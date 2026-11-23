@@ -1,0 +1,9 @@
+{
+  "name": "dontbefooled-tools",
+  "private": true,
+  "description": "Dev tools for the Don't Be Fooled addon: data generator and Lua test runner.",
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "fengari": "0.1.4"
+  }
+}

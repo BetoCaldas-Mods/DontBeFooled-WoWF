@@ -1,0 +1,64 @@
+local ADDON, ns = ...
+
+ns.NAME = "Don't Be Fooled"
+
+-- Interface text in English. Other game languages override it from Locales\*.lua; a text a language
+-- lacks stays in English.
+local L = {
+	MISSING = "short", ESTIMATE = "estimate", INCOMPLETE = "incomplete", HAVE_ENOUGH = "have it",
+	NO_PRICE = "no price", FORMULA = "Formula", TOTAL = "Total", AGO = "%d min ago", JUST_NOW = "just now",
+	TAB_ENCHANTS = "Enchants", TAB_LIST = "My list (%d)", SEARCH_HINT = "Search name or description",
+	SEARCH_LIST = "Search list", CLEAR = "Clear", ENCHANTS = "Enchants", REAGENTS = "Reagents",
+	OPEN_AH = "Open the auction house", SEARCH_THIS = "Search this enchant", ADD = "Add to my list",
+	IN_LIST = "In my list (click to remove)", REMOVE = "Remove", HAVE = "%d · have %d",
+	OWNED_TIP = "This character: %d · Other characters: %d", FORMULAS_FOOTER = "Formulas are not in the total · %s if you buy them",
+	REPLACED = "%s left your list (%s).", EMPTY_LIST = "Add enchants with the + button.", SEARCHING = "Searching %d/%d…",
+	NO_SOURCE = "No price source: install TradeSkillMaster.",
+	PRICE_SHOW = "TSM price: %s  (change with /dbf price <expression>)", PRICE_INVALID = "Invalid TSM price: %s",
+	SEARCH_ENGLISH_TIP = "Also search enchants by their English name",
+	MINIMAP_LEFT = "Click: open or close", MINIMAP_RIGHT = "Right click: my list", MINIMAP_DRAG = "Drag: move",
+	MINIMAP_HIDDEN = "Minimap button hidden (/dbf minimap shows it again).", MINIMAP_SHOWN = "Minimap button shown.",
+	CAT_INVTYPE_WRIST = "Bracers", CAT_INVTYPE_HAND = "Gloves", CAT_INVTYPE_CLOAK = "Cloak", CAT_INVTYPE_CHEST = "Chest",
+	CAT_INVTYPE_FEET = "Boots", CAT_INVTYPE_WEAPON = "Weapon", CAT_INVTYPE_2HWEAPON = "Two-hand weapon",
+	CAT_INVTYPE_SHIELD = "Shield", CAT_INVTYPE_HOLDABLE = "Off-hand", CAT_INVTYPE_NECK = "Neck",
+}
+ns.L = L
+
+-- Called by each Locales\<language>.lua: applies its texts when the game runs in one of these locales.
+function ns.AddLocale(locales, texts)
+	local current = GetLocale and GetLocale()
+	for _, locale in ipairs(locales) do
+		if locale == current then
+			for key, text in pairs(texts) do L[key] = text end
+			return
+		end
+	end
+end
+
+-- Category order in the list.
+ns.CATEGORY_ORDER = {
+	"INVTYPE_CLOAK", "INVTYPE_CHEST", "INVTYPE_WRIST", "INVTYPE_HAND", "INVTYPE_FEET",
+	"INVTYPE_WEAPON", "INVTYPE_2HWEAPON", "INVTYPE_SHIELD", "INVTYPE_HOLDABLE", "INVTYPE_NECK",
+}
+
+function ns.Print(msg)
+	print("|cff66ccffDon't Be Fooled:|r " .. msg)
+end
+
+-- Callbacks other modules hang on login (after SavedVariables load).
+ns.onLogin = {}
+
+if CreateFrame then
+	local f = CreateFrame("Frame")
+	f:RegisterEvent("PLAYER_LOGIN")
+	f:SetScript("OnEvent", function()
+		if type(DontBeFooledDB) ~= "table" then DontBeFooledDB = {} end
+		local db = DontBeFooledDB
+		if type(db.list) ~= "table" then db.list = {} end
+		if type(db.priceString) ~= "string" or db.priceString == "" then db.priceString = "first(DBMinBuyout, DBMarket)" end
+		if type(db.searchEnglish) ~= "boolean" then db.searchEnglish = true end
+		db.list = ns.List.Sanitize(db.list)
+		ns.db = db
+		for _, fn in ipairs(ns.onLogin) do fn() end
+	end)
+end

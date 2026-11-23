@@ -1,0 +1,17 @@
+dofile(PROJECT_ROOT .. "/tests/bootstrap.lua")
+
+local suites = { "test_money", "test_search", "test_cost", "test_list", "test_sources", "test_pricing", "test_locales" }
+for _, name in ipairs(suites) do
+	local path = PROJECT_ROOT .. "/tests/" .. name .. ".lua"
+	local chunk = loadfile(path) -- fengari has no io library; a missing suite just isn't loaded
+	if chunk then
+		local ok, err = pcall(chunk)
+		if not ok then
+			T.failed = T.failed + 1
+			print("FAIL  " .. name .. " (load)\n      " .. tostring(err))
+		end
+	end
+end
+
+print(string.format("%d passed, %d failed", T.passed, T.failed))
+return T.failed == 0 and 0 or 1

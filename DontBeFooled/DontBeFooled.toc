@@ -1,0 +1,44 @@
+## Interface: 16001
+## Title: Don't Be Fooled
+## Notes: Every enchant with its reagents, priced listing by listing at the auction house, without the Enchanting profession.
+## Notes-ptBR: Todos os encantamentos com os reagentes, com preço anúncio a anúncio no leilão, sem precisar de Encantamento.
+## Notes-deDE: Alle Verzauberungen mit ihren Reagenzien, Angebot für Angebot im Auktionshaus bepreist, ohne den Beruf Verzauberkunst.
+## Notes-frFR: Tous les enchantements avec leurs composants, prix annonce par annonce à l'hôtel des ventes, sans le métier d'enchanteur.
+## Notes-esES: Todos los encantamientos con sus componentes, con precio anuncio a anuncio en la casa de subastas, sin la profesión de Encantamiento.
+## Notes-esMX: Todos los encantamientos con sus componentes, con precio anuncio a anuncio en la casa de subastas, sin la profesión de Encantamiento.
+## Notes-itIT: Tutti gli incantamenti con i loro reagenti, prezzati inserzione per inserzione alla casa d'aste, senza la professione di Incantamento.
+## Notes-ruRU: Все чары с реагентами и ценами по каждому лоту на аукционе, без профессии наложения чар.
+## Notes-koKR: 마법부여 전문기술 없이 모든 마법부여와 재료를 경매장 매물별 가격으로 보여줍니다.
+## Notes-zhCN: 无需附魔专业，列出所有附魔及其材料，并按拍卖行每条拍卖计算价格。
+## Notes-zhTW: 無需附魔專業，列出所有附魔及其材料，並依拍賣場每筆拍賣計算價格。
+## Version: 0.1.0
+## IconTexture: Interface\AddOns\DontBeFooled\Media\Logo
+## OptionalDeps: TradeSkillMaster
+## SavedVariables: DontBeFooledDB
+
+Core\Init.lua
+Locales\ptBR.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\itIT.lua
+Locales\ruRU.lua
+Locales\koKR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Core\Money.lua
+Core\Search.lua
+Core\Cost.lua
+Core\Pricing.lua
+Core\List.lua
+Data\Enchants.lua
+Sources\Sources.lua
+Sources\TSM.lua
+Core\Recipes.lua
+Core\AuctionSearch.lua
+Core\Debug.lua
+UI\Widgets.lua
+UI\EnchantsTab.lua
+UI\ListTab.lua
+UI\MainWindow.lua
+UI\MinimapButton.lua

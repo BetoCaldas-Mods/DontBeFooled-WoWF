@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Don't Be Fooled logo: a goblin face in front of a gold coin. Original drawing. -->
+  <defs>
+    <radialGradient id="gold" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#fff3a8"/>
+      <stop offset="0.45" stop-color="#f5c542"/>
+      <stop offset="1" stop-color="#b87412"/>
+    </radialGradient>
+    <radialGradient id="skin" cx="45%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#9fd35a"/>
+      <stop offset="0.6" stop-color="#6aa832"/>
+      <stop offset="1" stop-color="#3f7419"/>
+    </radialGradient>
+    <radialGradient id="eye" cx="40%" cy="40%" r="70%">
+      <stop offset="0" stop-color="#fffbd0"/>
+      <stop offset="1" stop-color="#f2c21b"/>
+    </radialGradient>
+    <clipPath id="coinClip"><circle cx="256" cy="256" r="226"/></clipPath>
+  </defs>
+
+  <!-- coin -->
+  <circle cx="256" cy="256" r="236" fill="url(#gold)" stroke="#6e430a" stroke-width="16"/>
+  <circle cx="256" cy="256" r="198" fill="none" stroke="#c98a1c" stroke-width="10"/>
+  <circle cx="256" cy="256" r="198" fill="none" stroke="#ffe58a" stroke-width="3" stroke-dasharray="6 14"/>
+  <path d="M96 170 A190 190 0 0 1 214 76" fill="none" stroke="#fffbe0" stroke-width="12" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- shadow of the head on the coin -->
+  <ellipse cx="266" cy="322" rx="140" ry="150" fill="#5a3606" opacity="0.35" clip-path="url(#coinClip)"/>
+
+  <!-- ears -->
+  <path d="M168 262 L18 176 Q40 250 172 338 Z" fill="url(#skin)" stroke="#1f3a0c" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M160 278 L60 210 Q80 258 164 316 Z" fill="#d98c86" opacity="0.6"/>
+  <path d="M344 262 L494 176 Q472 250 340 338 Z" fill="url(#skin)" stroke="#1f3a0c" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M352 278 L452 210 Q432 258 348 316 Z" fill="#d98c86" opacity="0.6"/>
+  <!-- earring -->
+  <circle cx="70" cy="238" r="16" fill="none" stroke="#f5c542" stroke-width="7"/>
+
+  <!-- head -->
+  <path d="M256 168 C344 168 372 236 366 300 C360 384 314 450 256 454 C198 450 152 384 146 300 C140 236 168 168 256 168 Z"
+        fill="url(#skin)" stroke="#1f3a0c" stroke-width="9"/>
+  <!-- hair tuft -->
+  <path d="M226 176 Q240 132 262 150 Q270 120 292 140 Q300 160 288 178 Z" fill="#2c2a26" stroke="#141310" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- brows -->
+  <path d="M176 248 L244 268 L238 282 L172 262 Z" fill="#1f3a0c"/>
+  <path d="M336 248 L268 268 L274 282 L340 262 Z" fill="#1f3a0c"/>
+  <!-- eyes -->
+  <path d="M186 284 Q214 270 240 290 Q214 310 186 284 Z" fill="url(#eye)" stroke="#1f3a0c" stroke-width="5"/>
+  <circle cx="218" cy="289" r="8" fill="#1a1205"/>
+  <path d="M326 284 Q298 270 272 290 Q298 310 326 284 Z" fill="url(#eye)" stroke="#1f3a0c" stroke-width="5"/>
+  <circle cx="294" cy="289" r="8" fill="#1a1205"/>
+
+  <!-- nose -->
+  <path d="M242 284 C232 326 202 350 222 376 C238 392 274 392 290 376 C310 350 280 326 270 284 Z"
+        fill="#7fbd43" stroke="#1f3a0c" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M232 370 Q242 360 250 374" fill="none" stroke="#1f3a0c" stroke-width="5" stroke-linecap="round"/>
+  <path d="M280 370 Q270 360 262 374" fill="none" stroke="#1f3a0c" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- grin -->
+  <path d="M192 396 Q256 448 320 396 Q256 418 192 396 Z" fill="#3a140c" stroke="#1f3a0c" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M214 404 L224 424 L234 410 Z" fill="#fffbe8"/>
+  <path d="M298 404 L288 424 L278 410 Z" fill="#fffbe8"/>
+</svg>

@@ -1,0 +1,13 @@
+-- Syntax check of every addon file listed in the .toc (does not run them).
+local files = { "Core/Init.lua", "Core/Money.lua", "Core/Search.lua", "Core/Cost.lua", "Core/Pricing.lua", "Core/List.lua",
+	"Data/Enchants.lua", "Sources/Sources.lua", "Sources/TSM.lua", "Core/Recipes.lua", "Core/AuctionSearch.lua",
+	"Core/Debug.lua", "UI/Widgets.lua", "UI/EnchantsTab.lua", "UI/ListTab.lua", "UI/MainWindow.lua",
+	"UI/MinimapButton.lua", "Locales/ptBR.lua", "Locales/deDE.lua", "Locales/frFR.lua", "Locales/esES.lua",
+	"Locales/itIT.lua", "Locales/ruRU.lua", "Locales/koKR.lua", "Locales/zhCN.lua", "Locales/zhTW.lua" }
+local bad = 0
+for _, f in ipairs(files) do
+	local chunk, err = loadfile(PROJECT_ROOT .. "/DontBeFooled/" .. f)
+	if not chunk then bad = bad + 1; print("SYNTAX  " .. err) end
+end
+print(#files .. " files, " .. bad .. " with syntax errors")
+return bad == 0 and 0 or 1

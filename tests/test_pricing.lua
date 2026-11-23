@@ -1,0 +1,96 @@
+local ns = T.ns({ "Core/Money.lua", "Core/Cost.lua", "Core/Pricing.lua" })
+ns.L.NO_PRICE = "sem preço"
+
+local function deps(t)
+	return {
+		owned = function(id) return (t.owned or {})[id] or 0, 0, 0 end,
+		unitPrice = function(id) return (t.price or {})[id] end,
+		search = function(id) return (t.search or {})[id] end,
+	}
+end
+
+T.test("pricing: searched listings give the breakdown and line total", function()
+	local res = ns.Pricing.Reagents({ { itemID = 1, qty = 10 } }, deps({
+		search = { [1] = { time = 100, listings = { { price = 50, qty = 5 }, { price = 55, qty = 2 }, { price = 78, qty = 3 } } } },
+	}))
+	local r = res.rows[1]
+	T.eq(r.toBuy, 10)
+	T.eq(r.breakdown, "5x 50c | 2x 55c | 3x 78c")
+	T.eq(r.total, 594)
+	T.eq(r.estimate, false)
+	T.eq(res.total, 594)
+	T.eq(res.complete, true)
+	T.eq(res.searchedAt, 100)
+end)
+
+T.test("pricing: owned stock is subtracted", function()
+	local res = ns.Pricing.Reagents({ { itemID = 1, qty = 3 } }, deps({ owned = { [1] = 1 }, price = { [1] = 45 } }))
+	T.eq(res.rows[1].owned, 1)
+	T.eq(res.rows[1].toBuy, 2)
+	T.eq(res.rows[1].total, 90)
+	T.eq(res.rows[1].estimate, true)
+	T.eq(res.rows[1].breakdown, "2x 45c")
+end)
+
+T.test("pricing: enough in stock costs nothing", function()
+	local res = ns.Pricing.Reagents({ { itemID = 1, qty = 4 } }, deps({ owned = { [1] = 9 } }))
+	T.eq(res.rows[1].haveEnough, true)
+	T.eq(res.rows[1].total, 0)
+	T.eq(res.complete, true)
+end)
+
+T.test("pricing: no price makes the total incomplete, never zero", function()
+	local res = ns.Pricing.Reagents({ { itemID = 1, qty = 2 }, { itemID = 2, qty = 1 } }, deps({ price = { [2] = 30 } }))
+	T.eq(res.rows[1].total, nil)
+	T.eq(res.rows[1].breakdown, "sem preço")
+	T.eq(res.total, 30)
+	T.eq(res.complete, false)
+end)
+
+T.test("pricing: auction house running out makes it incomplete", function()
+	local res = ns.Pricing.Reagents({ { itemID = 1, qty = 2 } }, deps({
+		search = { [1] = { time = 5, listings = { { price = 4810, qty = 1 } } } },
+	}))
+	T.eq(res.rows[1].breakdown, "1x 48s 10c | faltam 1")
+	T.eq(res.complete, false)
+end)
+
+T.test("pricing: a search that found nothing shows no price, not 0c", function()
+	local res = ns.Pricing.Reagents({ { itemID = 1, qty = 3 } }, deps({ search = { [1] = { time = 5, listings = {} } } }))
+	T.eq(res.rows[1].total, nil)
+	T.eq(res.rows[1].breakdown, "faltam 3")
+	T.eq(res.complete, false)
+	T.eq(res.anyPriced, false)
+end)
+
+T.test("pricing: a failed search falls back to the estimate", function()
+	local res = ns.Pricing.Reagents({ { itemID = 1, qty = 2 } }, deps({
+		price = { [1] = 45 }, search = { [1] = { time = 5, listings = {}, failed = true } },
+	}))
+	T.eq(res.rows[1].estimate, true)
+	T.eq(res.rows[1].total, 90)
+	T.eq(res.searchedAt, nil)
+end)
+
+T.test("pricing: nothing priced is flagged", function()
+	local res = ns.Pricing.Reagents({ { itemID = 1, qty = 2 } }, deps({}))
+	T.eq(res.anyPriced, false)
+	local ok = ns.Pricing.Reagents({ { itemID = 1, qty = 2 } }, deps({ price = { [1] = 1 } }))
+	T.eq(ok.anyPriced, true)
+	local have = ns.Pricing.Reagents({ { itemID = 1, qty = 2 } }, deps({ owned = { [1] = 5 } }))
+	T.eq(have.anyPriced, true)
+end)
+
+T.test("pricing: the oldest search time is reported", function()
+	local res = ns.Pricing.Reagents({ { itemID = 1, qty = 1 }, { itemID = 2, qty = 1 } }, deps({
+		search = { [1] = { time = 200, listings = { { price = 1, qty = 1 } } }, [2] = { time = 150, listings = { { price = 1, qty = 1 } } } },
+	}))
+	T.eq(res.searchedAt, 150)
+end)
+
+T.test("pricing: aggregated map input is sorted by item ID", function()
+	local res = ns.Pricing.Reagents({ [30] = 1, [10] = 2 }, deps({}))
+	T.eq(res.rows[1].itemID, 10)
+	T.eq(res.rows[2].itemID, 30)
+	T.eq(res.rows[1].need, 2)
+end)
