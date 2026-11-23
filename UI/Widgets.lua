@@ -106,6 +106,7 @@ function UI.CreateScrollList(parent)
 			row.left:ClearAllPoints()
 			row.left:SetPoint("TOPLEFT", row, "TOPLEFT", x, -3)
 			row.left:SetPoint("RIGHT", row.right, "LEFT", -6, 0)
+			row.left:SetWordWrap(d.wrap and true or false) -- d.wrap: long text on up to two lines
 			row.left:SetText(d.left or "")
 			row.left:SetFontObject(d.header and "GameFontNormalSmall" or "GameFontHighlightSmall")
 			if d.sub then
@@ -147,6 +148,15 @@ function UI.Ago(t)
 	return string.format(L.AGO, mins)
 end
 
+-- "seen 3 days ago" for a price that is this many seconds old.
+function UI.Seen(seconds)
+	local mins = math.floor(seconds / 60)
+	if mins < 60 then return string.format(L.SEEN_MIN, mins) end
+	local hours = math.floor(mins / 60)
+	if hours < 48 then return string.format(L.SEEN_HOURS, hours) end
+	return string.format(L.SEEN_DAYS, math.floor(hours / 24))
+end
+
 -- Reagent rows (two lines each) plus the Total row, for a priced result from ns.Pricing.Reagents.
 function UI.ReagentDescriptors(priced, indent, out)
 	for _, r in ipairs(priced.rows) do
@@ -166,6 +176,7 @@ function UI.ReagentDescriptors(priced, indent, out)
 			sub = RED .. r.breakdown .. "|r"
 		else
 			sub = r.breakdown .. (r.estimate and (" · " .. L.ESTIMATE) or "")
+				.. (r.priceAge and (" · " .. UI.Seen(r.priceAge)) or "")
 		end
 		out[#out + 1] = {
 			indent = indent, height = sub and 30 or 18,
@@ -175,7 +186,10 @@ function UI.ReagentDescriptors(priced, indent, out)
 				tip:SetItemByID(r.itemID)
 				tip:AddLine(" ")
 				tip:AddLine(string.format(L.OWNED_TIP, r.player or 0, r.alts or 0), 0.8, 0.8, 0.8)
+				if not r.haveEnough then tip:AddLine(L.CLICK_TO_BUY, 0.4, 0.8, 1) end
 			end,
+			-- open this reagent in the auction house's Buy screen, quantity filled in
+			onClick = not r.haveEnough and function() ns.Buy.Start({ { itemID = r.itemID, need = r.need } }) end or nil,
 		}
 	end
 	local note
@@ -191,8 +205,10 @@ function UI.ReagentDescriptors(priced, indent, out)
 		left = "|cffffffff" .. L.TOTAL .. "|r " .. (note or ""),
 		right = priced.anyPriced and UI.Money(priced.total) or (MUTED .. "—|r"),
 	}
-	if not ns.Sources.Get("price") then
-		out[#out + 1] = { indent = indent, height = 18, left = RED .. L.NO_SOURCE .. "|r" }
+	-- without TSM or Auctionator, estimates only come from the player's own past searches
+	local source = ns.Sources.Get("price")
+	if not source or source.name == "DBF" then
+		out[#out + 1] = { indent = indent, height = 30, wrap = true, left = MUTED .. L.NO_SOURCE .. "|r" }
 	end
 	return out
 end

@@ -26,7 +26,7 @@ for locale in pairs(LOCALES) do
 		local L = load(locale)
 		for key, text in pairs(english) do
 			T.eq(type(L[key]), "string", locale .. "." .. key)
-			if key ~= "TOTAL" and key ~= "FORMULA" then
+			if key ~= "TOTAL" and key ~= "FORMULA" and key ~= "BUY_STEP" then -- same in every language
 				T.eq(L[key] ~= text, true, locale .. "." .. key .. " still in English")
 			end
 			T.eq(placeholders(L[key]), placeholders(text), locale .. "." .. key .. " placeholders")

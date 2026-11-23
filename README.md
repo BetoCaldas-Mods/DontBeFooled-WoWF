@@ -8,7 +8,12 @@ every reagent priced listing by listing at the auction house, minus what your ch
 - Every gear enchant, sorted by slot, searchable by name or description (and by English name on other languages).
 - Click an enchant to see its reagents, quantities, prices and total; the formula price is shown apart.
 - Targeted auction house searches (no full scan) with a per-listing breakdown such as `5x 50c | 2x 55c | 3x 78c`.
-- Stock in bags, bank and mail of all characters is subtracted (via TradeSkillMaster).
+- After a search, the reagents open one by one in the auction house's Buy screen with the quantity filled in
+  (a bar with Next in the addon window); clicking a reagent row opens just that one. The Buy click stays yours.
+- Stock in bags, bank and mail of all characters is subtracted: from TradeSkillMaster, or recorded by the addon
+  itself per character (same realm and faction) when TSM is not installed.
+- Price estimates from TradeSkillMaster, then Auctionator, then the addon's own record of its latest searches
+  (shown with how old the price is), so it works with neither installed.
 - "My list": one enchant per slot, searched all at once with reagents added together.
 - Minimap button, 11 languages.
 
@@ -19,7 +24,7 @@ The player-facing description is in [docs/curseforge-description.md](docs/cursef
 Download the release from CurseForge and unzip it into `World of Warcraft\_forever_\Interface\AddOns\`
 (it contains a `DontBeFooled` folder). The repository itself is the addon folder plus dev files (`tools`, `tests`,
 `art`, `docs`) that `.pkgmeta` leaves out of releases.
-TradeSkillMaster is optional but recommended (price estimates and stock count).
+TradeSkillMaster or Auctionator are optional; with neither, prices come from your own searches in the addon.
 
 Commands: `/dbf` (window), `/dbf minimap` (hide/show button), `/dbf price <TSM expression>`.
 

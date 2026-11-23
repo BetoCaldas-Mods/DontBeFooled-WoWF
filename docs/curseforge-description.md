@@ -14,9 +14,10 @@ So I'm letting you in on my little secret. Free of charge. (Don't tell my cousin
 - **One click, real auction prices.** Hit the search button at the auction house and I go check *only* the reagents that enchant needs. No full scan, no waiting all day. And I don't hand you some lazy average. I show you **listing by listing** what you'd really pay:
   `5x 50c | 2x 55c | 3x 78c | Total 5s 94c`
   That's honest math. Rare thing in this town.
+- **And then I walk you to the counter.** Once the prices are in, each reagent opens right in the auction house's Buy screen, **quantity already filled in**. Hit **Next** for the following one. Or click any reagent to jump straight to it. The Buy button? Still yours. I'm helpful, not *that* helpful.
 - **I count what you already have.** Bags, bank and mailbox, on **all your characters**. Got three Illusion Dust sitting on your alt? I knock them off the bill. Why pay twice? That's not business, that's charity.
 - **My list.** Gearing up a whole character? Add the enchants you want, one per slot (you can't put two two-hand enchants on one weapon, genius), and search the entire list in one go. The reagents are added together, so you buy everything in one trip.
-- **Before you even reach the auction house**, you get a price estimate from TradeSkillMaster, so you can plan your robbery... er, *shopping*.
+- **Before you even reach the auction house**, you get a price estimate from TradeSkillMaster or Auctionator, so you can plan your robbery... er, *shopping*. Got neither? I remember what I saw on my last trip to the auction house and tell you how old that price is.
 - **A cute little goblin button by your minimap.** Left click opens the window, right click goes straight to your list, drag it wherever you like.
 
 ## How to use it
@@ -34,7 +35,7 @@ So I'm letting you in on my little secret. Free of charge. (Don't tell my cousin
 
 ## What you need
 
-- **TradeSkillMaster** (recommended). It provides the price estimates and the count of what your characters own. Without it the auction house search still works, you just lose the estimates and the stock count.
+- **Nothing else, really.** **TradeSkillMaster** or **Auctionator** give better estimates if you have one of them. Without TSM I keep track of your characters' stock myself: just log in on each alt once and open its bank and mailbox.
 - An auction house nearby. I can't buy the stuff *for* you. Well, I could, but my fee is 40%.
 
 ## Languages

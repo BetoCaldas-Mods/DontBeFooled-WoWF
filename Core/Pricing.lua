@@ -6,7 +6,8 @@ local Pricing = {}
 ns.Pricing = Pricing
 
 -- reagents: {{itemID=, qty=}...} or an aggregated map { [itemID] = qty } (rows come out sorted by item ID).
--- deps: owned(itemID) -> total, player, alts; unitPrice(itemID) -> copper|nil; search(itemID) -> {listings, time}|nil
+-- deps: owned(itemID) -> total, player, alts; unitPrice(itemID) -> copper|nil, ageSeconds|nil;
+--       search(itemID) -> {listings, time}|nil
 -- Returns { rows = {...}, total = copper, complete = bool, searchedAt = oldest search time|nil, estimate = bool }.
 function Pricing.Reagents(reagents, deps)
 	local list = {}
@@ -35,9 +36,10 @@ function Pricing.Reagents(reagents, deps)
 				if plan.missing > 0 then complete = false end
 				if not searchedAt or found.time < searchedAt then searchedAt = found.time end
 			else
-				local unit = deps.unitPrice(r.itemID)
+				local unit, age = deps.unitPrice(r.itemID)
 				local est = ns.Cost.Estimate(unit, row.toBuy)
 				row.estimate, anyEstimate = true, true
+				row.priceAge = unit and age or nil -- seconds since the price was seen, when the source knows
 				row.total = est.total
 				row.breakdown = unit and (row.toBuy .. "x " .. ns.Money.Format(unit)) or ns.L.NO_PRICE
 				if not est.complete then complete = false end

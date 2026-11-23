@@ -20,10 +20,11 @@ T.test("sources: highest priority available source wins", function()
 	T.eq(S.UnitPrice(1), 7)
 end)
 
-T.test("sources: a source that errors gives no value", function()
+T.test("sources: a source that errors is skipped for the next one", function()
 	S.Register("inventory", { name = "Broken", priority = 1, IsAvailable = function() return true end, GetOwned = function() error("boom") end })
 	S.Register("price", { name = "Broken", priority = 99, IsAvailable = function() return true end, GetUnitPrice = function() error("boom") end })
-	T.eq(S.UnitPrice(1), nil)
+	local price, _, source = S.UnitPrice(1)
+	T.eq(price, 7); T.eq(source.name, "A") -- "Broken" fails, "A" (priority 10) answers
 	local total = S.Owned(1)
 	T.eq(total, 0)
 end)

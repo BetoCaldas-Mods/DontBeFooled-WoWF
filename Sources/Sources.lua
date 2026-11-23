@@ -2,10 +2,10 @@ local ADDON, ns = ...
 
 -- Pluggable price and inventory sources. Pure: no WoW API.
 --
--- To add a source (Auctionator, for example), create Sources/<Name>.lua, list it in the .toc after this
--- file, and call:
---   ns.Sources.Register("price", { name = "Auctionator", priority = 50,
---       IsAvailable = function() return Auctionator ~= nil end,
+-- Today: prices from TSM (priority 100) or Auctionator (50); stock from TSM (100) or the addon's own record
+-- (Stock.lua, 50). To add a source, create Sources/<Name>.lua, list it in the .toc after this file, and call:
+--   ns.Sources.Register("price", { name = "...", priority = 50,
+--       IsAvailable = function() return <addon loaded> end,
 --       GetUnitPrice = function(itemID) return <copper or nil> end })
 --   ns.Sources.Register("inventory", { name = "...", priority = 50, IsAvailable = ...,
 --       GetOwned = function(itemID) return total, onThisCharacter, onOtherCharacters end })
@@ -30,12 +30,23 @@ function Sources.Get(kind)
 	return nil
 end
 
--- Copper per unit, or nil when no source knows the item.
+-- Copper per unit, or nil when no source knows the item. Sources are asked in priority order until one knows
+-- the price. Also returns how old that price is in seconds (sources that know it define GetAge) and the source.
 function Sources.UnitPrice(itemID)
-	local s = Sources.Get("price")
-	if not s then return nil end
-	local ok, price = pcall(s.GetUnitPrice, itemID)
-	if ok and type(price) == "number" and price > 0 then return price end
+	for _, s in ipairs(registry.price) do
+		local ok, available = pcall(s.IsAvailable)
+		if ok and available then
+			local ok2, price = pcall(s.GetUnitPrice, itemID)
+			if ok2 and type(price) == "number" and price > 0 then
+				local age
+				if s.GetAge then
+					local ok3, a = pcall(s.GetAge, itemID)
+					if ok3 and type(a) == "number" then age = a end
+				end
+				return price, age, s
+			end
+		end
+	end
 	return nil
 end
 

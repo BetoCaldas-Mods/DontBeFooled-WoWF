@@ -17,9 +17,9 @@ local function debug(cmd, rest)
 		for _, g in ipairs(r.reagents) do p("  " .. g.itemID .. " x" .. g.qty .. " " .. (ns.Recipes.ItemName(g.itemID) or "...")) end
 		p("  " .. r.desc)
 	elseif cmd == "price" then
-		local s = ns.Sources.Get("price")
-		local v = ns.Sources.UnitPrice(tonumber(rest))
-		p((s and s.name or "no source") .. ": " .. (v and ns.Money.Format(v) or "nil"))
+		local v, age, s = ns.Sources.UnitPrice(tonumber(rest))
+		p((s and s.name or "no source") .. ": " .. (v and ns.Money.Format(v) or "nil")
+			.. (age and ("  (" .. math.floor(age / 60) .. " min old)") or ""))
 	elseif cmd == "owned" then
 		p(string.format("total %d  this character %d  others %d", ns.Sources.Owned(tonumber(rest))))
 	elseif cmd == "ah" then

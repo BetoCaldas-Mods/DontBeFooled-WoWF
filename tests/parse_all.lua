@@ -1,5 +1,5 @@
 -- Syntax check of every addon file listed in the .toc (does not run them).
-local files = { "Core/Init.lua", "Core/Money.lua", "Core/Search.lua", "Core/Cost.lua", "Core/Pricing.lua", "Core/List.lua",
+local files = { "Core/Init.lua", "Core/Money.lua", "Core/Search.lua", "Core/Cost.lua", "Core/Pricing.lua", "Core/List.lua", "Core/Stock.lua", "Core/BuyQueue.lua", "UI/Buy.lua", "Sources/Auctionator.lua", "Sources/Stock.lua", "Sources/History.lua",
 	"Data/Enchants.lua", "Sources/Sources.lua", "Sources/TSM.lua", "Core/Recipes.lua", "Core/AuctionSearch.lua",
 	"Core/Debug.lua", "UI/Widgets.lua", "UI/EnchantsTab.lua", "UI/ListTab.lua", "UI/MainWindow.lua",
 	"UI/MinimapButton.lua", "Locales/ptBR.lua", "Locales/deDE.lua", "Locales/frFR.lua", "Locales/esES.lua",

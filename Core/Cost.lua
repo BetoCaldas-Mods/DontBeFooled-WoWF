@@ -42,6 +42,17 @@ function Cost.Breakdown(plan)
 	return table.concat(out, " | ")
 end
 
+-- Cheapest unit price among the listings, or nil when there are none.
+function Cost.Lowest(listings)
+	local low
+	for _, l in ipairs(listings or {}) do
+		if type(l.price) == "number" and l.price > 0 and (l.qty or 0) > 0 and (not low or l.price < low) then
+			low = l.price
+		end
+	end
+	return low
+end
+
 -- Price from a source with a single unit value (TSM): unit x quantity.
 function Cost.Estimate(unitPrice, qty)
 	qty = qty or 0

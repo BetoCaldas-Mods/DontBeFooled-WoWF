@@ -14,6 +14,61 @@ local function setTab(name)
 	UI.Refresh()
 end
 
+-- The buying bar (ns.Buy): between the tab buttons and the pages, shown only while buying.
+local PAGE_TOP, BAR_HEIGHT = -58, 26
+local buyBar
+
+local function placePages()
+	local top = PAGE_TOP - ((buyBar and buyBar:IsShown()) and BAR_HEIGHT + 2 or 0)
+	for _, t in pairs(tabs) do
+		t.page:ClearAllPoints()
+		t.page:SetPoint("TOPLEFT", 10, top)
+		t.page:SetPoint("BOTTOMRIGHT", -10, 12)
+	end
+end
+
+local function createBuyBar()
+	buyBar = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+	buyBar:SetPoint("TOPLEFT", 10, PAGE_TOP + 2)
+	buyBar:SetPoint("TOPRIGHT", -10, PAGE_TOP + 2)
+	buyBar:SetHeight(BAR_HEIGHT)
+	buyBar:SetBackdrop({
+		bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+		edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 10,
+		insets = { left = 2, right = 2, top = 2, bottom = 2 },
+	})
+	buyBar:SetBackdropColor(0.15, 0.12, 0.02, 0.9)
+	buyBar:SetBackdropBorderColor(0.8, 0.65, 0.2)
+	local close = CreateFrame("Button", nil, buyBar, "UIPanelCloseButton")
+	close:SetSize(22, 22)
+	close:SetPoint("RIGHT", 0, 0)
+	close:SetScript("OnClick", function() ns.Buy.Stop() end)
+	buyBar.next = CreateFrame("Button", nil, buyBar, "UIPanelButtonTemplate")
+	buyBar.next:SetSize(84, 20)
+	buyBar.next:SetPoint("RIGHT", close, "LEFT", 0, 0)
+	buyBar.next:SetScript("OnClick", function() ns.Buy.Next() end)
+	buyBar.text = buyBar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	buyBar.text:SetPoint("LEFT", 8, 0)
+	buyBar.text:SetPoint("RIGHT", buyBar.next, "LEFT", -6, 0)
+	buyBar.text:SetJustifyH("LEFT")
+	buyBar.text:SetWordWrap(false)
+	buyBar:Hide()
+end
+
+-- text = nil hides the bar.
+function UI.SetBuyBar(text, nextLabel)
+	if text then UI.Show() end -- creates the window the first time
+	if not buyBar then return end
+	if text then
+		buyBar.text:SetText(text)
+		buyBar.next:SetText(nextLabel)
+		buyBar:Show()
+	else
+		buyBar:Hide()
+	end
+	placePages()
+end
+
 local function create()
 	frame = CreateFrame("Frame", "DontBeFooledFrame", UIParent, "BackdropTemplate")
 	frame:SetSize(UI.WIDTH, 500)
@@ -84,6 +139,7 @@ local function create()
 	UI.ListTab.Create(tabs.list.page)
 	frame:SetScript("OnShow", function() UI.Refresh() end)
 	current = "enchants"
+	createBuyBar()
 end
 
 local function updateTabLabels()
@@ -92,16 +148,30 @@ local function updateTabLabels()
 	for _, t in pairs(tabs) do t.button:SetWidth(t.button:GetTextWidth() + 24) end
 end
 
+-- Once, when the addon counts stock itself (no TradeSkillMaster): explain that alts must be visited.
+local function stockNotice()
+	local s = ns.Sources.Get("inventory")
+	if ns.db.stockNoticeShown or not s or s.name ~= "DBF" or not StaticPopup_Show then return end
+	ns.db.stockNoticeShown = true
+	StaticPopupDialogs.DONTBEFOOLED_STOCK = {
+		text = ns.NAME .. "\n\n" .. L.STOCK_NOTICE, button1 = OKAY,
+		timeout = 0, whileDead = true, hideOnEscape = true,
+	}
+	StaticPopup_Show("DONTBEFOOLED_STOCK")
+end
+
 function UI.Toggle()
 	if not ns.db then return end
 	if not frame then create(); setTab("enchants") end
 	frame:SetShown(not frame:IsShown())
+	if frame:IsShown() then stockNotice() end
 end
 
 function UI.Show()
 	if not ns.db then return end
 	if not frame then create(); setTab("enchants") end
 	frame:Show()
+	stockNotice()
 end
 
 function UI.ShowTab(name)

@@ -68,6 +68,10 @@ local function finish(itemID, listings, failed)
 	if not current or current.itemID ~= itemID then return end
 	results[itemID] = { listings = listings or {}, time = time(), failed = failed or nil }
 	current = nil
+	if AuctionSearch.OnResult then
+		local ok, err = pcall(AuctionSearch.OnResult, itemID, results[itemID])
+		if not ok then geterrorhandler()(err) end
+	end
 	local q = queue
 	if q and q.onItem then
 		local ok, err = pcall(q.onItem, itemID)

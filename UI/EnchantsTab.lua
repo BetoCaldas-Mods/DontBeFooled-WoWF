@@ -12,21 +12,26 @@ local ICON_SEARCH = "Interface\\Common\\UI-Searchbox-Icon"
 local ICON_ADD = "Interface\\PaperDollInfoFrame\\Character-Plus"
 local ICON_IN_LIST = "Interface\\RaidFrame\\ReadyCheck-Ready"
 
--- Searches the auction house for what this enchant still needs (never the formula).
+-- Searches the auction house for what this enchant (or the list) still needs, never the formula. When the
+-- prices are in, the first reagent to buy opens in the auction house's Buy screen (ns.Buy), quantity filled.
 function UI.SearchReagents(reagents)
 	if not ns.AuctionSearch.IsOpen() then
 		ns.Print(L.OPEN_AH)
 		return
 	end
 	local priced = ns.Pricing.Reagents(reagents, ns.Pricing.Live())
-	local ids, need = {}, {}
+	local ids, need, toBuy = {}, {}, {}
 	for _, r in ipairs(priced.rows) do
 		if r.toBuy > 0 then
 			ids[#ids + 1] = r.itemID
 			need[r.itemID] = r.toBuy
+			toBuy[#toBuy + 1] = { itemID = r.itemID, need = r.need }
 		end
 	end
-	ns.AuctionSearch.Queue(ids, need, UI.Refresh, UI.Refresh)
+	ns.AuctionSearch.Queue(ids, need, UI.Refresh, function()
+		UI.Refresh()
+		if #toBuy > 0 then ns.Buy.Start(toBuy) end
+	end)
 	UI.Refresh()
 end
 
