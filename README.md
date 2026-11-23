@@ -43,12 +43,15 @@ node --test tools/gen-enchants.test.js        # data generator tests
 
 ## Releasing
 
-CurseForge packages every pushed tag (`.pkgmeta` says what goes in the zip; `## Version` in the .toc becomes the tag name):
+Build the zip and upload it on the CurseForge project's Files tab:
 
 ```powershell
-git tag v0.2.0          # release;  v0.2.0-beta1 -> beta;  v0.2.0-alpha1 -> alpha
-git push origin v0.2.0
+powershell -File tools\package.ps1 -Version 0.2.0   # -> dist\DontBeFooled-0.2.0.zip
+git tag v0.2.0; git push origin v0.2.0              # optional: mark the release in git
 ```
+
+The zip holds a single `DontBeFooled` folder with the addon files only; `@project-version@` in the .toc becomes the
+version. `.pkgmeta` describes the same contents, in case CurseForge's tag packaging is turned on later.
 
 Design notes: [docs/superpowers](docs/superpowers).
 
