@@ -11,7 +11,7 @@
 ## Notes-koKR: 마법부여 전문기술 없이 모든 마법부여와 재료를 경매장 매물별 가격으로 보여줍니다.
 ## Notes-zhCN: 无需附魔专业，列出所有附魔及其材料，并按拍卖行每条拍卖计算价格。
 ## Notes-zhTW: 無需附魔專業，列出所有附魔及其材料，並依拍賣場每筆拍賣計算價格。
-## Version: 0.1.0
+## Version: @project-version@
 ## IconTexture: Interface\AddOns\DontBeFooled\Media\Logo
 ## OptionalDeps: TradeSkillMaster
 ## SavedVariables: DontBeFooledDB

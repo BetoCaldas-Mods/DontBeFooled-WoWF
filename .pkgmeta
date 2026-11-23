@@ -1,0 +1,10 @@
+package-as: DontBeFooled
+
+enable-nolib-creation: no
+
+ignore:
+  - art
+  - docs
+  - tests
+  - tools
+  - README.md

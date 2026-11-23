@@ -6,7 +6,7 @@ local files = { "Core/Init.lua", "Core/Money.lua", "Core/Search.lua", "Core/Cost
 	"Locales/itIT.lua", "Locales/ruRU.lua", "Locales/koKR.lua", "Locales/zhCN.lua", "Locales/zhTW.lua" }
 local bad = 0
 for _, f in ipairs(files) do
-	local chunk, err = loadfile(PROJECT_ROOT .. "/DontBeFooled/" .. f)
+	local chunk, err = loadfile(PROJECT_ROOT .. "/" .. f)
 	if not chunk then bad = bad + 1; print("SYNTAX  " .. err) end
 end
 print(#files .. " files, " .. bad .. " with syntax errors")

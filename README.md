@@ -16,7 +16,9 @@ The player-facing description is in [docs/curseforge-description.md](docs/cursef
 
 ## Install
 
-Copy the `DontBeFooled` folder into `World of Warcraft\_forever_\Interface\AddOns\`.
+Download the release from CurseForge and unzip it into `World of Warcraft\_forever_\Interface\AddOns\`
+(it contains a `DontBeFooled` folder). The repository itself is the addon folder plus dev files (`tools`, `tests`,
+`art`, `docs`) that `.pkgmeta` leaves out of releases.
 TradeSkillMaster is optional but recommended (price estimates and stock count).
 
 Commands: `/dbf` (window), `/dbf minimap` (hide/show button), `/dbf price <TSM expression>`.
@@ -32,12 +34,21 @@ node tools/runlua.js tests/parse_all.lua      # syntax check of every addon file
 node --test tools/gen-enchants.test.js        # data generator tests
 ```
 
-- `tools/gen-enchants.js <ForeverRecipes/Data/Recipes.lua> DontBeFooled/Data/Enchants.lua` regenerates the enchant list
+- `tools/gen-enchants.js <ForeverRecipes/Data/Recipes.lua> Data/Enchants.lua` regenerates the enchant list
   (build time only; ForeverRecipes is not a runtime dependency).
 - `tools/export-art.js` renders `art/goblin-coin.svg` into the CurseForge PNGs and the in-game `Media/Logo.tga`.
 - `tools/deploy.ps1` copies the addon into the local game folder (edit the path inside for your install).
-- Price sources live in `DontBeFooled/Sources/`; adding one (e.g. Auctionator) means a new file there calling `ns.Sources.Register`.
-- Texts: English in `DontBeFooled/Core/Init.lua`, other languages in `DontBeFooled/Locales/`.
+- Price sources live in `Sources/`; adding one (e.g. Auctionator) means a new file there calling `ns.Sources.Register`.
+- Texts: English in `Core/Init.lua`, other languages in `Locales/`.
+
+## Releasing
+
+CurseForge packages every pushed tag (`.pkgmeta` says what goes in the zip; `## Version` in the .toc becomes the tag name):
+
+```powershell
+git tag v0.2.0          # release;  v0.2.0-beta1 -> beta;  v0.2.0-alpha1 -> alpha
+git push origin v0.2.0
+```
 
 Design notes: [docs/superpowers](docs/superpowers).
 

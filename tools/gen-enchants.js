@@ -1,9 +1,9 @@
-// Builds DontBeFooled/Data/Enchants.lua from ForeverRecipes/Data/Recipes.lua (GPL-3.0, exported from the
+// Builds Data/Enchants.lua from ForeverRecipes/Data/Recipes.lua (GPL-3.0, exported from the
 // WoW Forever client). Only the list of gear enchants is kept: spell ID, formula item ID, inventory type.
 // Plus the English name (en), so a non-English client can also be searched in English. The name shown,
 // the description and the reagents are read from the game at runtime.
 //
-// Usage: node tools/gen-enchants.js <ForeverRecipes/Data/Recipes.lua> <DontBeFooled/Data/Enchants.lua>
+// Usage: node tools/gen-enchants.js <ForeverRecipes/Data/Recipes.lua> <Data/Enchants.lua>
 const fs = require("fs");
 
 const ENCHANTING = 333;

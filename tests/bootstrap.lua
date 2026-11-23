@@ -8,7 +8,7 @@ end
 
 -- Loads an addon file the way WoW does: the chunk receives (addonName, ns).
 function T.load(relPath, ns)
-	local chunk, err = loadfile(PROJECT_ROOT .. "/DontBeFooled/" .. relPath)
+	local chunk, err = loadfile(PROJECT_ROOT .. "/" .. relPath)
 	if not chunk then error(err, 2) end
 	chunk("DontBeFooled", ns)
 	return ns

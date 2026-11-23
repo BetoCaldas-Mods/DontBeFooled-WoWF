@@ -1,5 +1,5 @@
 // Renders art/goblin-coin.svg into the files the addon and CurseForge need:
-//   DontBeFooled/Media/Logo.tga        64x64, used in game (WoW reads TGA, not PNG)
+//   Media/Logo.tga                     64x64, used in game (WoW reads TGA, not PNG)
 //   art/export/logo-400.png            CurseForge project avatar
 //   art/export/logo-1024.png           large copy for other uses
 // Usage: node tools/export-art.js
@@ -37,8 +37,8 @@ function tga(image) {
 
 const out = path.join(root, "art", "export");
 fs.mkdirSync(out, { recursive: true });
-fs.mkdirSync(path.join(root, "DontBeFooled", "Media"), { recursive: true });
+fs.mkdirSync(path.join(root, "Media"), { recursive: true });
 for (const size of [400, 1024]) fs.writeFileSync(path.join(out, `logo-${size}.png`), render(size).asPng());
 fs.writeFileSync(path.join(out, "logo-64.png"), render(64).asPng());
-fs.writeFileSync(path.join(root, "DontBeFooled", "Media", "Logo.tga"), tga(render(64)));
+fs.writeFileSync(path.join(root, "Media", "Logo.tga"), tga(render(64)));
 console.log("exported");
