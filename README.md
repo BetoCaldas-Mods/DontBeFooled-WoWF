@@ -1,66 +1,56 @@
-# Don't Be Fooled (WoW Forever)
-
 <img src="art/export/logo-400.png" width="128" align="right" alt="Goblin in front of a gold coin">
 
-A World of Warcraft Forever addon that shows what any gear enchant really costs, without the Enchanting profession:
-every reagent priced listing by listing at the auction house, minus what your characters already own.
+# Don't Be Fooled
 
-- Every gear enchant, sorted by slot, searchable by name or description (and by English name on other languages).
-- Click an enchant to see its reagents, quantities, prices and total; the formula price is shown apart.
-- Targeted auction house searches (no full scan) with a per-listing breakdown such as `5x 50c | 2x 55c | 3x 78c`.
-- After a search, the reagents open one by one in the auction house's Buy screen with the quantity filled in
-  (a bar with Next in the addon window); clicking a reagent row opens just that one. The Buy click stays yours.
-- Stock in bags, bank and mail of all characters is subtracted: from TradeSkillMaster, or recorded by the addon
-  itself per character (same realm and faction) when TSM is not installed.
-- Price estimates from TradeSkillMaster, then Auctionator, then the addon's own record of its latest searches
-  (shown with how old the price is), so it works with neither installed.
-- "My list": one enchant per slot, searched all at once with reagents added together.
-- Minimap button, 11 languages.
+*Psst! Over here, friend. Yeah, you, with the shiny new bracers and the empty purse.*
 
-The player-facing description is in [docs/curseforge-description.md](docs/curseforge-description.md).
+Names? Names cost extra. Twenty years I've worked the docks of Booty Bay, and I'll tell you the first thing every goblin learns: **the enchanter always knows what the mats cost. The customer never does.** "Crusader? Ooh, pricey stuff, pal. Call it a hundred gold." A hundred? Ha! I've seen those mats go for half that on a slow Tuesday.
 
-## Install
+So I'm letting you in on my little secret. Free of charge. (Don't tell my cousin.)
 
-Download the release from CurseForge and unzip it into `World of Warcraft\_forever_\Interface\AddOns\`
-(it contains a `DontBeFooled` folder). The repository itself is the addon folder plus dev files (`tools`, `tests`,
-`art`, `docs`) that `.pkgmeta` leaves out of releases.
-TradeSkillMaster or Auctionator are optional; with neither, prices come from your own searches in the addon.
+## What this beauty does
 
-Commands: `/dbf` (window), `/dbf minimap` (hide/show button), `/dbf price <TSM expression>`.
+- **Every gear enchant in the game, right there in your pocket.** Cloak, chest, bracers, gloves, boots, weapon, two-hander, shield, off-hand. All sorted by slot, nice and tidy. And no, you don't need to know Enchanting. You think I learned it? I *buy* things, friend.
+- **Search by name or description** in your own game language. Type "agility", "stamina", whatever makes your heart sing. Playing in another language? Tick **Search in English** and the English names work too.
+- **Click an enchant and it opens up**: every reagent, how many you need, what each one costs, and the **total** at the bottom. The formula's price sits on the enchant row, apart from the rest, so you know whether it's worth buying the recipe yourself.
+- **One click, real auction prices.** Hit the search button at the auction house and I go check *only* the reagents that enchant needs. No full scan, no waiting all day. And I don't hand you some lazy average. I show you **listing by listing** what you'd really pay:
+  `5x 50c | 2x 55c | 3x 78c | Total 5s 94c`
+  That's honest math. Rare thing in this town.
+- **And then I walk you to the counter.** Once the prices are in, each reagent opens right in the auction house's Buy screen, **quantity already filled in**. Hit **Next** for the following one. Or click any reagent to jump straight to it. The Buy button? Still yours. I'm helpful, not *that* helpful.
+- **I count what you already have.** Bags, bank and mailbox, on **all your characters**. Got three Illusion Dust sitting on your alt? I knock them off the bill. Why pay twice? That's not business, that's charity.
+- **My list.** Gearing up a whole character? Add the enchants you want, one per slot (you can't put two two-hand enchants on one weapon, genius), and search the entire list in one go. The reagents are added together, so you buy everything in one trip.
+- **Before you even reach the auction house**, you get a price estimate from TradeSkillMaster or Auctionator, so you can plan your robbery... er, *shopping*. Got neither? I remember what I saw on my last trip to the auction house and tell you how old that price is.
+- **A cute little goblin button by your minimap.** Left click opens the window, right click goes straight to your list, drag it wherever you like.
 
-## Development
+## How to use it
 
-Requires Node.js. Lua code is tested with [fengari](https://github.com/fengari-lua/fengari) (no Lua install needed).
+1. Open the window with the minimap button or type `/dbf`.
+2. Find your enchant, click it, look at the reagents.
+3. Walk to the auction house and hit the search button on the enchant, or **Search list** on your list.
+4. Now go talk to that enchanter, and **don't be fooled**.
 
-```powershell
-cd tools; npm install; cd ..
-node tools/runlua.js tests/run_all.lua        # Lua unit tests
-node tools/runlua.js tests/parse_all.lua      # syntax check of every addon file
-node --test tools/gen-enchants.test.js        # data generator tests
-```
+## Commands
 
-- `tools/gen-enchants.js <ForeverRecipes/Data/Recipes.lua> Data/Enchants.lua` regenerates the enchant list
-  (build time only; ForeverRecipes is not a runtime dependency).
-- `tools/export-art.js` renders `art/goblin-coin.svg` into the CurseForge PNGs and the in-game `Media/Logo.tga`.
-- `tools/deploy.ps1` copies the addon into the local game folder (edit the path inside for your install).
-- Price sources live in `Sources/`; adding one (e.g. Auctionator) means a new file there calling `ns.Sources.Register`.
-- Texts: English in `Core/Init.lua`, other languages in `Locales/`.
+- `/dbf`: open or close the window
+- `/dbf minimap`: hide or show the minimap button
+- `/dbf price <expression>`: choose which TSM price is used for estimates (default: `first(DBMinBuyout, DBMarket)`)
 
-## Releasing
+## What you need
 
-Build the zip and upload it on the CurseForge project's Files tab:
+- **Nothing else, really.** **TradeSkillMaster** or **Auctionator** give better estimates if you have one of them. Without TSM I keep track of your characters' stock myself: just log in on each alt once and open its bank and mailbox.
+- An auction house nearby. I can't buy the stuff *for* you. Well, I could, but my fee is 40%.
 
-```powershell
-powershell -File tools\package.ps1 -Version 0.2.0   # -> dist\DontBeFooled-0.2.0.zip
-git tag v0.2.0; git push origin v0.2.0              # optional: mark the release in git
-```
+## Languages
 
-The zip holds a single `DontBeFooled` folder with the addon files only; `@project-version@` in the .toc becomes the
-version. `.pkgmeta` describes the same contents, in case CurseForge's tag packaging is turned on later.
+English, Português, Deutsch, Français, Español, Italiano, Русский, 한국어, 简体中文 and 繁體中文. Enchant names come straight from your game client. The addon's own texts were translated without native review, so if something sounds like a gnome wrote it, open an issue and tell me!
 
-Design notes: [docs/superpowers](docs/superpowers).
+## Credits
 
-## Credits and license
+- The list of enchants was built once from the data of **ForeverRecipes** (GPL-3.0), which draws on the **CMaNGOS Classic DB** (GPL-3.0). It isn't needed to run this addon. Many thanks, friends.
+- Released under the **GPL-3.0** license.
 
-The enchant list was built from the data of ForeverRecipes (GPL-3.0), which draws on the CMaNGOS Classic DB (GPL-3.0).
-Released under the [GNU GPL v3](LICENSE).
+*Now get outta here, I've got a boat to catch. And remember: time is money, friend!*
+
+---
+
+Available on CurseForge (search "Don't Be Fooled"). · [Development and releasing](docs/development.md)
