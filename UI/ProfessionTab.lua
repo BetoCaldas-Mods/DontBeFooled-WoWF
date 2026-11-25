@@ -163,7 +163,7 @@ local function addRecipe(rows, r, indent, view, deps)
 	local ahOpen = ns.AuctionSearch.IsOpen()
 	rows[#rows + 1] = {
 		indent = indent, height = 18, arrow = isOpen and "open" or "closed",
-		left = r.short, right = UI.FormulaText(r), link = UI.LinkField(r),
+		left = r.short, link = UI.LinkField(r),
 		onClick = function() openRecipes[spellID] = not openRecipes[spellID]; Tab.Render() end,
 		tooltip = function(tip)
 			tip:SetText(r.name, 1, 1, 1)
@@ -189,6 +189,7 @@ local function addRecipe(rows, r, indent, view, deps)
 	local qty = qtyOf(r)
 	local mat, ready = parts(r, view)
 	local detail = indent + 18
+	UI.FormulaDescriptor(r, detail, rows)
 	if mat then
 		UI.ReagentDescriptors(ns.Pricing.Reagents(scaledReagents(r, qty), deps), detail, rows,
 			{ totalLabel = not r.isGear and L.MAT_TOTAL or nil, noSourceNote = not ready })

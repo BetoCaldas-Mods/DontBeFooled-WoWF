@@ -509,12 +509,19 @@ function UI.CreateSegment(parent)
 	return seg
 end
 
--- Formula or recipe price text for a recipe row ("" when a trainer teaches it). Enchanting says "Formula".
-function UI.FormulaText(recipe)
-	if not recipe.formula then return "" end
+-- The first line of an expanded recipe: its formula (Enchanting) or recipe item, with its price. Display only, never
+-- part of the reagents or any total. Nothing is added for a recipe a trainer teaches (no formula item).
+function UI.FormulaDescriptor(recipe, indent, out)
+	if not recipe.formula then return out end
 	local price = ns.Sources.UnitPrice(recipe.formula)
 	local label = recipe.profession == "enchanting" and L.FORMULA or L.RECIPE
-	return MUTED .. label .. "|r " .. (price and UI.Money(price) or (MUTED .. "—|r"))
+	out[#out + 1] = {
+		indent = indent, height = 18,
+		left = MUTED .. label .. "|r " .. (ns.Recipes.ItemName(recipe.formula) or "..."),
+		right = price and UI.Money(price) or (MUTED .. "—|r"),
+		tooltip = function(tip) tip:SetItemByID(recipe.formula) end,
+	}
+	return out
 end
 
 function UI.CategoryLabel(invType)

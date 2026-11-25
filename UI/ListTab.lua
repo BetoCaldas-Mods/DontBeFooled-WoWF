@@ -89,7 +89,6 @@ local function recipeRow(it, indent)
 	return {
 		indent = indent, height = 18,
 		left = label, link = UI.LinkField(r),
-		right = r and UI.FormulaText(r) or "",
 		tooltip = r and function(tip)
 			tip:SetText(r.name, 1, 1, 1)
 			if r.desc ~= "" then tip:AddLine(r.desc, nil, nil, nil, true) end
