@@ -34,6 +34,7 @@ Core\BuyQueue.lua
 Core\Pricing.lua
 Core\List.lua
 Core\Crafts.lua
+Core\ListPlan.lua
 Core\Stock.lua
 Data\Recipes\enchanting.lua
 Data\Recipes\alchemy.lua

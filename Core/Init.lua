@@ -8,11 +8,11 @@ local L = {
 	MISSING = "short", ESTIMATE = "estimate", INCOMPLETE = "incomplete", HAVE_ENOUGH = "have it",
 	NO_PRICE = "no price", FORMULA = "Formula", TOTAL = "Total", AGO = "%d min ago", JUST_NOW = "just now",
 	TAB_ENCHANTS = "Enchants", TAB_LIST = "My list (%d)", SEARCH_HINT = "Search name or description",
-	SEARCH_LIST = "Search list", CLEAR = "Clear", ENCHANTS = "Enchants", REAGENTS = "Reagents",
+	CLEAR = "Clear",
 	OPEN_AH = "Open the auction house", SEARCH_THIS = "Search this recipe", ADD = "Add to my list",
 	IN_LIST = "In my list (click to remove)", REMOVE = "Remove", HAVE = "%d · have %d",
-	OWNED_TIP = "This character: %d · Other characters: %d", FORMULAS_FOOTER = "Formulas are not in the total · %s if you buy them",
-	REPLACED = "%s left your list (%s).", EMPTY_LIST = "Add enchants with the + button.", SEARCHING = "Searching %d/%d…",
+	OWNED_TIP = "This character: %d · Other characters: %d", RECIPES_FOOTER = "Recipes are not in the total · %s if you buy them",
+	REPLACED = "%s left your list (%s).", EMPTY_LIST = "Add recipes with the + button.", SEARCHING = "Searching %d/%d…",
 	NO_SOURCE = "Without TradeSkillMaster or Auctionator, prices come from your latest searches here.",
 	SEEN_MIN = "seen %d min ago", SEEN_HOURS = "seen %d h ago", SEEN_DAYS = "seen %d days ago",
 	BUY_STEP = "%s x%d  (%d/%d)", BUY_NEXT = "Next", BUY_FINISH = "Done", CLICK_TO_BUY = "Click: open in the auction house to buy",
@@ -31,6 +31,8 @@ local L = {
 	SETTINGS = "Settings",
 	VIEW_MAT = "Materials", VIEW_READY = "Ready-made", VIEW_BOTH = "Both", QTY = "Qty",
 	READY_TOTAL = "Ready-made total", MAT_TOTAL = "Materials total", RECIPE = "Recipe",
+	SEARCH_ALL = "Search all", SEARCH_BLOCK = "Search this profession's items", GRAND_TOTAL = "Grand total",
+	USED_BEFORE = "%d used by a list block above",
 }
 ns.L = L
 

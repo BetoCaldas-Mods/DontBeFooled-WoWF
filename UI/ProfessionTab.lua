@@ -45,18 +45,6 @@ function UI.SearchItems(items, onDone)
 	UI.Refresh()
 end
 
--- reagents: {{itemID=, qty=}...} or { [itemID] = qty }. Never the formula.
-function UI.SearchReagents(reagents)
-	local items = {}
-	if reagents[1] then
-		for _, r in ipairs(reagents) do items[#items + 1] = { itemID = r.itemID, need = r.qty } end
-	else
-		for itemID, qty in pairs(reagents) do items[#items + 1] = { itemID = itemID, need = qty } end
-		table.sort(items, function(a, b) return a.itemID < b.itemID end)
-	end
-	UI.SearchItems(items)
-end
-
 function UI.ToggleInList(spellID, qty)
 	local list = ns.db.lists
 	if ns.List.Has(list, spellID) then

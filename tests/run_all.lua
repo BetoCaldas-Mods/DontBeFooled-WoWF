@@ -1,6 +1,6 @@
 dofile(PROJECT_ROOT .. "/tests/bootstrap.lua")
 
-local suites = { "test_money", "test_search", "test_cost", "test_list", "test_crafts", "test_sources", "test_pricing", "test_locales", "test_stock", "test_history", "test_buyqueue", "test_catalog" }
+local suites = { "test_money", "test_search", "test_cost", "test_list", "test_crafts", "test_sources", "test_pricing", "test_locales", "test_stock", "test_history", "test_buyqueue", "test_catalog", "test_listplan" }
 for _, name in ipairs(suites) do
 	local path = PROJECT_ROOT .. "/tests/" .. name .. ".lua"
 	local chunk = loadfile(path) -- fengari has no io library; a missing suite just isn't loaded

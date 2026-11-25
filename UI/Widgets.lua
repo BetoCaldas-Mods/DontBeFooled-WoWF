@@ -320,6 +320,8 @@ local function itemDescriptor(r, indent)
 			if not r.ready then
 				tip:AddLine(" ")
 				tip:AddLine(string.format(L.OWNED_TIP, r.player or 0, r.alts or 0), 0.8, 0.8, 0.8)
+				-- in My list: stock an earlier block already counted
+				if (r.usedBefore or 0) > 0 then tip:AddLine(string.format(L.USED_BEFORE, r.usedBefore), 0.8, 0.8, 0.8) end
 			end
 			if not r.haveEnough then tip:AddLine(L.CLICK_TO_BUY, 0.4, 0.8, 1) end
 		end,
@@ -328,7 +330,8 @@ local function itemDescriptor(r, indent)
 			if r.ready then
 				ns.Buy.Start({ { itemID = r.itemID, need = 0, ready = r.need } })
 			else
-				ns.Buy.Start({ { itemID = r.itemID, need = r.need } })
+				-- stock a list block above already counted is not there for this one
+				ns.Buy.Start({ { itemID = r.itemID, need = r.need + (r.usedBefore or 0) } })
 			end
 		end or nil,
 	}
@@ -347,7 +350,7 @@ local function totalDescriptor(priced, indent, label)
 	return {
 		indent = indent, height = 18,
 		left = "|cffffffff" .. (label or L.TOTAL) .. "|r " .. (note or ""),
-		right = priced.anyPriced and UI.Money(priced.total) or (MUTED .. "—|r"),
+		right = UI.TotalText(priced),
 	}
 end
 
@@ -377,6 +380,27 @@ function UI.ReagentDescriptors(priced, indent, out, opts)
 	out[#out + 1] = totalDescriptor(priced, indent, opts.totalLabel)
 	if opts.noSourceNote ~= false then noSourceNote(indent, out) end
 	return out
+end
+
+-- A block of My list (one priced set from ns.Pricing.Blocks): its rows in order (reagents, then ready-made items),
+-- without a total line (the block header carries it).
+function UI.ItemDescriptors(priced, indent, out)
+	for _, r in ipairs(priced.rows) do
+		out[#out + 1] = itemDescriptor(r, indent)
+	end
+	return out
+end
+
+-- A total line on its own (label defaults to L.TOTAL), and the note on price sources.
+function UI.TotalDescriptor(priced, indent, out, label)
+	out[#out + 1] = totalDescriptor(priced, indent, label)
+	noSourceNote(indent, out)
+	return out
+end
+
+-- The money text of a priced set: "—" while nothing in it has a price.
+function UI.TotalText(priced)
+	return priced.anyPriced and UI.Money(priced.total) or (MUTED .. "—|r")
 end
 
 -- A small switch of a few choices, for list rows and page headers. seg:Set{ options = {{value=, label=}...},
