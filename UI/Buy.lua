@@ -138,10 +138,10 @@ end
 -- public
 ---------------------------------------------------------------------------
 
--- items = {{itemID=, need=}...}: opens the first one still short.
+-- items = {{itemID=, need=, ready=}...} (ready optional): opens the first one still short.
 function Buy.Start(items)
 	if not ns.AuctionSearch.IsOpen() then return ns.Print(L.OPEN_AH) end
-	queue = ns.BuyQueue.New(items)
+	queue = ns.BuyQueue.New(items, ns.Sources.Owned)
 	Buy.Next()
 end
 
