@@ -21,4 +21,5 @@ ns.AddLocale({ "deDE" }, {
 	CAT_INVTYPE_WRIST = "Handgelenke", CAT_INVTYPE_HAND = "Hände", CAT_INVTYPE_CLOAK = "Rücken", CAT_INVTYPE_CHEST = "Brust",
 	CAT_INVTYPE_FEET = "Füße", CAT_INVTYPE_WEAPON = "Waffe", CAT_INVTYPE_2HWEAPON = "Zweihandwaffe",
 	CAT_INVTYPE_SHIELD = "Schild", CAT_INVTYPE_HOLDABLE = "Schildhand", CAT_INVTYPE_NECK = "Hals",
+	CAT_CRAFTED = "Hergestellte Gegenstände",
 })

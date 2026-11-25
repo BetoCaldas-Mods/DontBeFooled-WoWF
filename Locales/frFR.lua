@@ -21,4 +21,5 @@ ns.AddLocale({ "frFR" }, {
 	CAT_INVTYPE_WRIST = "Poignets", CAT_INVTYPE_HAND = "Mains", CAT_INVTYPE_CLOAK = "Dos", CAT_INVTYPE_CHEST = "Torse",
 	CAT_INVTYPE_FEET = "Pieds", CAT_INVTYPE_WEAPON = "Arme", CAT_INVTYPE_2HWEAPON = "Arme à deux mains",
 	CAT_INVTYPE_SHIELD = "Bouclier", CAT_INVTYPE_HOLDABLE = "Tenu en main gauche", CAT_INVTYPE_NECK = "Cou",
+	CAT_CRAFTED = "Objets fabriqués",
 })

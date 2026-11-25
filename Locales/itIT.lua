@@ -21,4 +21,5 @@ ns.AddLocale({ "itIT" }, {
 	CAT_INVTYPE_WRIST = "Polsi", CAT_INVTYPE_HAND = "Mani", CAT_INVTYPE_CLOAK = "Schiena", CAT_INVTYPE_CHEST = "Torso",
 	CAT_INVTYPE_FEET = "Piedi", CAT_INVTYPE_WEAPON = "Arma", CAT_INVTYPE_2HWEAPON = "Arma a due mani",
 	CAT_INVTYPE_SHIELD = "Scudo", CAT_INVTYPE_HOLDABLE = "Mano secondaria", CAT_INVTYPE_NECK = "Collo",
+	CAT_CRAFTED = "Oggetti creati",
 })

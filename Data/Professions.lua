@@ -14,9 +14,3 @@ ns.PROFESSIONS = {
 	{ key = "poisons", skill = 40 },
 	{ key = "smelting", skill = 186 },
 }
-
--- Temporary alias until the rest of the addon reads ns.RecipeData: the gear enchants, as before.
-ns.Enchants = {}
-for id, recipe in pairs(ns.RecipeData.enchanting) do
-	if recipe.t then ns.Enchants[id] = recipe end
-end

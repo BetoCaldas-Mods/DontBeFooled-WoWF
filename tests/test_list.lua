@@ -1,5 +1,5 @@
 local ns = T.ns({})
-ns.Enchants = {
+local fake = {
 	[1] = { f = false, t = "INVTYPE_WRIST" },
 	[2] = { f = 100, t = "INVTYPE_WRIST" },
 	[3] = { f = false, t = "INVTYPE_WEAPON" },
@@ -7,7 +7,9 @@ ns.Enchants = {
 	[5] = { f = false, t = "INVTYPE_SHIELD" },
 	[6] = { f = false, t = "INVTYPE_HOLDABLE" },
 	[7] = { f = false, t = "INVTYPE_CLOAK" },
+	[8] = { f = false, o = 999, c = 1 }, -- a crafted item has no slot: never in the list
 }
+ns.Recipes = { Entry = function(id) return fake[id], "enchanting" end }
 T.load("Core/List.lua", ns)
 local List = ns.List
 

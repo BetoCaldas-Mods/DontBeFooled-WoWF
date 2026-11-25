@@ -21,4 +21,5 @@ ns.AddLocale({ "ruRU" }, {
 	CAT_INVTYPE_WRIST = "Запястья", CAT_INVTYPE_HAND = "Кисти рук", CAT_INVTYPE_CLOAK = "Спина", CAT_INVTYPE_CHEST = "Грудь",
 	CAT_INVTYPE_FEET = "Ступни", CAT_INVTYPE_WEAPON = "Оружие", CAT_INVTYPE_2HWEAPON = "Двуручное оружие",
 	CAT_INVTYPE_SHIELD = "Щит", CAT_INVTYPE_HOLDABLE = "Левая рука", CAT_INVTYPE_NECK = "Шея",
+	CAT_CRAFTED = "Изготовленные предметы",
 })

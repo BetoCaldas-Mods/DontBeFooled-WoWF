@@ -73,7 +73,7 @@ function Tab.Render()
 		if not closed.enchants then
 			rows[#rows + 1] = {
 				indent = 14, height = 18,
-				left = UI.COLORS.MUTED .. UI.CategoryLabel(ns.Enchants[spellID].t) .. "|r  " .. (r and r.short or "..."),
+				left = UI.COLORS.MUTED .. UI.CategoryLabel(ns.Recipes.Entry(spellID).t) .. "|r  " .. (r and r.short or "..."),
 				right = r and UI.FormulaText(r) or "",
 				tooltip = r and function(tip)
 					tip:SetText(r.name, 1, 1, 1)

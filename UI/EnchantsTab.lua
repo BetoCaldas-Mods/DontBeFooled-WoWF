@@ -44,7 +44,7 @@ function UI.ToggleInList(spellID)
 		if replaced then
 			local old = ns.Recipes.Get(replaced)
 			ns.Print(string.format(L.REPLACED, old and old.name or tostring(replaced),
-				UI.CategoryLabel(ns.Enchants[replaced].t)))
+				UI.CategoryLabel(ns.Recipes.Entry(replaced).t)))
 		end
 	end
 	UI.Refresh()
@@ -71,8 +71,9 @@ end
 function Tab.Render()
 	local searching = query:find("%S") ~= nil
 	local byCat = {}
-	for _, r in ipairs(ns.Recipes.All()) do
-		if ns.Search.Matches(query, r.name, r.desc, ns.db.searchEnglish and ns.Enchants[r.spellID].en or nil) then
+	for _, r in ipairs(ns.Recipes.ForProfession("enchanting")) do
+		-- gear enchants only (they have an inventory type); other recipes come in later tabs
+		if r.invType and ns.Search.Matches(query, r.name, r.desc, ns.db.searchEnglish and ns.Recipes.Entry(r.spellID).en or nil) then
 			byCat[r.invType] = byCat[r.invType] or {}
 			table.insert(byCat[r.invType], r)
 		end

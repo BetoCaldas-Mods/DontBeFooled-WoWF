@@ -24,6 +24,7 @@ local L = {
 	CAT_INVTYPE_WRIST = "Bracers", CAT_INVTYPE_HAND = "Gloves", CAT_INVTYPE_CLOAK = "Cloak", CAT_INVTYPE_CHEST = "Chest",
 	CAT_INVTYPE_FEET = "Boots", CAT_INVTYPE_WEAPON = "Weapon", CAT_INVTYPE_2HWEAPON = "Two-hand weapon",
 	CAT_INVTYPE_SHIELD = "Shield", CAT_INVTYPE_HOLDABLE = "Off-hand", CAT_INVTYPE_NECK = "Neck",
+	CAT_CRAFTED = "Crafted items",
 }
 ns.L = L
 

@@ -7,14 +7,19 @@ local ADDON, ns = ...
 local function debug(cmd, rest)
 	local p = ns.Print
 	if cmd == "count" then
-		local n = #ns.Recipes.All()
+		local total = 0
+		for _, prof in ipairs(ns.PROFESSIONS) do
+			local n = #ns.Recipes.ForProfession(prof.key)
+			total = total + n
+			p(prof.key .. ": " .. n)
+		end
 		local missing = 0
 		for _ in pairs(ns.Recipes.missing) do missing = missing + 1 end
-		p(string.format("%d enchants, %d without data", n, missing))
+		p(string.format("%d recipes, %d without data", total, missing))
 	elseif cmd == "recipe" then
 		local r = ns.Recipes.Get(tonumber(rest))
 		if not r then return p("no data for " .. tostring(rest)) end
-		p(r.name .. "  short=" .. r.short .. "  type=" .. r.invType .. "  formula=" .. tostring(r.formula))
+		p(r.name .. "  short=" .. r.short .. "  type=" .. tostring(r.invType) .. "  category=" .. tostring(r.category) .. "  formula=" .. tostring(r.formula))
 		for _, g in ipairs(r.reagents) do p("  " .. g.itemID .. " x" .. g.qty .. " " .. (ns.Recipes.ItemName(g.itemID) or "...")) end
 		p("  " .. r.desc)
 	elseif cmd == "price" then

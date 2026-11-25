@@ -15,8 +15,8 @@ function List.SlotGroup(invType)
 end
 
 local function groupOf(spellID)
-	local e = ns.Enchants[spellID]
-	return e and List.SlotGroup(e.t)
+	local e = ns.Recipes.Entry(spellID)
+	return e and e.t and List.SlotGroup(e.t)
 end
 
 function List.Has(list, spellID)

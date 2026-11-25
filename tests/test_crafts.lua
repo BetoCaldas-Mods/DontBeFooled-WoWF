@@ -1,0 +1,28 @@
+local ns = T.ns({})
+T.load("Core/Crafts.lua", ns)
+local C = ns.Crafts
+
+T.test("crafts: times", function()
+	T.eq(C.Times(10, 1), 10)
+	T.eq(C.Times(10, 2), 5)
+	T.eq(C.Times(11, 2), 6)
+	T.eq(C.Times(10, 1.5), 7)
+	T.eq(C.Times(1, 200), 1)
+	T.eq(C.Times(5, nil), 5)
+	T.eq(C.Times(5, 0), 5)
+end)
+
+T.test("crafts: scale", function()
+	local s = C.Scale({ { itemID = 1, qty = 2 }, { itemID = 2, qty = 1 } }, 3)
+	T.eq(#s, 2)
+	T.eq(s[1].itemID, 1); T.eq(s[1].qty, 6)
+	T.eq(s[2].itemID, 2); T.eq(s[2].qty, 3)
+	T.eq(#C.Scale({}, 4), 0)
+end)
+
+T.test("crafts: can buy ready", function()
+	T.eq(C.CanBuyReady(true, nil), false)
+	T.eq(C.CanBuyReady(false, 1), false)
+	T.eq(C.CanBuyReady(false, nil), true)
+	T.eq(C.CanBuyReady(false, 2), true)
+end)
