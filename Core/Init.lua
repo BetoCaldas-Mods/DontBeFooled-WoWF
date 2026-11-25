@@ -58,10 +58,10 @@ if CreateFrame then
 	f:SetScript("OnEvent", function()
 		if type(DontBeFooledDB) ~= "table" then DontBeFooledDB = {} end
 		local db = DontBeFooledDB
-		if type(db.list) ~= "table" then db.list = {} end
 		if type(db.priceString) ~= "string" or db.priceString == "" then db.priceString = "first(DBMinBuyout, DBMarket)" end
 		if type(db.searchEnglish) ~= "boolean" then db.searchEnglish = true end
-		db.list = ns.List.Sanitize(db.list)
+		ns.List.Migrate(db)
+		db.lists = ns.List.Sanitize(db.lists)
 		ns.db = db
 		for _, fn in ipairs(ns.onLogin) do fn() end
 	end)

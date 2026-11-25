@@ -144,7 +144,7 @@ end
 
 local function updateTabLabels()
 	tabs.enchants.button:SetText(L.TAB_ENCHANTS)
-	tabs.list.button:SetText(string.format(L.TAB_LIST, #ns.db.list))
+	tabs.list.button:SetText(string.format(L.TAB_LIST, ns.List.Count(ns.db.lists)))
 	for _, t in pairs(tabs) do t.button:SetWidth(t.button:GetTextWidth() + 24) end
 end
 

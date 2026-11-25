@@ -12,13 +12,19 @@ local function reagentsOf(spellID)
 	return r and r.reagents
 end
 
+-- The block UI comes later: for now the tab shows only the enchanting block.
+local function enchantItems()
+	local block = ns.db.lists.enchanting
+	return block and block.items or {}
+end
+
 function Tab.Create(parent)
 	local search = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
 	search:SetSize(130, 22)
 	search:SetPoint("TOPLEFT", parent, "TOPLEFT", 2, 0)
 	search:SetText(L.SEARCH_LIST)
 	search:SetScript("OnClick", function()
-		UI.SearchReagents(ns.List.Aggregate(ns.db.list, reagentsOf))
+		UI.SearchReagents(ns.List.Aggregate(enchantItems(), reagentsOf))
 	end)
 	search:SetScript("OnEnter", function(self)
 		if ns.AuctionSearch.IsOpen() then return end
@@ -34,7 +40,7 @@ function Tab.Create(parent)
 	clear:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -2, 0)
 	clear:SetText(L.CLEAR)
 	clear:SetScript("OnClick", function()
-		wipe(ns.db.list)
+		ns.List.Clear(ns.db.lists)
 		UI.Refresh()
 	end)
 
@@ -47,7 +53,7 @@ function Tab.Create(parent)
 end
 
 function Tab.Render()
-	local list = ns.db.list
+	local list = enchantItems()
 	local progress = ns.AuctionSearch.Progress()
 	Tab.searchButton:SetEnabled(#list > 0)
 
@@ -64,7 +70,8 @@ function Tab.Render()
 		onClick = function() closed.enchants = not closed.enchants; Tab.Render() end,
 	}
 	local formulas, anyFormula = 0, false
-	for _, spellID in ipairs(list) do
+	for _, item in ipairs(list) do
+		local spellID = item.id
 		local r = ns.Recipes.Get(spellID)
 		if r and r.formula then
 			anyFormula = true
@@ -80,7 +87,7 @@ function Tab.Render()
 					if r.desc ~= "" then tip:AddLine(r.desc, nil, nil, nil, true) end
 				end,
 				buttons = { { icon = "Interface\\Buttons\\UI-StopButton", tip = L.REMOVE,
-					onClick = function() ns.List.Remove(list, spellID); UI.Refresh() end } },
+					onClick = function() ns.List.Remove(ns.db.lists, spellID); UI.Refresh() end } },
 			}
 		end
 	end
@@ -95,8 +102,8 @@ function Tab.Render()
 	}
 	local priced = ns.Pricing.Reagents(aggregated, ns.Pricing.Live())
 	-- an enchant whose reagents the game has not sent yet leaves the total incomplete
-	for _, spellID in ipairs(list) do
-		if not ns.Recipes.Get(spellID) then priced.complete = false end
+	for _, item in ipairs(list) do
+		if not ns.Recipes.Get(item.id) then priced.complete = false end
 	end
 	local start = #rows
 	UI.ReagentDescriptors(priced, 14, rows)

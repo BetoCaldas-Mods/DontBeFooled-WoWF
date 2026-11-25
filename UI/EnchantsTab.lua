@@ -36,11 +36,11 @@ function UI.SearchReagents(reagents)
 end
 
 function UI.ToggleInList(spellID)
-	local list = ns.db.list
+	local list = ns.db.lists
 	if ns.List.Has(list, spellID) then
 		ns.List.Remove(list, spellID)
 	else
-		local replaced = ns.List.Add(list, spellID)
+		local replaced = ns.List.Add(list, spellID, 1)
 		if replaced then
 			local old = ns.Recipes.Get(replaced)
 			ns.Print(string.format(L.REPLACED, old and old.name or tostring(replaced),
@@ -93,7 +93,7 @@ function Tab.Render()
 				for _, r in ipairs(items) do
 					local spellID = r.spellID
 					local isOpen = openEnchants[spellID]
-					local inList = ns.List.Has(ns.db.list, spellID)
+					local inList = ns.List.Has(ns.db.lists, spellID)
 					rows[#rows + 1] = {
 						indent = 14, height = 18, arrow = isOpen and "open" or "closed",
 						left = r.short, right = UI.FormulaText(r),
