@@ -26,6 +26,7 @@ ns.AddLocale({ "zhTW" }, {
 	PROF_TAILORING = "裁縫", PROF_ENGINEERING = "工程學", PROF_COOKING = "烹飪", PROF_FIRSTAID = "急救",
 	PROF_POISONS = "毒藥", PROF_SMELTING = "熔煉",
 	SETTINGS = "設定",
+	SET_SEARCH_ALL = "搜尋所有專業", SET_PRICE_SOURCE = "價格來源", SET_SOURCE_AUTO = "自動", SET_COUNT_ALTS = "計入其他角色的庫存", SET_MINIMAP = "顯示小地圖按鈕", SET_RESET_WINDOW = "重置視窗",
 	VIEW_MAT = "材料", VIEW_READY = "成品", VIEW_BOTH = "兩者", QTY = "數量",
 	READY_TOTAL = "成品合計", MAT_TOTAL = "材料合計", RECIPE = "配方",
 	SEARCH_ALL = "全部搜尋", SEARCH_BLOCK = "搜尋此專業的物品", GRAND_TOTAL = "全部總計",

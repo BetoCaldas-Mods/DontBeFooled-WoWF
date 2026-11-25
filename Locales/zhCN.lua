@@ -26,6 +26,7 @@ ns.AddLocale({ "zhCN" }, {
 	PROF_TAILORING = "裁缝", PROF_ENGINEERING = "工程学", PROF_COOKING = "烹饪", PROF_FIRSTAID = "急救",
 	PROF_POISONS = "毒药", PROF_SMELTING = "熔炼",
 	SETTINGS = "设置",
+	SET_SEARCH_ALL = "搜索所有专业", SET_PRICE_SOURCE = "价格来源", SET_SOURCE_AUTO = "自动", SET_COUNT_ALTS = "统计其他角色的库存", SET_MINIMAP = "显示小地图按钮", SET_RESET_WINDOW = "重置窗口",
 	VIEW_MAT = "材料", VIEW_READY = "成品", VIEW_BOTH = "两者", QTY = "数量",
 	READY_TOTAL = "成品合计", MAT_TOTAL = "材料合计", RECIPE = "配方",
 	SEARCH_ALL = "全部搜索", SEARCH_BLOCK = "搜索此专业的物品", GRAND_TOTAL = "总计",

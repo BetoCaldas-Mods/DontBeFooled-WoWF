@@ -26,6 +26,7 @@ ns.AddLocale({ "esES", "esMX" }, {
 	PROF_TAILORING = "Sastrería", PROF_ENGINEERING = "Ingeniería", PROF_COOKING = "Cocina", PROF_FIRSTAID = "Primeros auxilios",
 	PROF_POISONS = "Venenos", PROF_SMELTING = "Fundición",
 	SETTINGS = "Configuración",
+	SET_SEARCH_ALL = "Buscar en todas las profesiones", SET_PRICE_SOURCE = "Fuente de precios", SET_SOURCE_AUTO = "Automática", SET_COUNT_ALTS = "Contar el stock de otros personajes", SET_MINIMAP = "Mostrar el botón del minimapa", SET_RESET_WINDOW = "Restablecer ventana",
 	VIEW_MAT = "Materiales", VIEW_READY = "Hecho", VIEW_BOTH = "Ambos", QTY = "Cant.",
 	READY_TOTAL = "Total hecho", MAT_TOTAL = "Total materiales", RECIPE = "Receta",
 	SEARCH_ALL = "Buscar todo", SEARCH_BLOCK = "Buscar los objetos de esta profesión", GRAND_TOTAL = "Total general",

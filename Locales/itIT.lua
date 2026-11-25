@@ -26,6 +26,7 @@ ns.AddLocale({ "itIT" }, {
 	PROF_TAILORING = "Sartoria", PROF_ENGINEERING = "Ingegneria", PROF_COOKING = "Cucina", PROF_FIRSTAID = "Primo Soccorso",
 	PROF_POISONS = "Veleni", PROF_SMELTING = "Fusione",
 	SETTINGS = "Impostazioni",
+	SET_SEARCH_ALL = "Cerca in tutte le professioni", SET_PRICE_SOURCE = "Fonte dei prezzi", SET_SOURCE_AUTO = "Automatica", SET_COUNT_ALTS = "Conta le scorte degli altri personaggi", SET_MINIMAP = "Mostra il pulsante della minimappa", SET_RESET_WINDOW = "Ripristina finestra",
 	VIEW_MAT = "Materiali", VIEW_READY = "Pronto", VIEW_BOTH = "Entrambi", QTY = "Qtà",
 	READY_TOTAL = "Totale pronto", MAT_TOTAL = "Totale materiali", RECIPE = "Ricetta",
 	SEARCH_ALL = "Cerca tutto", SEARCH_BLOCK = "Cerca gli oggetti di questa professione", GRAND_TOTAL = "Totale generale",

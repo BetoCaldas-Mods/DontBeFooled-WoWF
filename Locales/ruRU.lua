@@ -26,6 +26,7 @@ ns.AddLocale({ "ruRU" }, {
 	PROF_TAILORING = "Портняжное дело", PROF_ENGINEERING = "Инженерное дело", PROF_COOKING = "Кулинария", PROF_FIRSTAID = "Первая помощь",
 	PROF_POISONS = "Яды", PROF_SMELTING = "Выплавка металлов",
 	SETTINGS = "Настройки",
+	SET_SEARCH_ALL = "Искать по всем профессиям", SET_PRICE_SOURCE = "Источник цен", SET_SOURCE_AUTO = "Автоматически", SET_COUNT_ALTS = "Учитывать запасы других персонажей", SET_MINIMAP = "Показывать кнопку у миникарты", SET_RESET_WINDOW = "Сбросить окно",
 	VIEW_MAT = "Материалы", VIEW_READY = "Готовое", VIEW_BOTH = "Оба", QTY = "Кол-во",
 	READY_TOTAL = "Итого готовое", MAT_TOTAL = "Итого материалы", RECIPE = "Рецепт",
 	SEARCH_ALL = "Искать всё", SEARCH_BLOCK = "Искать предметы этой профессии", GRAND_TOTAL = "Общий итог",

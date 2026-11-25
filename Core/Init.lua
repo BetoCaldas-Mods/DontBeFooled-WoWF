@@ -29,6 +29,7 @@ local L = {
 	PROF_LEATHERWORKING = "Leatherworking", PROF_TAILORING = "Tailoring", PROF_ENGINEERING = "Engineering",
 	PROF_COOKING = "Cooking", PROF_FIRSTAID = "First Aid", PROF_POISONS = "Poisons", PROF_SMELTING = "Smelting",
 	SETTINGS = "Settings",
+	SET_SEARCH_ALL = "Search all professions", SET_PRICE_SOURCE = "Price source", SET_SOURCE_AUTO = "Automatic", SET_COUNT_ALTS = "Count other characters' stock", SET_MINIMAP = "Show minimap button", SET_RESET_WINDOW = "Restore window",
 	VIEW_MAT = "Materials", VIEW_READY = "Ready-made", VIEW_BOTH = "Both", QTY = "Qty",
 	READY_TOTAL = "Ready-made total", MAT_TOTAL = "Materials total", RECIPE = "Recipe",
 	SEARCH_ALL = "Search all", SEARCH_BLOCK = "Search this profession's items", GRAND_TOTAL = "Grand total",

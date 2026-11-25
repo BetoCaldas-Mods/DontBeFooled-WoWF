@@ -26,6 +26,7 @@ ns.AddLocale({ "frFR" }, {
 	PROF_TAILORING = "Couture", PROF_ENGINEERING = "Ingénierie", PROF_COOKING = "Cuisine", PROF_FIRSTAID = "Secourisme",
 	PROF_POISONS = "Poisons", PROF_SMELTING = "Fondre",
 	SETTINGS = "Paramètres",
+	SET_SEARCH_ALL = "Chercher dans tous les métiers", SET_PRICE_SOURCE = "Source des prix", SET_SOURCE_AUTO = "Automatique", SET_COUNT_ALTS = "Compter le stock des autres personnages", SET_MINIMAP = "Afficher le bouton de la minicarte", SET_RESET_WINDOW = "Réinitialiser la fenêtre",
 	VIEW_MAT = "Matériaux", VIEW_READY = "Prêt", VIEW_BOTH = "Les deux", QTY = "Qté",
 	READY_TOTAL = "Total prêt", MAT_TOTAL = "Total matériaux", RECIPE = "Recette",
 	SEARCH_ALL = "Tout chercher", SEARCH_BLOCK = "Chercher les objets de ce métier", GRAND_TOTAL = "Total général",

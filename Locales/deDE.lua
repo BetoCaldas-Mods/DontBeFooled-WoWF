@@ -26,6 +26,7 @@ ns.AddLocale({ "deDE" }, {
 	PROF_TAILORING = "Schneiderei", PROF_ENGINEERING = "Ingenieurskunst", PROF_COOKING = "Kochkunst", PROF_FIRSTAID = "Erste Hilfe",
 	PROF_POISONS = "Gifte", PROF_SMELTING = "Verhüttung",
 	SETTINGS = "Einstellungen",
+	SET_SEARCH_ALL = "Alle Berufe durchsuchen", SET_PRICE_SOURCE = "Preisquelle", SET_SOURCE_AUTO = "Automatisch", SET_COUNT_ALTS = "Bestand anderer Charaktere mitzählen", SET_MINIMAP = "Minikarten-Button anzeigen", SET_RESET_WINDOW = "Fenster zurücksetzen",
 	VIEW_MAT = "Material", VIEW_READY = "Fertig", VIEW_BOTH = "Beides", QTY = "Menge",
 	READY_TOTAL = "Summe fertig", MAT_TOTAL = "Summe Material", RECIPE = "Rezept",
 	SEARCH_ALL = "Alles suchen", SEARCH_BLOCK = "Gegenstände dieses Berufs suchen", GRAND_TOTAL = "Gesamtsumme",

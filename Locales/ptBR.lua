@@ -26,6 +26,7 @@ ns.AddLocale({ "ptBR" }, {
 	PROF_TAILORING = "Alfaiataria", PROF_ENGINEERING = "Engenharia", PROF_COOKING = "Culinária", PROF_FIRSTAID = "Primeiros Socorros",
 	PROF_POISONS = "Venenos", PROF_SMELTING = "Fundição",
 	SETTINGS = "Configurações",
+	SET_SEARCH_ALL = "Pesquisar todas as profissões", SET_PRICE_SOURCE = "Fonte de preço", SET_SOURCE_AUTO = "Automática", SET_COUNT_ALTS = "Contar estoque de outros personagens", SET_MINIMAP = "Mostrar botão do minimapa", SET_RESET_WINDOW = "Restaurar janela",
 	VIEW_MAT = "Materiais", VIEW_READY = "Pronto", VIEW_BOTH = "Ambos", QTY = "Qtd",
 	READY_TOTAL = "Total pronto", MAT_TOTAL = "Total materiais", RECIPE = "Receita",
 	SEARCH_ALL = "Pesquisar tudo", SEARCH_BLOCK = "Pesquisar os itens desta profissão", GRAND_TOTAL = "Total geral",

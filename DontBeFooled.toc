@@ -60,4 +60,5 @@ UI\Buy.lua
 UI\ProfessionTab.lua
 UI\ListTab.lua
 UI\MainWindow.lua
+UI\Settings.lua
 UI\MinimapButton.lua

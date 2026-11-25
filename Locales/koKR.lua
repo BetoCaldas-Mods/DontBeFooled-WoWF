@@ -26,6 +26,7 @@ ns.AddLocale({ "koKR" }, {
 	PROF_TAILORING = "재봉술", PROF_ENGINEERING = "기계공학", PROF_COOKING = "요리", PROF_FIRSTAID = "응급치료",
 	PROF_POISONS = "독", PROF_SMELTING = "제련술",
 	SETTINGS = "설정",
+	SET_SEARCH_ALL = "모든 전문기술에서 검색", SET_PRICE_SOURCE = "가격 출처", SET_SOURCE_AUTO = "자동", SET_COUNT_ALTS = "다른 캐릭터의 재고 포함", SET_MINIMAP = "미니맵 버튼 표시", SET_RESET_WINDOW = "창 초기화",
 	VIEW_MAT = "재료", VIEW_READY = "완제품", VIEW_BOTH = "둘 다", QTY = "수량",
 	READY_TOTAL = "완제품 합계", MAT_TOTAL = "재료 합계", RECIPE = "제조법",
 	SEARCH_ALL = "모두 검색", SEARCH_BLOCK = "이 전문기술의 아이템 검색", GRAND_TOTAL = "총합계",
