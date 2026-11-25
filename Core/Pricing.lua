@@ -96,7 +96,7 @@ function Pricing.Blocks(blocks, deps)
 		if e then e.listings = ns.Cost.Consume(e.listings, plan) end
 	end
 
-	local out, total, complete, searchedAt = {}, 0, true, nil
+	local out, total, complete, searchedAt, anyEstimate, anyPriced = {}, 0, true, nil, false, #blocks == 0
 	for _, block in ipairs(blocks) do
 		local acc = Pricing.NewAcc()
 		local ids = {}
@@ -118,9 +118,12 @@ function Pricing.Blocks(blocks, deps)
 		out[#out + 1] = { key = block.key, priced = priced }
 		total = total + priced.total
 		if not priced.complete then complete = false end
+		if priced.estimate then anyEstimate = true end
+		if priced.anyPriced then anyPriced = true end
 		if priced.searchedAt and (not searchedAt or priced.searchedAt < searchedAt) then searchedAt = priced.searchedAt end
 	end
-	return { blocks = out, total = total, complete = complete, searchedAt = searchedAt }
+	return { blocks = out, total = total, complete = complete, searchedAt = searchedAt, estimate = anyEstimate,
+		anyPriced = anyPriced }
 end
 
 -- The live dependencies.
