@@ -60,6 +60,12 @@ if CreateFrame then
 		local db = DontBeFooledDB
 		if type(db.priceString) ~= "string" or db.priceString == "" then db.priceString = "first(DBMinBuyout, DBMarket)" end
 		if type(db.searchEnglish) ~= "boolean" then db.searchEnglish = true end
+		if type(db.settings) ~= "table" then db.settings = {} end
+		if type(db.settings.searchAll) ~= "boolean" then db.settings.searchAll = false end
+		if type(db.settings.priceSource) ~= "string" then db.settings.priceSource = nil end
+		if type(db.settings.countAlts) ~= "boolean" then db.settings.countAlts = true end
+		ns.Sources.SetPreferred("price", db.settings.priceSource)
+		ns.Sources.SetCountAlts(db.settings.countAlts)
 		ns.List.Migrate(db)
 		db.lists = ns.List.Sanitize(db.lists)
 		ns.db = db
