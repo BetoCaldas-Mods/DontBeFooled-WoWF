@@ -15,7 +15,7 @@ local L = {
 	REPLACED = "%s left your list (%s).", EMPTY_LIST = "Add recipes with the + button.", SEARCHING = "Searching %d/%d…",
 	NO_SOURCE = "Without TradeSkillMaster or Auctionator, prices come from your latest searches here.",
 	SEEN_MIN = "seen %d min ago", SEEN_HOURS = "seen %d h ago", SEEN_DAYS = "seen %d days ago",
-	BUY_STEP = "%s x%d  (%d/%d)", BUY_NEXT = "Next", BUY_FINISH = "Done", CLICK_TO_BUY = "Click: open in the auction house to buy",
+	BUY_STEP = "%s x%d  (%d/%d)", BUY_NEXT = "Next", BUY_FINISH = "Done", CLICK_TO_BUY = "Click: open in the auction house to buy", LINK_CHAT = "Link in chat",
 	STOCK_NOTICE = "Don't Be Fooled counts the reagents your characters already own. To include an alt, log in on it once on this realm and open its bank and mailbox.",
 	PRICE_SHOW = "TSM price: %s  (change with /dbf price <expression>)", PRICE_INVALID = "Invalid TSM price: %s",
 	SEARCH_ENGLISH_TIP = "Also search enchants by their English name",

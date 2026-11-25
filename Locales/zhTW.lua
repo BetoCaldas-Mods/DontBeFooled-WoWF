@@ -12,7 +12,7 @@ ns.AddLocale({ "zhTW" }, {
 	REPLACED = "%s 已移出清單（%s）。", EMPTY_LIST = "用 + 按鈕加入配方。", SEARCHING = "搜尋中 %d/%d…",
 	NO_SOURCE = "沒有 TradeSkillMaster 或 Auctionator 時，價格來自你在這裡最近的搜尋。",
 	SEEN_MIN = "%d分鐘前所見", SEEN_HOURS = "%d小時前所見", SEEN_DAYS = "%d天前所見",
-	BUY_NEXT = "下一個", BUY_FINISH = "完成", CLICK_TO_BUY = "點擊：在拍賣場開啟以購買",
+	BUY_NEXT = "下一個", BUY_FINISH = "完成", CLICK_TO_BUY = "點擊：在拍賣場開啟以購買", LINK_CHAT = "在聊天中連結",
 	STOCK_NOTICE = "Don't Be Fooled 會扣除你的角色已經擁有的材料。要計入分身，請在本伺服器用它登入一次，並打開它的銀行和郵箱。",
 	PRICE_SHOW = "TSM 價格：%s  （用 /dbf price <運算式> 修改）", PRICE_INVALID = "無效的 TSM 價格：%s",
 	SEARCH_ENGLISH_TIP = "同時依英文名稱搜尋附魔",

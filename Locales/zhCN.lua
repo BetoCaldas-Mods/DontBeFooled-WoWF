@@ -12,7 +12,7 @@ ns.AddLocale({ "zhCN" }, {
 	REPLACED = "%s 已移出列表（%s）。", EMPTY_LIST = "用 + 按钮添加配方。", SEARCHING = "搜索中 %d/%d…",
 	NO_SOURCE = "没有 TradeSkillMaster 或 Auctionator 时，价格来自你在这里最近的搜索。",
 	SEEN_MIN = "%d分钟前所见", SEEN_HOURS = "%d小时前所见", SEEN_DAYS = "%d天前所见",
-	BUY_NEXT = "下一个", BUY_FINISH = "完成", CLICK_TO_BUY = "点击：在拍卖行打开以购买",
+	BUY_NEXT = "下一个", BUY_FINISH = "完成", CLICK_TO_BUY = "点击：在拍卖行打开以购买", LINK_CHAT = "在聊天中链接",
 	STOCK_NOTICE = "Don't Be Fooled 会扣除你的角色已经拥有的材料。要计入小号，请在本服务器用它登录一次，并打开它的银行和邮箱。",
 	PRICE_SHOW = "TSM 价格：%s  （用 /dbf price <表达式> 修改）", PRICE_INVALID = "无效的 TSM 价格：%s",
 	SEARCH_ENGLISH_TIP = "同时按英文名称搜索附魔",

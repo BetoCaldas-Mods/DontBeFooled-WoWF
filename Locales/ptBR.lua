@@ -12,7 +12,7 @@ ns.AddLocale({ "ptBR" }, {
 	REPLACED = "%s saiu da lista (%s).", EMPTY_LIST = "Adicione receitas com o botão +.", SEARCHING = "Pesquisando %d/%d…",
 	NO_SOURCE = "Sem TradeSkillMaster ou Auctionator, os preços vêm das suas últimas pesquisas aqui.",
 	SEEN_MIN = "visto há %d min", SEEN_HOURS = "visto há %d h", SEEN_DAYS = "visto há %d dias",
-	BUY_NEXT = "Próximo", BUY_FINISH = "Concluir", CLICK_TO_BUY = "Clique: abrir na Casa de Leilões para comprar",
+	BUY_NEXT = "Próximo", BUY_FINISH = "Concluir", CLICK_TO_BUY = "Clique: abrir na Casa de Leilões para comprar", LINK_CHAT = "Linkar no chat",
 	STOCK_NOTICE = "O Don't Be Fooled desconta os reagentes que seus personagens já têm. Para incluir um alt, entre nele uma vez neste reino e abra o banco e a caixa de correio dele.",
 	PRICE_SHOW = "Preço do TSM: %s  (troque com /dbf price <expressão>)", PRICE_INVALID = "Preço do TSM inválido: %s",
 	SEARCH_ENGLISH_TIP = "Buscar também pelo nome em inglês dos encantamentos",

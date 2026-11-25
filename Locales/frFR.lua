@@ -12,7 +12,7 @@ ns.AddLocale({ "frFR" }, {
 	REPLACED = "%s a quitté votre liste (%s).", EMPTY_LIST = "Ajoutez des recettes avec le bouton +.", SEARCHING = "Recherche %d/%d…",
 	NO_SOURCE = "Sans TradeSkillMaster ni Auctionator, les prix viennent de vos dernières recherches ici.",
 	SEEN_MIN = "vu il y a %d min", SEEN_HOURS = "vu il y a %d h", SEEN_DAYS = "vu il y a %d jours",
-	BUY_NEXT = "Suivant", BUY_FINISH = "Terminer", CLICK_TO_BUY = "Clic : ouvrir à l'hôtel des ventes pour acheter",
+	BUY_NEXT = "Suivant", BUY_FINISH = "Terminer", CLICK_TO_BUY = "Clic : ouvrir à l'hôtel des ventes pour acheter", LINK_CHAT = "Lier dans le chat",
 	STOCK_NOTICE = "Don't Be Fooled déduit les composants que vos personnages possèdent déjà. Pour inclure un reroll, connectez-vous une fois avec lui sur ce royaume et ouvrez sa banque et sa boîte aux lettres.",
 	PRICE_SHOW = "Prix TSM : %s  (modifier avec /dbf price <expression>)", PRICE_INVALID = "Prix TSM invalide : %s",
 	SEARCH_ENGLISH_TIP = "Chercher aussi les enchantements par leur nom anglais",

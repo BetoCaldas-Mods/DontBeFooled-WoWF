@@ -163,7 +163,7 @@ local function addRecipe(rows, r, indent, view, deps)
 	local ahOpen = ns.AuctionSearch.IsOpen()
 	rows[#rows + 1] = {
 		indent = indent, height = 18, arrow = isOpen and "open" or "closed",
-		left = r.short, right = UI.FormulaText(r),
+		left = r.short, right = UI.FormulaText(r), link = UI.LinkField(r),
 		onClick = function() openRecipes[spellID] = not openRecipes[spellID]; Tab.Render() end,
 		tooltip = function(tip)
 			tip:SetText(r.name, 1, 1, 1)

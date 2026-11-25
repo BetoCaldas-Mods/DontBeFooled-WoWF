@@ -12,7 +12,7 @@ ns.AddLocale({ "koKR" }, {
 	REPLACED = "%s: 목록에서 제거됨 (%s).", EMPTY_LIST = "+ 버튼으로 제조법을 추가하세요.", SEARCHING = "검색 중 %d/%d…",
 	NO_SOURCE = "TradeSkillMaster나 Auctionator가 없으면 여기서 한 최근 검색의 가격을 사용합니다.",
 	SEEN_MIN = "%d분 전 확인", SEEN_HOURS = "%d시간 전 확인", SEEN_DAYS = "%d일 전 확인",
-	BUY_NEXT = "다음", BUY_FINISH = "완료", CLICK_TO_BUY = "클릭: 경매장에서 구매 화면 열기",
+	BUY_NEXT = "다음", BUY_FINISH = "완료", CLICK_TO_BUY = "클릭: 경매장에서 구매 화면 열기", LINK_CHAT = "대화창에 링크",
 	STOCK_NOTICE = "Don't Be Fooled는 캐릭터들이 이미 가진 재료를 빼고 계산합니다. 다른 캐릭터를 포함하려면 이 서버에서 그 캐릭터로 한 번 접속해 은행과 우편함을 열어 주세요.",
 	PRICE_SHOW = "TSM 가격: %s  (/dbf price <표현식>으로 변경)", PRICE_INVALID = "잘못된 TSM 가격: %s",
 	SEARCH_ENGLISH_TIP = "영어 이름으로도 마법부여 검색",

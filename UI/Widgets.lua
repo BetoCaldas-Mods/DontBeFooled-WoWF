@@ -58,6 +58,22 @@ function UI.CreateScrollList(parent)
 			b:SetScript("OnLeave", GameTooltip_Hide)
 			row.buttons[i] = b
 		end
+		-- the chat icon left of the name (descriptor field link)
+		local link = CreateFrame("Button", nil, row)
+		link:SetSize(14, 14)
+		link.icon = link:CreateTexture(nil, "ARTWORK")
+		link.icon:SetAllPoints()
+		link.icon:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-Chat-Up")
+		link:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+		link:SetScript("OnEnter", function(self)
+			if not self.tip then return end
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText(self.tip, 1, 1, 1, 1, true)
+			GameTooltip:Show()
+		end)
+		link:SetScript("OnLeave", GameTooltip_Hide)
+		link:Hide()
+		row.link = link
 		row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
 		row:GetHighlightTexture():SetAlpha(0.35)
 		row:SetScript("OnLeave", GameTooltip_Hide)
@@ -115,6 +131,17 @@ function UI.CreateScrollList(parent)
 			x = x + 14
 		else
 			row.arrow:Hide()
+		end
+
+		if d.link then
+			row.link:Show()
+			row.link:ClearAllPoints()
+			row.link:SetPoint("TOPLEFT", row, "TOPLEFT", x, -(math.min(h, 18) - 14) / 2)
+			row.link.tip = d.link.tip
+			row.link:SetScript("OnClick", d.link.onClick)
+			x = x + 16
+		else
+			row.link:Hide()
 		end
 
 		local rightEdge = 0
@@ -247,6 +274,7 @@ function UI.CreateScrollList(parent)
 	end
 
 	-- d = { indent, height, arrow = "open"|"closed"|nil, left, right, sub, header, onClick, tooltip(row),
+	--       link = { onClick(), tip = text } (a chat icon between the arrow and the name),
 	--       buttons = {{icon=, tip=, onClick=}...} (right to left),
 	--       segment = { options = {{value=, label=}...}, selected = value, onSelect(value) } (left of the buttons),
 	--       qty = { key = (which recipe), value = number, onInput(v) (each key typed, normalized; no repaint),
@@ -267,6 +295,44 @@ function UI.CreateScrollList(parent)
 	scroll:HookScript("OnVerticalScroll", function() list:Layout() end)
 	scroll:HookScript("OnSizeChanged", function() list:Layout() end)
 	return list
+end
+
+-- The link of a recipe for the chat: a gear enchant's own link, else the finished item's (the recipe's when the
+-- item is not known to the client yet). Goes into the open edit box, or opens the chat with it.
+local function recipeLink(spellID)
+	if C_TradeSkillUI and C_TradeSkillUI.GetRecipeLink then
+		local link = C_TradeSkillUI.GetRecipeLink(spellID)
+		if link then return link end
+	end
+	if C_Spell and C_Spell.GetSpellLink then
+		local link = C_Spell.GetSpellLink(spellID)
+		if link then return link end
+	end
+	if GetSpellLink then return GetSpellLink(spellID) end
+end
+
+local function sendLink(link)
+	if not link then return end
+	if not ChatEdit_InsertLink(link) then ChatFrame_OpenChat(link) end
+end
+
+function UI.LinkRecipe(recipe)
+	if not recipe then return end
+	if recipe.isGear or not recipe.output then return sendLink(recipeLink(recipe.spellID)) end
+	local itemID = recipe.output
+	local _, link = GetItemInfo(itemID)
+	if link then return sendLink(link) end
+	if C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(itemID) end
+	C_Timer.After(0.3, function()
+		local _, loaded = GetItemInfo(itemID)
+		sendLink(loaded or recipeLink(recipe.spellID))
+	end)
+end
+
+-- The descriptor field for a recipe row.
+function UI.LinkField(recipe)
+	if not recipe then return nil end
+	return { tip = L.LINK_CHAT, onClick = function() UI.LinkRecipe(recipe) end }
 end
 
 function UI.Money(copper)

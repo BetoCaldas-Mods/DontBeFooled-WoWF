@@ -12,7 +12,7 @@ ns.AddLocale({ "esES", "esMX" }, {
 	REPLACED = "%s salió de tu lista (%s).", EMPTY_LIST = "Añade recetas con el botón +.", SEARCHING = "Buscando %d/%d…",
 	NO_SOURCE = "Sin TradeSkillMaster ni Auctionator, los precios vienen de tus últimas búsquedas aquí.",
 	SEEN_MIN = "visto hace %d min", SEEN_HOURS = "visto hace %d h", SEEN_DAYS = "visto hace %d días",
-	BUY_NEXT = "Siguiente", BUY_FINISH = "Terminar", CLICK_TO_BUY = "Clic: abrir en la casa de subastas para comprar",
+	BUY_NEXT = "Siguiente", BUY_FINISH = "Terminar", CLICK_TO_BUY = "Clic: abrir en la casa de subastas para comprar", LINK_CHAT = "Enlazar en el chat",
 	STOCK_NOTICE = "Don't Be Fooled descuenta los componentes que tus personajes ya tienen. Para incluir un alter, conéctate con él una vez en este reino y abre su banco y su buzón.",
 	PRICE_SHOW = "Precio de TSM: %s  (cámbialo con /dbf price <expresión>)", PRICE_INVALID = "Precio de TSM no válido: %s",
 	SEARCH_ENGLISH_TIP = "Buscar también los encantamientos por su nombre en inglés",

@@ -40,7 +40,13 @@ end
 -- Names in other languages follow other patterns: they stay whole.
 function Search.ShortName(fullName)
 	if not fullName then return "" end
-	local left, right = fullName:match("^(.-) %- (.+)$")
+	-- non-breaking spaces count as spaces; the separator is a hyphen, an en dash or an em dash between spaces
+	local name = fullName:gsub("\194\160", " ")
+	local left, right
+	for _, dash in ipairs({ "%-", "\226\128\147", "\226\128\148" }) do
+		left, right = name:match("^(.-) " .. dash .. " (.+)$")
+		if left then break end
+	end
 	if not left then return fullName end
 	if left:find("^Enchant ") then return right end
 	if left:find("^Encantamento ") then

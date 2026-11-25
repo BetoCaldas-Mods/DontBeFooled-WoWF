@@ -88,7 +88,7 @@ local function recipeRow(it, indent)
 	local switchable = ns.ListPlan.Switchable(r, canBuyReady)
 	return {
 		indent = indent, height = 18,
-		left = label,
+		left = label, link = UI.LinkField(r),
 		right = r and UI.FormulaText(r) or "",
 		tooltip = r and function(tip)
 			tip:SetText(r.name, 1, 1, 1)

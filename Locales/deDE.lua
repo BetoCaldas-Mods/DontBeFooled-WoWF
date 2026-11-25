@@ -12,7 +12,7 @@ ns.AddLocale({ "deDE" }, {
 	REPLACED = "%s wurde aus der Liste entfernt (%s).", EMPTY_LIST = "Füge Rezepte mit der +-Taste hinzu.", SEARCHING = "Suche %d/%d…",
 	NO_SOURCE = "Ohne TradeSkillMaster oder Auctionator stammen die Preise aus deinen letzten Suchen hier.",
 	SEEN_MIN = "vor %d Min. gesehen", SEEN_HOURS = "vor %d Std. gesehen", SEEN_DAYS = "vor %d Tagen gesehen",
-	BUY_NEXT = "Weiter", BUY_FINISH = "Fertig", CLICK_TO_BUY = "Klick: im Auktionshaus zum Kaufen öffnen",
+	BUY_NEXT = "Weiter", BUY_FINISH = "Fertig", CLICK_TO_BUY = "Klick: im Auktionshaus zum Kaufen öffnen", LINK_CHAT = "Im Chat verlinken",
 	STOCK_NOTICE = "Don't Be Fooled zieht die Reagenzien ab, die deine Charaktere schon besitzen. Um einen Twink einzubeziehen, logge dich einmal auf diesem Realm mit ihm ein und öffne seine Bank und seinen Briefkasten.",
 	PRICE_SHOW = "TSM-Preis: %s  (ändern mit /dbf price <Ausdruck>)", PRICE_INVALID = "Ungültiger TSM-Preis: %s",
 	SEARCH_ENGLISH_TIP = "Verzauberungen auch nach ihrem englischen Namen suchen",
