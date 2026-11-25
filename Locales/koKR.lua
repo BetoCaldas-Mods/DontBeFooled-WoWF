@@ -22,4 +22,8 @@ ns.AddLocale({ "koKR" }, {
 	CAT_INVTYPE_FEET = "발", CAT_INVTYPE_WEAPON = "무기", CAT_INVTYPE_2HWEAPON = "양손 무기",
 	CAT_INVTYPE_SHIELD = "방패", CAT_INVTYPE_HOLDABLE = "보조장비", CAT_INVTYPE_NECK = "목",
 	CAT_CRAFTED = "제작 아이템",
+	PROF_ENCHANTING = "마법부여", PROF_ALCHEMY = "연금술", PROF_BLACKSMITHING = "대장기술", PROF_LEATHERWORKING = "가죽세공",
+	PROF_TAILORING = "재봉술", PROF_ENGINEERING = "기계공학", PROF_COOKING = "요리", PROF_FIRSTAID = "응급치료",
+	PROF_POISONS = "독", PROF_SMELTING = "제련술",
+	SETTINGS = "설정", COMING_SOON = "준비 중",
 })

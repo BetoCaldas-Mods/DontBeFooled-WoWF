@@ -21,12 +21,17 @@ end
 
 local english = load("enUS")
 
+-- Official names that a language spells like English (the French rogue skill is "Poisons").
+local SAME_AS_ENGLISH = { frFR = { PROF_POISONS = true } }
+
 for locale in pairs(LOCALES) do
 	T.test("locales: " .. locale .. " is complete", function()
 		local L = load(locale)
 		for key, text in pairs(english) do
 			T.eq(type(L[key]), "string", locale .. "." .. key)
-			if key ~= "TOTAL" and key ~= "FORMULA" and key ~= "BUY_STEP" then -- same in every language
+			local same = SAME_AS_ENGLISH[LOCALES[locale]]
+			if key ~= "TOTAL" and key ~= "FORMULA" and key ~= "BUY_STEP" -- same in every language
+				and not (same and same[key]) then
 				T.eq(L[key] ~= text, true, locale .. "." .. key .. " still in English")
 			end
 			T.eq(placeholders(L[key]), placeholders(text), locale .. "." .. key .. " placeholders")

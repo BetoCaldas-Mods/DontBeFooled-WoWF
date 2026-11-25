@@ -22,4 +22,8 @@ ns.AddLocale({ "deDE" }, {
 	CAT_INVTYPE_FEET = "Füße", CAT_INVTYPE_WEAPON = "Waffe", CAT_INVTYPE_2HWEAPON = "Zweihandwaffe",
 	CAT_INVTYPE_SHIELD = "Schild", CAT_INVTYPE_HOLDABLE = "Schildhand", CAT_INVTYPE_NECK = "Hals",
 	CAT_CRAFTED = "Hergestellte Gegenstände",
+	PROF_ENCHANTING = "Verzauberkunst", PROF_ALCHEMY = "Alchemie", PROF_BLACKSMITHING = "Schmiedekunst", PROF_LEATHERWORKING = "Lederverarbeitung",
+	PROF_TAILORING = "Schneiderei", PROF_ENGINEERING = "Ingenieurskunst", PROF_COOKING = "Kochkunst", PROF_FIRSTAID = "Erste Hilfe",
+	PROF_POISONS = "Gifte", PROF_SMELTING = "Verhüttung",
+	SETTINGS = "Einstellungen", COMING_SOON = "Demnächst verfügbar",
 })

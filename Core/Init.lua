@@ -25,6 +25,10 @@ local L = {
 	CAT_INVTYPE_FEET = "Boots", CAT_INVTYPE_WEAPON = "Weapon", CAT_INVTYPE_2HWEAPON = "Two-hand weapon",
 	CAT_INVTYPE_SHIELD = "Shield", CAT_INVTYPE_HOLDABLE = "Off-hand", CAT_INVTYPE_NECK = "Neck",
 	CAT_CRAFTED = "Crafted items",
+	PROF_ENCHANTING = "Enchanting", PROF_ALCHEMY = "Alchemy", PROF_BLACKSMITHING = "Blacksmithing",
+	PROF_LEATHERWORKING = "Leatherworking", PROF_TAILORING = "Tailoring", PROF_ENGINEERING = "Engineering",
+	PROF_COOKING = "Cooking", PROF_FIRSTAID = "First Aid", PROF_POISONS = "Poisons", PROF_SMELTING = "Smelting",
+	SETTINGS = "Settings", COMING_SOON = "Coming soon",
 }
 ns.L = L
 
@@ -60,6 +64,8 @@ if CreateFrame then
 		local db = DontBeFooledDB
 		if type(db.priceString) ~= "string" or db.priceString == "" then db.priceString = "first(DBMinBuyout, DBMarket)" end
 		if type(db.searchEnglish) ~= "boolean" then db.searchEnglish = true end
+		if type(db.lastProfession) ~= "string" then db.lastProfession = "enchanting" end
+		if db.window ~= nil and type(db.window) ~= "table" then db.window = nil end
 		if type(db.settings) ~= "table" then db.settings = {} end
 		if type(db.settings.searchAll) ~= "boolean" then db.settings.searchAll = false end
 		if type(db.settings.priceSource) ~= "string" then db.settings.priceSource = nil end

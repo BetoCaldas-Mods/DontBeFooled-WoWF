@@ -22,4 +22,8 @@ ns.AddLocale({ "ruRU" }, {
 	CAT_INVTYPE_FEET = "Ступни", CAT_INVTYPE_WEAPON = "Оружие", CAT_INVTYPE_2HWEAPON = "Двуручное оружие",
 	CAT_INVTYPE_SHIELD = "Щит", CAT_INVTYPE_HOLDABLE = "Левая рука", CAT_INVTYPE_NECK = "Шея",
 	CAT_CRAFTED = "Изготовленные предметы",
+	PROF_ENCHANTING = "Наложение чар", PROF_ALCHEMY = "Алхимия", PROF_BLACKSMITHING = "Кузнечное дело", PROF_LEATHERWORKING = "Кожевничество",
+	PROF_TAILORING = "Портняжное дело", PROF_ENGINEERING = "Инженерное дело", PROF_COOKING = "Кулинария", PROF_FIRSTAID = "Первая помощь",
+	PROF_POISONS = "Яды", PROF_SMELTING = "Выплавка металлов",
+	SETTINGS = "Настройки", COMING_SOON = "Скоро",
 })

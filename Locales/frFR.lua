@@ -22,4 +22,8 @@ ns.AddLocale({ "frFR" }, {
 	CAT_INVTYPE_FEET = "Pieds", CAT_INVTYPE_WEAPON = "Arme", CAT_INVTYPE_2HWEAPON = "Arme à deux mains",
 	CAT_INVTYPE_SHIELD = "Bouclier", CAT_INVTYPE_HOLDABLE = "Tenu en main gauche", CAT_INVTYPE_NECK = "Cou",
 	CAT_CRAFTED = "Objets fabriqués",
+	PROF_ENCHANTING = "Enchantement", PROF_ALCHEMY = "Alchimie", PROF_BLACKSMITHING = "Forge", PROF_LEATHERWORKING = "Travail du cuir",
+	PROF_TAILORING = "Couture", PROF_ENGINEERING = "Ingénierie", PROF_COOKING = "Cuisine", PROF_FIRSTAID = "Secourisme",
+	PROF_POISONS = "Poisons", PROF_SMELTING = "Fondre",
+	SETTINGS = "Paramètres", COMING_SOON = "Bientôt disponible",
 })

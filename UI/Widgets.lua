@@ -5,24 +5,30 @@ local UI = {}
 ns.UI = UI
 
 local L = ns.L
-local WIDTH = 380
-UI.WIDTH = WIDTH
-UI.ROW_W = WIDTH - 44
+-- Default (and minimum) window width. Rows follow the width of their scroll frame.
+UI.WIDTH = 380
 
 local GRAY, GREEN, RED, MUTED = "|cff9d9d9d", "|cff40c040", "|cffff5050", "|cff808080"
 UI.COLORS = { GRAY = GRAY, GREEN = GREEN, RED = RED, MUTED = MUTED }
 
--- A scroll area whose rows are rebuilt from a list of descriptors on every Render().
+-- Extra height (pixels) laid out above and below the visible area, so a short scroll has rows ready.
+local MARGIN = 60
+-- Height laid out while the scroll frame has no size yet (before the game's first layout pass).
+local FALLBACK_HEIGHT = 600
+
+-- A virtualized scroll area: Render() keeps the whole list of descriptors, but only the rows that
+-- intersect the visible area (plus a margin) get a frame, taken from a pool and reused while scrolling.
 function UI.CreateScrollList(parent)
 	local scroll = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
 	local content = CreateFrame("Frame", nil, scroll)
-	content:SetSize(UI.ROW_W, 1)
+	content:SetSize(UI.WIDTH - 44, 1)
 	scroll:SetScrollChild(content)
-	local list = { scroll = scroll, content = content, pool = {}, used = 0 }
+	-- shown[i] = the row frame showing descriptor i; free = row frames not in use
+	local list = { scroll = scroll, content = content, shown = {}, free = {},
+		descriptors = {}, tops = {}, total = 0 }
 
 	local function newRow()
 		local row = CreateFrame("Button", nil, content)
-		row:SetWidth(UI.ROW_W)
 		row.bg = row:CreateTexture(nil, "BACKGROUND")
 		row.bg:SetAllPoints()
 		row.arrow = row:CreateTexture(nil, "ARTWORK")
@@ -58,82 +64,139 @@ function UI.CreateScrollList(parent)
 		return row
 	end
 
+	-- Fills a row frame from a descriptor (its position and height are set by Layout).
+	local function paint(row, d)
+		local h = d.height or 18
+		local x = d.indent or 0
+		row.bg:SetColorTexture(1, 1, 1, d.header and 0.06 or 0)
+
+		if d.arrow then
+			row.arrow:Show()
+			row.arrow:ClearAllPoints()
+			row.arrow:SetPoint("TOPLEFT", row, "TOPLEFT", x, -(math.min(h, 18) - 12) / 2)
+			row.arrow:SetRotation(d.arrow == "open" and -math.pi / 2 or 0)
+			x = x + 14
+		else
+			row.arrow:Hide()
+		end
+
+		local rightEdge = 0
+		for b = 1, 2 do
+			local spec = d.buttons and d.buttons[b]
+			local btn = row.buttons[b]
+			if spec then
+				btn:Show()
+				btn:ClearAllPoints()
+				btn:SetPoint("TOPRIGHT", row, "TOPRIGHT", -rightEdge, -1)
+				btn.icon:SetTexture(spec.icon)
+				btn.icon:SetDesaturated(spec.dim and true or false)
+				btn.tip = spec.tip
+				btn:SetScript("OnClick", spec.onClick)
+				rightEdge = rightEdge + 18
+			else
+				btn:Hide()
+			end
+		end
+
+		row.right:ClearAllPoints()
+		row.right:SetPoint("TOPRIGHT", row, "TOPRIGHT", -rightEdge - 2, -3)
+		row.right:SetText(d.right or "")
+		row.left:ClearAllPoints()
+		row.left:SetPoint("TOPLEFT", row, "TOPLEFT", x, -3)
+		row.left:SetPoint("RIGHT", row.right, "LEFT", -6, 0)
+		row.left:SetWordWrap(d.wrap and true or false) -- d.wrap: long text on up to two lines
+		row.left:SetText(d.left or "")
+		row.left:SetFontObject(d.header and "GameFontNormalSmall" or "GameFontHighlightSmall")
+		if d.sub then
+			row.sub:Show()
+			row.sub:ClearAllPoints()
+			row.sub:SetPoint("TOPLEFT", row, "TOPLEFT", x, -16)
+			row.sub:SetPoint("RIGHT", row, "RIGHT", -2, 0)
+			row.sub:SetText(d.sub)
+		else
+			row.sub:Hide()
+		end
+
+		row:SetScript("OnClick", d.onClick)
+		row:EnableMouse(d.onClick ~= nil or d.tooltip ~= nil)
+		if d.onClick then row:GetHighlightTexture():SetAlpha(0.35) else row:GetHighlightTexture():SetAlpha(0) end
+		row:SetScript("OnEnter", d.tooltip and function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			d.tooltip(GameTooltip)
+			GameTooltip:Show()
+		end or nil)
+	end
+
+	-- Index of the first descriptor whose bottom edge is below y (binary search over the row tops).
+	local function firstBelow(y)
+		local tops, ds = list.tops, list.descriptors
+		local lo, hi = 1, #ds
+		while lo < hi do
+			local mid = math.floor((lo + hi) / 2)
+			if tops[mid] + (ds[mid].height or 18) <= y then lo = mid + 1 else hi = mid end
+		end
+		return lo
+	end
+
+	-- Shows and positions the rows of the visible window; rows that leave it go back to the pool.
+	function list:Layout()
+		local ds, tops = self.descriptors, self.tops
+		local w = scroll:GetWidth() or 0
+		if w > 1 then content:SetWidth(w) end
+		local viewH = scroll:GetHeight() or 0
+		if viewH <= 1 then viewH = FALLBACK_HEIGHT end
+		local top = math.min(scroll:GetVerticalScroll() or 0, math.max(self.total - viewH, 0))
+		local from, to = math.max(top - MARGIN, 0), top + viewH + MARGIN
+
+		local first, last = firstBelow(from), 0
+		for i = first, #ds do
+			if tops[i] > to then break end
+			last = i
+		end
+		for i, row in pairs(self.shown) do
+			if i < first or i > last then
+				row:Hide()
+				row.desc = nil
+				self.shown[i] = nil
+				self.free[#self.free + 1] = row
+			end
+		end
+		for i = first, last do
+			local d = ds[i]
+			local row = self.shown[i]
+			if not row then
+				row = table.remove(self.free) or newRow()
+				self.shown[i] = row
+			end
+			if row.desc ~= d then
+				row.desc = d
+				row:ClearAllPoints()
+				row:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -tops[i])
+				row:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, -tops[i])
+				row:SetHeight(d.height or 18)
+				paint(row, d)
+				row:Show()
+			end
+		end
+	end
+
 	-- d = { indent, height, arrow = "open"|"closed"|nil, left, right, sub, header, onClick, tooltip(row),
 	--       buttons = {{icon=, tip=, onClick=}...} (right to left) }
 	function list:Render(descriptors)
-		local y = 0
+		local tops, y = {}, 0
 		for i, d in ipairs(descriptors) do
-			local row = self.pool[i]
-			if not row then row = newRow(); self.pool[i] = row end
-			local h = d.height or 18
-			local x = d.indent or 0
-			row:ClearAllPoints()
-			row:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y)
-			row:SetHeight(h)
-			row.bg:SetColorTexture(1, 1, 1, d.header and 0.06 or 0)
-
-			if d.arrow then
-				row.arrow:Show()
-				row.arrow:ClearAllPoints()
-				row.arrow:SetPoint("TOPLEFT", row, "TOPLEFT", x, -(math.min(h, 18) - 12) / 2)
-				row.arrow:SetRotation(d.arrow == "open" and -math.pi / 2 or 0)
-				x = x + 14
-			else
-				row.arrow:Hide()
-			end
-
-			local rightEdge = 0
-			for b = 1, 2 do
-				local spec = d.buttons and d.buttons[b]
-				local btn = row.buttons[b]
-				if spec then
-					btn:Show()
-					btn:ClearAllPoints()
-					btn:SetPoint("TOPRIGHT", row, "TOPRIGHT", -rightEdge, -1)
-					btn.icon:SetTexture(spec.icon)
-					btn.icon:SetDesaturated(spec.dim and true or false)
-					btn.tip = spec.tip
-					btn:SetScript("OnClick", spec.onClick)
-					rightEdge = rightEdge + 18
-				else
-					btn:Hide()
-				end
-			end
-
-			row.right:ClearAllPoints()
-			row.right:SetPoint("TOPRIGHT", row, "TOPRIGHT", -rightEdge - 2, -3)
-			row.right:SetText(d.right or "")
-			row.left:ClearAllPoints()
-			row.left:SetPoint("TOPLEFT", row, "TOPLEFT", x, -3)
-			row.left:SetPoint("RIGHT", row.right, "LEFT", -6, 0)
-			row.left:SetWordWrap(d.wrap and true or false) -- d.wrap: long text on up to two lines
-			row.left:SetText(d.left or "")
-			row.left:SetFontObject(d.header and "GameFontNormalSmall" or "GameFontHighlightSmall")
-			if d.sub then
-				row.sub:Show()
-				row.sub:ClearAllPoints()
-				row.sub:SetPoint("TOPLEFT", row, "TOPLEFT", x, -16)
-				row.sub:SetPoint("RIGHT", row, "RIGHT", -2, 0)
-				row.sub:SetText(d.sub)
-			else
-				row.sub:Hide()
-			end
-
-			row:SetScript("OnClick", d.onClick)
-			row:EnableMouse(d.onClick ~= nil or d.tooltip ~= nil)
-			if d.onClick then row:GetHighlightTexture():SetAlpha(0.35) else row:GetHighlightTexture():SetAlpha(0) end
-			row:SetScript("OnEnter", d.tooltip and function(self)
-				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-				d.tooltip(GameTooltip)
-				GameTooltip:Show()
-			end or nil)
-			row:Show()
-			y = y + h
+			tops[i] = y
+			y = y + (d.height or 18)
 		end
-		for i = #descriptors + 1, #self.pool do self.pool[i]:Hide() end
+		self.descriptors, self.tops, self.total = descriptors, tops, y
 		content:SetHeight(math.max(y, 1))
+		for _, row in pairs(self.shown) do row.desc = nil end -- new descriptors: repaint every row
+		self:Layout()
 	end
 
+	-- the template's own scripts keep running (they move the scrollbar); these only re-layout
+	scroll:HookScript("OnVerticalScroll", function() list:Layout() end)
+	scroll:HookScript("OnSizeChanged", function() list:Layout() end)
 	return list
 end
 
