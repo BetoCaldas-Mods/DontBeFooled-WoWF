@@ -64,6 +64,35 @@ function UI.CreateScrollList(parent)
 		return row
 	end
 
+	-- The quantity field of a row, made the first time a row needs one.
+	local function qtyBox(row)
+		if row.qty then return row.qty end
+		local box = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
+		box:SetSize(30, 16)
+		box:SetAutoFocus(false)
+		box:SetNumeric(true)
+		box:SetMaxLetters(4)
+		box:SetJustifyH("CENTER")
+		box:SetFontObject("GameFontHighlightSmall")
+		box.label = box:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+		box.label:SetPoint("RIGHT", box, "LEFT", -7, 0) -- the template's border reaches past the left edge
+		-- the new value goes out on the next frame: the list may be repainting (and this row reused) right now
+		box:SetScript("OnEditFocusLost", function(self)
+			local spec = self.spec
+			if not spec then return end
+			local v = ns.List.NormalizeQty(tonumber(self:GetText()))
+			self:SetText(tostring(v))
+			if v ~= spec.value and spec.onChange then C_Timer.After(0, function() spec.onChange(v) end) end
+		end)
+		box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+		box:SetScript("OnEscapePressed", function(self)
+			self:SetText(tostring(self.spec and self.spec.value or 1))
+			self:ClearFocus()
+		end)
+		row.qty = box
+		return box
+	end
+
 	-- Fills a row frame from a descriptor (its position and height are set by Layout).
 	local function paint(row, d)
 		local h = d.height or 18
@@ -96,6 +125,34 @@ function UI.CreateScrollList(parent)
 			else
 				btn:Hide()
 			end
+		end
+
+		if d.segment then
+			row.segment = row.segment or UI.CreateSegment(row)
+			row.segment:Set(d.segment)
+			row.segment:ClearAllPoints()
+			row.segment:SetPoint("TOPRIGHT", row, "TOPRIGHT", -rightEdge - 2, -1)
+			row.segment:Show()
+			rightEdge = rightEdge + row.segment:GetWidth() + 6
+		elseif row.segment then
+			row.segment:Hide()
+		end
+
+		if d.qty then
+			local box = qtyBox(row)
+			-- a field still being typed in for another recipe gives its value to that recipe first
+			if box:HasFocus() and box.spec and box.spec.key ~= d.qty.key then box:ClearFocus() end
+			box.spec = d.qty
+			if not box:HasFocus() then box:SetText(tostring(d.qty.value or 1)) end
+			box.label:SetText(d.qty.label or L.QTY)
+			box:ClearAllPoints()
+			box:SetPoint("TOPRIGHT", row, "TOPRIGHT", -rightEdge - 4, -1)
+			box:Show()
+			rightEdge = rightEdge + 4 + box:GetWidth() + 7 + (box.label:GetStringWidth() or 0) + 4
+		elseif row.qty then
+			if row.qty:HasFocus() then row.qty:ClearFocus() end
+			row.qty.spec = nil
+			row.qty:Hide()
 		end
 
 		row.right:ClearAllPoints()
@@ -155,6 +212,7 @@ function UI.CreateScrollList(parent)
 		end
 		for i, row in pairs(self.shown) do
 			if i < first or i > last then
+				if row.qty and row.qty:HasFocus() then row.qty:ClearFocus() end -- keeps what was typed
 				row:Hide()
 				row.desc = nil
 				self.shown[i] = nil
@@ -181,7 +239,9 @@ function UI.CreateScrollList(parent)
 	end
 
 	-- d = { indent, height, arrow = "open"|"closed"|nil, left, right, sub, header, onClick, tooltip(row),
-	--       buttons = {{icon=, tip=, onClick=}...} (right to left) }
+	--       buttons = {{icon=, tip=, onClick=}...} (right to left),
+	--       segment = { options = {{value=, label=}...}, selected = value, onSelect(value) } (left of the buttons),
+	--       qty = { key = (which recipe), value = number, onChange(newValue), label = text|nil } (left of those) }
 	function list:Render(descriptors)
 		local tops, y = {}, 0
 		for i, d in ipairs(descriptors) do
@@ -220,41 +280,53 @@ function UI.Seen(seconds)
 	return string.format(L.SEEN_DAYS, math.floor(hours / 24))
 end
 
--- Reagent rows (two lines each) plus the Total row, for a priced result from ns.Pricing.Reagents.
-function UI.ReagentDescriptors(priced, indent, out)
-	for _, r in ipairs(priced.rows) do
-		local name = ns.Recipes.ItemName(r.itemID) or "..."
-		local value, sub
-		if r.haveEnough then
-			value = GREEN .. L.HAVE_ENOUGH .. "|r"
-		elseif r.total then
-			value = UI.Money(r.total)
-		else
-			value = MUTED .. "—|r"
-		end
-		if r.estimate and r.total then value = GRAY .. ns.Money.Format(r.total) .. "|r" end
-		if r.haveEnough then
-			sub = nil
-		elseif r.breakdown:find(L.MISSING, 1, true) or r.breakdown == L.NO_PRICE then
-			sub = RED .. r.breakdown .. "|r"
-		else
-			sub = r.breakdown .. (r.estimate and (" · " .. L.ESTIMATE) or "")
-				.. (r.priceAge and (" · " .. UI.Seen(r.priceAge)) or "")
-		end
-		out[#out + 1] = {
-			indent = indent, height = sub and 30 or 18,
-			left = name .. " " .. MUTED .. string.format(L.HAVE, r.need, r.owned) .. "|r",
-			right = value, sub = sub,
-			tooltip = function(tip)
-				tip:SetItemByID(r.itemID)
+-- One priced item (two lines): a reagent row from ns.Pricing.Reagents, or the row of ns.Pricing.Ready
+-- (r.ready: bought as is, what the player owns is not counted).
+local function itemDescriptor(r, indent)
+	local name = ns.Recipes.ItemName(r.itemID) or "..."
+	local value, sub
+	if r.haveEnough then
+		value = GREEN .. L.HAVE_ENOUGH .. "|r"
+	elseif r.total then
+		value = UI.Money(r.total)
+	else
+		value = MUTED .. "—|r"
+	end
+	if r.estimate and r.total then value = GRAY .. ns.Money.Format(r.total) .. "|r" end
+	if r.haveEnough then
+		sub = nil
+	elseif r.breakdown:find(L.MISSING, 1, true) or r.breakdown == L.NO_PRICE then
+		sub = RED .. r.breakdown .. "|r"
+	else
+		sub = r.breakdown .. (r.estimate and (" · " .. L.ESTIMATE) or "")
+			.. (r.priceAge and (" · " .. UI.Seen(r.priceAge)) or "")
+	end
+	local amount = r.ready and tostring(r.need) or string.format(L.HAVE, r.need, r.owned)
+	return {
+		indent = indent, height = sub and 30 or 18,
+		left = name .. " " .. MUTED .. amount .. "|r",
+		right = value, sub = sub,
+		tooltip = function(tip)
+			tip:SetItemByID(r.itemID)
+			if not r.ready then
 				tip:AddLine(" ")
 				tip:AddLine(string.format(L.OWNED_TIP, r.player or 0, r.alts or 0), 0.8, 0.8, 0.8)
-				if not r.haveEnough then tip:AddLine(L.CLICK_TO_BUY, 0.4, 0.8, 1) end
-			end,
-			-- open this reagent in the auction house's Buy screen, quantity filled in
-			onClick = not r.haveEnough and function() ns.Buy.Start({ { itemID = r.itemID, need = r.need } }) end or nil,
-		}
-	end
+			end
+			if not r.haveEnough then tip:AddLine(L.CLICK_TO_BUY, 0.4, 0.8, 1) end
+		end,
+		-- open this item in the auction house's Buy screen, quantity filled in
+		onClick = not r.haveEnough and function()
+			if r.ready then
+				ns.Buy.Start({ { itemID = r.itemID, need = 0, ready = r.need } })
+			else
+				ns.Buy.Start({ { itemID = r.itemID, need = r.need } })
+			end
+		end or nil,
+	}
+end
+
+-- The total line of a priced set, with its label (L.TOTAL by default).
+local function totalDescriptor(priced, indent, label)
 	local note
 	if not priced.complete then
 		note = RED .. L.INCOMPLETE .. "|r"
@@ -263,24 +335,87 @@ function UI.ReagentDescriptors(priced, indent, out)
 	elseif priced.estimate then
 		note = MUTED .. L.ESTIMATE .. "|r"
 	end
-	out[#out + 1] = {
+	return {
 		indent = indent, height = 18,
-		left = "|cffffffff" .. L.TOTAL .. "|r " .. (note or ""),
+		left = "|cffffffff" .. (label or L.TOTAL) .. "|r " .. (note or ""),
 		right = priced.anyPriced and UI.Money(priced.total) or (MUTED .. "—|r"),
 	}
-	-- without TSM or Auctionator, estimates only come from the player's own past searches
+end
+
+-- without TSM or Auctionator, estimates only come from the player's own past searches
+local function noSourceNote(indent, out)
 	local source = ns.Sources.Get("price")
 	if not source or source.name == "DBF" then
 		out[#out + 1] = { indent = indent, height = 30, wrap = true, left = MUTED .. L.NO_SOURCE .. "|r" }
 	end
+end
+
+-- The ready-made part of a recipe: the item's row and its total line (from ns.Pricing.Ready's two results).
+function UI.ReadyDescriptors(row, priced, indent, out)
+	out[#out + 1] = itemDescriptor(row, indent)
+	out[#out + 1] = totalDescriptor(priced, indent, L.READY_TOTAL)
+	noSourceNote(indent, out)
 	return out
 end
 
--- Formula price text for an enchant row ("" when the enchant is taught by a trainer).
+-- Reagent rows (two lines each) plus the Total row, for a priced result from ns.Pricing.Reagents.
+-- opts (optional): totalLabel (default L.TOTAL); noSourceNote = false leaves out the note on price sources.
+function UI.ReagentDescriptors(priced, indent, out, opts)
+	opts = opts or {}
+	for _, r in ipairs(priced.rows) do
+		out[#out + 1] = itemDescriptor(r, indent)
+	end
+	out[#out + 1] = totalDescriptor(priced, indent, opts.totalLabel)
+	if opts.noSourceNote ~= false then noSourceNote(indent, out) end
+	return out
+end
+
+-- A small switch of a few choices, for list rows and page headers. seg:Set{ options = {{value=, label=}...},
+-- selected = value, onSelect(value) } fills it and sets its width.
+function UI.CreateSegment(parent)
+	local seg = CreateFrame("Frame", nil, parent)
+	seg:SetHeight(16)
+	seg.buttons = {}
+	function seg:Set(spec)
+		local x = 0
+		for i, opt in ipairs(spec.options) do
+			local b = self.buttons[i]
+			if not b then
+				b = CreateFrame("Button", nil, self)
+				b:SetHeight(16)
+				b.bg = b:CreateTexture(nil, "BACKGROUND")
+				b.bg:SetAllPoints()
+				b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+				b.text:SetPoint("CENTER")
+				b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+				self.buttons[i] = b
+			end
+			local on = opt.value == spec.selected
+			b.text:SetText((on and "|cffffffff" or MUTED) .. opt.label .. "|r")
+			b.bg:SetColorTexture(1, 0.82, 0, on and 0.3 or 0.08)
+			local w = math.ceil((b.text:GetStringWidth() or 0) + 10)
+			b:SetWidth(w)
+			b:ClearAllPoints()
+			b:SetPoint("TOPLEFT", self, "TOPLEFT", x, 0)
+			local value = opt.value
+			b:SetScript("OnClick", function()
+				if value ~= spec.selected and spec.onSelect then spec.onSelect(value) end
+			end)
+			b:Show()
+			x = x + w + 1
+		end
+		for i = #spec.options + 1, #self.buttons do self.buttons[i]:Hide() end
+		self:SetWidth(math.max(x - 1, 1))
+	end
+	return seg
+end
+
+-- Formula or recipe price text for a recipe row ("" when a trainer teaches it). Enchanting says "Formula".
 function UI.FormulaText(recipe)
 	if not recipe.formula then return "" end
 	local price = ns.Sources.UnitPrice(recipe.formula)
-	return MUTED .. L.FORMULA .. "|r " .. (price and UI.Money(price) or (MUTED .. "—|r"))
+	local label = recipe.profession == "enchanting" and L.FORMULA or L.RECIPE
+	return MUTED .. label .. "|r " .. (price and UI.Money(price) or (MUTED .. "—|r"))
 end
 
 function UI.CategoryLabel(invType)

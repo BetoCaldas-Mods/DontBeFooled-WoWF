@@ -6,7 +6,7 @@ ns.AddLocale({ "esES", "esMX" }, {
 	NO_PRICE = "sin precio", FORMULA = "Fórmula", TOTAL = "Total", AGO = "hace %d min", JUST_NOW = "ahora",
 	TAB_ENCHANTS = "Encantamientos", TAB_LIST = "Mi lista (%d)", SEARCH_HINT = "Buscar por nombre o descripción",
 	SEARCH_LIST = "Buscar lista", CLEAR = "Vaciar", ENCHANTS = "Encantamientos", REAGENTS = "Componentes",
-	OPEN_AH = "Abre la casa de subastas", SEARCH_THIS = "Buscar este encantamiento", ADD = "Añadir a mi lista",
+	OPEN_AH = "Abre la casa de subastas", SEARCH_THIS = "Buscar esta receta", ADD = "Añadir a mi lista",
 	IN_LIST = "En mi lista (clic para quitar)", REMOVE = "Quitar", HAVE = "%d · tienes %d",
 	OWNED_TIP = "Este personaje: %d · Otros personajes: %d", FORMULAS_FOOTER = "Las fórmulas no entran en el total · %s si las compras",
 	REPLACED = "%s salió de tu lista (%s).", EMPTY_LIST = "Añade encantamientos con el botón +.", SEARCHING = "Buscando %d/%d…",
@@ -25,5 +25,7 @@ ns.AddLocale({ "esES", "esMX" }, {
 	PROF_ENCHANTING = "Encantamiento", PROF_ALCHEMY = "Alquimia", PROF_BLACKSMITHING = "Herrería", PROF_LEATHERWORKING = "Peletería",
 	PROF_TAILORING = "Sastrería", PROF_ENGINEERING = "Ingeniería", PROF_COOKING = "Cocina", PROF_FIRSTAID = "Primeros auxilios",
 	PROF_POISONS = "Venenos", PROF_SMELTING = "Fundición",
-	SETTINGS = "Configuración", COMING_SOON = "Próximamente",
+	SETTINGS = "Configuración",
+	VIEW_MAT = "Materiales", VIEW_READY = "Hecho", VIEW_BOTH = "Ambos", QTY = "Cant.",
+	READY_TOTAL = "Total hecho", MAT_TOTAL = "Total materiales", RECIPE = "Receta",
 })

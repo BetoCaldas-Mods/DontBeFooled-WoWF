@@ -6,7 +6,7 @@ ns.AddLocale({ "deDE" }, {
 	NO_PRICE = "kein Preis", FORMULA = "Formel", TOTAL = "Gesamt", AGO = "vor %d Min.", JUST_NOW = "gerade eben",
 	TAB_ENCHANTS = "Verzauberungen", TAB_LIST = "Meine Liste (%d)", SEARCH_HINT = "Name oder Beschreibung suchen",
 	SEARCH_LIST = "Liste suchen", CLEAR = "Leeren", ENCHANTS = "Verzauberungen", REAGENTS = "Reagenzien",
-	OPEN_AH = "Öffne das Auktionshaus", SEARCH_THIS = "Diese Verzauberung suchen", ADD = "Zu meiner Liste hinzufügen",
+	OPEN_AH = "Öffne das Auktionshaus", SEARCH_THIS = "Dieses Rezept suchen", ADD = "Zu meiner Liste hinzufügen",
 	IN_LIST = "In meiner Liste (Klicken zum Entfernen)", REMOVE = "Entfernen", HAVE = "%d · vorhanden %d",
 	OWNED_TIP = "Dieser Charakter: %d · Andere Charaktere: %d", FORMULAS_FOOTER = "Formeln sind nicht im Gesamtpreis · %s, falls gekauft",
 	REPLACED = "%s wurde aus der Liste entfernt (%s).", EMPTY_LIST = "Füge Verzauberungen mit der +-Taste hinzu.", SEARCHING = "Suche %d/%d…",
@@ -25,5 +25,7 @@ ns.AddLocale({ "deDE" }, {
 	PROF_ENCHANTING = "Verzauberkunst", PROF_ALCHEMY = "Alchemie", PROF_BLACKSMITHING = "Schmiedekunst", PROF_LEATHERWORKING = "Lederverarbeitung",
 	PROF_TAILORING = "Schneiderei", PROF_ENGINEERING = "Ingenieurskunst", PROF_COOKING = "Kochkunst", PROF_FIRSTAID = "Erste Hilfe",
 	PROF_POISONS = "Gifte", PROF_SMELTING = "Verhüttung",
-	SETTINGS = "Einstellungen", COMING_SOON = "Demnächst verfügbar",
+	SETTINGS = "Einstellungen",
+	VIEW_MAT = "Material", VIEW_READY = "Fertig", VIEW_BOTH = "Beides", QTY = "Menge",
+	READY_TOTAL = "Summe fertig", MAT_TOTAL = "Summe Material", RECIPE = "Rezept",
 })

@@ -122,8 +122,10 @@ function Recipes.Get(spellID)
 	if r == nil then
 		r = build(spellID) or false
 		cache[spellID] = r
-	elseif r and r.desc == "" then
-		r.desc = description(spellID)
+	elseif r then
+		if r.desc == "" then r.desc = description(spellID) end
+		-- the item's category was not known yet when the recipe was built: ask again
+		if r.category == "..." and r.output then r.category, r.categoryKey = itemCategory(r.output) end
 	end
 	return r or nil
 end

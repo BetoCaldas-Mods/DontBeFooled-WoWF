@@ -103,6 +103,17 @@ T.test("pricing: ready-made ignores owned stock", function()
 	T.eq(row.total, 450)
 end)
 
+T.test("pricing: ready-made also returns its total, like a reagent set", function()
+	local row, priced = ns.Pricing.Ready(1, 10, deps({
+		search = { [1] = { time = 9, listings = { { price = 50, qty = 4 } } } } }))
+	T.eq(priced.rows[1], row)
+	T.eq(priced.total, 200)
+	T.eq(priced.complete, false)
+	T.eq(priced.searchedAt, 9)
+	local _, est = ns.Pricing.Ready(1, 2, deps({ price = { [1] = 45 } }))
+	T.eq(est.total, 90); T.eq(est.estimate, true); T.eq(est.complete, true)
+end)
+
 T.test("pricing: blocks share stock and listings without double counting", function()
 	local d = deps({ owned = { [1] = 3 },
 		search = { [1] = { time = 7, listings = { { price = 50, qty = 5 }, { price = 70, qty = 5 } } } } })

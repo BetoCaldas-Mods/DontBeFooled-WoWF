@@ -6,7 +6,7 @@ ns.AddLocale({ "ruRU" }, {
 	NO_PRICE = "нет цены", FORMULA = "Формула", TOTAL = "Итого", AGO = "%d мин. назад", JUST_NOW = "только что",
 	TAB_ENCHANTS = "Чары", TAB_LIST = "Мой список (%d)", SEARCH_HINT = "Поиск по названию или описанию",
 	SEARCH_LIST = "Искать список", CLEAR = "Очистить", ENCHANTS = "Чары", REAGENTS = "Реагенты",
-	OPEN_AH = "Откройте аукцион", SEARCH_THIS = "Искать эти чары", ADD = "Добавить в мой список",
+	OPEN_AH = "Откройте аукцион", SEARCH_THIS = "Искать этот рецепт", ADD = "Добавить в мой список",
 	IN_LIST = "В моём списке (щёлкните, чтобы убрать)", REMOVE = "Убрать", HAVE = "%d · есть %d",
 	OWNED_TIP = "Этот персонаж: %d · Другие персонажи: %d", FORMULAS_FOOTER = "Формулы не входят в итог · %s, если покупать",
 	REPLACED = "%s убраны из списка (%s).", EMPTY_LIST = "Добавляйте чары кнопкой +.", SEARCHING = "Поиск %d/%d…",
@@ -25,5 +25,7 @@ ns.AddLocale({ "ruRU" }, {
 	PROF_ENCHANTING = "Наложение чар", PROF_ALCHEMY = "Алхимия", PROF_BLACKSMITHING = "Кузнечное дело", PROF_LEATHERWORKING = "Кожевничество",
 	PROF_TAILORING = "Портняжное дело", PROF_ENGINEERING = "Инженерное дело", PROF_COOKING = "Кулинария", PROF_FIRSTAID = "Первая помощь",
 	PROF_POISONS = "Яды", PROF_SMELTING = "Выплавка металлов",
-	SETTINGS = "Настройки", COMING_SOON = "Скоро",
+	SETTINGS = "Настройки",
+	VIEW_MAT = "Материалы", VIEW_READY = "Готовое", VIEW_BOTH = "Оба", QTY = "Кол-во",
+	READY_TOTAL = "Итого готовое", MAT_TOTAL = "Итого материалы", RECIPE = "Рецепт",
 })

@@ -6,7 +6,7 @@ ns.AddLocale({ "zhTW" }, {
 	NO_PRICE = "無價格", FORMULA = "配方", TOTAL = "總計", AGO = "%d分鐘前", JUST_NOW = "剛剛",
 	TAB_ENCHANTS = "附魔", TAB_LIST = "我的清單 (%d)", SEARCH_HINT = "依名稱或描述搜尋",
 	SEARCH_LIST = "搜尋清單", CLEAR = "清空", ENCHANTS = "附魔", REAGENTS = "材料",
-	OPEN_AH = "請打開拍賣場", SEARCH_THIS = "搜尋此附魔", ADD = "加入我的清單",
+	OPEN_AH = "請打開拍賣場", SEARCH_THIS = "搜尋此配方", ADD = "加入我的清單",
 	IN_LIST = "已在我的清單中（點擊移除）", REMOVE = "移除", HAVE = "%d · 擁有 %d",
 	OWNED_TIP = "目前角色：%d · 其他角色：%d", FORMULAS_FOOTER = "配方不計入總計 · 購買需 %s",
 	REPLACED = "%s 已移出清單（%s）。", EMPTY_LIST = "用 + 按鈕加入附魔。", SEARCHING = "搜尋中 %d/%d…",
@@ -25,5 +25,7 @@ ns.AddLocale({ "zhTW" }, {
 	PROF_ENCHANTING = "附魔", PROF_ALCHEMY = "鍊金術", PROF_BLACKSMITHING = "鍛造", PROF_LEATHERWORKING = "製皮",
 	PROF_TAILORING = "裁縫", PROF_ENGINEERING = "工程學", PROF_COOKING = "烹飪", PROF_FIRSTAID = "急救",
 	PROF_POISONS = "毒藥", PROF_SMELTING = "熔煉",
-	SETTINGS = "設定", COMING_SOON = "即將推出",
+	SETTINGS = "設定",
+	VIEW_MAT = "材料", VIEW_READY = "成品", VIEW_BOTH = "兩者", QTY = "數量",
+	READY_TOTAL = "成品合計", MAT_TOTAL = "材料合計", RECIPE = "配方",
 })

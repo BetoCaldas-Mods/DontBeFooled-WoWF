@@ -70,11 +70,12 @@ function Pricing.PriceRow(acc, deps, getFound, itemID, need, owned, player, alts
 end
 
 -- A ready-made item: owned stock is ignored, all of qty is bought.
+-- Returns the row, and the same shape Pricing.Reagents returns (total, complete, searchedAt...) for it alone.
 function Pricing.Ready(itemID, qty, deps)
 	local acc = Pricing.NewAcc()
 	local row = Pricing.PriceRow(acc, deps, deps.search, itemID, qty, 0)
 	row.ready = true
-	return row
+	return row, Pricing.Finish(acc)
 end
 
 -- blocks: {{key=, reagents={[itemID]=qty}, ready={{itemID=, qty=}}}...} in order. Stock (reagent rows only) and

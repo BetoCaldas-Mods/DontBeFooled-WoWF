@@ -6,7 +6,7 @@ ns.AddLocale({ "koKR" }, {
 	NO_PRICE = "가격 없음", FORMULA = "제조법", TOTAL = "합계", AGO = "%d분 전", JUST_NOW = "방금",
 	TAB_ENCHANTS = "마법부여", TAB_LIST = "내 목록 (%d)", SEARCH_HINT = "이름 또는 설명으로 검색",
 	SEARCH_LIST = "목록 검색", CLEAR = "비우기", ENCHANTS = "마법부여", REAGENTS = "재료",
-	OPEN_AH = "경매장을 여세요", SEARCH_THIS = "이 마법부여 검색", ADD = "내 목록에 추가",
+	OPEN_AH = "경매장을 여세요", SEARCH_THIS = "이 제조법 검색", ADD = "내 목록에 추가",
 	IN_LIST = "내 목록에 있음 (클릭하여 제거)", REMOVE = "제거", HAVE = "%d · 보유 %d",
 	OWNED_TIP = "이 캐릭터: %d · 다른 캐릭터: %d", FORMULAS_FOOTER = "제조법은 합계에 포함되지 않음 · 구매 시 %s",
 	REPLACED = "%s: 목록에서 제거됨 (%s).", EMPTY_LIST = "+ 버튼으로 마법부여를 추가하세요.", SEARCHING = "검색 중 %d/%d…",
@@ -25,5 +25,7 @@ ns.AddLocale({ "koKR" }, {
 	PROF_ENCHANTING = "마법부여", PROF_ALCHEMY = "연금술", PROF_BLACKSMITHING = "대장기술", PROF_LEATHERWORKING = "가죽세공",
 	PROF_TAILORING = "재봉술", PROF_ENGINEERING = "기계공학", PROF_COOKING = "요리", PROF_FIRSTAID = "응급치료",
 	PROF_POISONS = "독", PROF_SMELTING = "제련술",
-	SETTINGS = "설정", COMING_SOON = "준비 중",
+	SETTINGS = "설정",
+	VIEW_MAT = "재료", VIEW_READY = "완제품", VIEW_BOTH = "둘 다", QTY = "수량",
+	READY_TOTAL = "완제품 합계", MAT_TOTAL = "재료 합계", RECIPE = "제조법",
 })

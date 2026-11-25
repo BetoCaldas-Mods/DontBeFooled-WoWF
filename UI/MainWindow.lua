@@ -295,18 +295,8 @@ local function create()
 	end
 	placePages()
 
-	-- The profession page: for now only Enchanting has a page; other professions show a placeholder.
-	local profPage = tabs.profession.page
-	local enchants = CreateFrame("Frame", nil, profPage)
-	enchants:SetAllPoints()
-	UI.EnchantsTab.Create(enchants)
-	tabs.profession.enchants = enchants
-	local soon = profPage:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-	soon:SetPoint("TOPLEFT", 8, -8)
-	soon:SetPoint("TOPRIGHT", -8, -8)
-	soon:SetJustifyH("LEFT")
-	soon:SetText(L.COMING_SOON)
-	tabs.profession.soon = soon
+	-- The profession page: one page for every profession (UI.ProfessionTab).
+	UI.ProfessionTab.Create(tabs.profession.page)
 
 	UI.ListTab.Create(tabs.list.page)
 	createMenu()
@@ -380,10 +370,7 @@ function UI.Refresh()
 	if current == "list" then
 		UI.ListTab.Render()
 	else
-		local enchanting = currentProfession() == "enchanting"
-		tabs.profession.enchants:SetShown(enchanting)
-		tabs.profession.soon:SetShown(not enchanting)
-		if enchanting then UI.EnchantsTab.Render() end
+		UI.ProfessionTab.Show(currentProfession())
 	end
 end
 

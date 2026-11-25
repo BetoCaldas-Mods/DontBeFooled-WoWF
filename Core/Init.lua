@@ -9,7 +9,7 @@ local L = {
 	NO_PRICE = "no price", FORMULA = "Formula", TOTAL = "Total", AGO = "%d min ago", JUST_NOW = "just now",
 	TAB_ENCHANTS = "Enchants", TAB_LIST = "My list (%d)", SEARCH_HINT = "Search name or description",
 	SEARCH_LIST = "Search list", CLEAR = "Clear", ENCHANTS = "Enchants", REAGENTS = "Reagents",
-	OPEN_AH = "Open the auction house", SEARCH_THIS = "Search this enchant", ADD = "Add to my list",
+	OPEN_AH = "Open the auction house", SEARCH_THIS = "Search this recipe", ADD = "Add to my list",
 	IN_LIST = "In my list (click to remove)", REMOVE = "Remove", HAVE = "%d · have %d",
 	OWNED_TIP = "This character: %d · Other characters: %d", FORMULAS_FOOTER = "Formulas are not in the total · %s if you buy them",
 	REPLACED = "%s left your list (%s).", EMPTY_LIST = "Add enchants with the + button.", SEARCHING = "Searching %d/%d…",
@@ -28,7 +28,9 @@ local L = {
 	PROF_ENCHANTING = "Enchanting", PROF_ALCHEMY = "Alchemy", PROF_BLACKSMITHING = "Blacksmithing",
 	PROF_LEATHERWORKING = "Leatherworking", PROF_TAILORING = "Tailoring", PROF_ENGINEERING = "Engineering",
 	PROF_COOKING = "Cooking", PROF_FIRSTAID = "First Aid", PROF_POISONS = "Poisons", PROF_SMELTING = "Smelting",
-	SETTINGS = "Settings", COMING_SOON = "Coming soon",
+	SETTINGS = "Settings",
+	VIEW_MAT = "Materials", VIEW_READY = "Ready-made", VIEW_BOTH = "Both", QTY = "Qty",
+	READY_TOTAL = "Ready-made total", MAT_TOTAL = "Materials total", RECIPE = "Recipe",
 }
 ns.L = L
 
