@@ -3,6 +3,7 @@ local ADDON, ns = ...
 -- /dbf             open or close the window
 -- /dbf debug ...   checks used while building the addon:
 --   count | recipe <spellID> | price <itemID> | owned <itemID> | ah <itemID> [itemID...]
+--   probe <spellID> <categoryID> <itemID>
 local function debug(cmd, rest)
 	local p = ns.Print
 	if cmd == "count" then
@@ -34,8 +35,29 @@ local function debug(cmd, rest)
 			end
 			p(itemID .. ": " .. (#out > 0 and table.concat(out, " | ") or "no listings"))
 		end, function() p("done") end)
+	elseif cmd == "probe" then
+		-- checks, outside Enchanting, what the client exposes for a recipe, a category and an item
+		local spellID, categoryID, itemID = rest:match("^(%d+)%s+(%d+)%s+(%d+)$")
+		if not spellID then return p("probe <spellID> <categoryID> <itemID>") end
+		spellID, categoryID, itemID = tonumber(spellID), tonumber(categoryID), tonumber(itemID)
+		local ok, s = pcall(C_TradeSkillUI.GetRecipeSchematic, spellID, false)
+		if not ok then
+			p("schematic: error " .. tostring(s))
+		elseif not s then
+			p("schematic: nil")
+		else
+			p("schematic: " .. tostring(s.name))
+			for _, slot in ipairs(s.reagentSlotSchematics or {}) do
+				local r = slot.reagents and slot.reagents[1]
+				p("  " .. tostring(r and r.itemID) .. " x" .. tostring(slot.quantityRequired))
+			end
+		end
+		local ok2, c = pcall(C_TradeSkillUI.GetCategoryInfo, categoryID)
+		p("category: " .. (not ok2 and ("error " .. tostring(c)) or (c and tostring(c.name) or "nil")))
+		local ok3, bind = pcall(function() return (select(14, GetItemInfo(itemID))) end)
+		p("bindType: " .. (not ok3 and ("error " .. tostring(bind)) or tostring(bind)))
 	else
-		p("debug: count | recipe <spellID> | price <itemID> | owned <itemID> | ah <itemID...>")
+		p("debug: count | recipe <spellID> | price <itemID> | owned <itemID> | ah <itemID...> | probe <spellID> <categoryID> <itemID>")
 	end
 end
 
