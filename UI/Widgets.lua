@@ -76,12 +76,20 @@ function UI.CreateScrollList(parent)
 		box:SetFontObject("GameFontHighlightSmall")
 		box.label = box:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 		box.label:SetPoint("RIGHT", box, "LEFT", -7, 0) -- the template's border reaches past the left edge
-		-- the new value goes out on the next frame: the list may be repainting (and this row reused) right now
-		box:SetScript("OnEditFocusLost", function(self)
+		-- each key typed is handed over at once (onInput), so a button clicked while the field still has focus
+		-- uses it; the box text is left as typed (an empty box while typing is not rewritten as 1)
+		box:HookScript("OnTextChanged", function(self, userInput)
+			local spec = self.spec
+			if userInput and spec and spec.onInput then spec.onInput(ns.List.NormalizeQty(tonumber(self:GetText()))) end
+		end)
+		-- the repaint goes out on the next frame: the list may be repainting (and this row reused) right now.
+		-- HookScript keeps the template's own focus-lost handling (clearing the text highlight).
+		box:HookScript("OnEditFocusLost", function(self)
 			local spec = self.spec
 			if not spec then return end
 			local v = ns.List.NormalizeQty(tonumber(self:GetText()))
 			self:SetText(tostring(v))
+			if spec.onInput then spec.onInput(v) end
 			if v ~= spec.value and spec.onChange then C_Timer.After(0, function() spec.onChange(v) end) end
 		end)
 		box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
@@ -241,7 +249,8 @@ function UI.CreateScrollList(parent)
 	-- d = { indent, height, arrow = "open"|"closed"|nil, left, right, sub, header, onClick, tooltip(row),
 	--       buttons = {{icon=, tip=, onClick=}...} (right to left),
 	--       segment = { options = {{value=, label=}...}, selected = value, onSelect(value) } (left of the buttons),
-	--       qty = { key = (which recipe), value = number, onChange(newValue), label = text|nil } (left of those) }
+	--       qty = { key = (which recipe), value = number, onInput(v) (each key typed, normalized; no repaint),
+	--               onChange(newValue) (focus lost / Enter, next frame), label = text|nil } (left of those) }
 	function list:Render(descriptors)
 		local tops, y = {}, 0
 		for i, d in ipairs(descriptors) do

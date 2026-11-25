@@ -183,6 +183,8 @@ local function addRecipe(rows, r, indent, view, deps)
 		end,
 		qty = not r.isGear and {
 			key = spellID, value = qtyOf(r),
+			-- stored while typing (no repaint), so the search and + buttons use what the box shows
+			onInput = function(v) qtyByRecipe[spellID] = v end,
 			onChange = function(v) qtyByRecipe[spellID] = v; Tab.Render() end,
 		} or nil,
 		buttons = {
