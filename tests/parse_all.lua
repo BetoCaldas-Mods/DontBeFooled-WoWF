@@ -1,6 +1,6 @@
 -- Syntax check of every addon file listed in the .toc (does not run them).
 local files = { "Core/Init.lua", "Core/Money.lua", "Core/Search.lua", "Core/Cost.lua", "Core/Pricing.lua", "Core/List.lua", "Core/Stock.lua", "Core/BuyQueue.lua", "UI/Buy.lua", "Sources/Auctionator.lua", "Sources/Stock.lua", "Sources/History.lua",
-	"Data/Enchants.lua", "Sources/Sources.lua", "Sources/TSM.lua", "Core/Recipes.lua", "Core/AuctionSearch.lua",
+	"Data/Recipes/enchanting.lua", "Data/Recipes/alchemy.lua", "Data/Recipes/blacksmithing.lua", "Data/Recipes/leatherworking.lua", "Data/Recipes/tailoring.lua", "Data/Recipes/engineering.lua", "Data/Recipes/cooking.lua", "Data/Recipes/firstaid.lua", "Data/Recipes/poisons.lua", "Data/Recipes/smelting.lua", "Data/Professions.lua", "Sources/Sources.lua", "Sources/TSM.lua", "Core/Recipes.lua", "Core/AuctionSearch.lua",
 	"Core/Debug.lua", "UI/Widgets.lua", "UI/EnchantsTab.lua", "UI/ListTab.lua", "UI/MainWindow.lua",
 	"UI/MinimapButton.lua", "Locales/ptBR.lua", "Locales/deDE.lua", "Locales/frFR.lua", "Locales/esES.lua",
 	"Locales/itIT.lua", "Locales/ruRU.lua", "Locales/koKR.lua", "Locales/zhCN.lua", "Locales/zhTW.lua" }
