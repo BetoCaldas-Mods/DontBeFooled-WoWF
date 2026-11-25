@@ -23,14 +23,8 @@ end
 local function plan()
 	local blocks = ns.List.Blocks(ns.db.lists)
 	local input = ns.ListPlan.Build(blocks, ns.Recipes.Get, canBuyReady)
-	local result = ns.Pricing.Blocks(input, ns.Pricing.Live())
 	-- a recipe whose data the game has not sent yet leaves its block and the grand total incomplete
-	for i, b in ipairs(input) do
-		if not b.loaded then
-			result.blocks[i].priced.complete = false
-			result.complete = false
-		end
-	end
+	local result = ns.ListPlan.Finish(input, ns.Pricing.Blocks(input, ns.Pricing.Live()))
 	return blocks, input, result
 end
 
@@ -103,8 +97,9 @@ local function recipeRow(it, indent)
 		qty = r and not r.isGear and {
 			key = spellID, value = it.qty,
 			-- saved while typing (no repaint), so a search clicked meanwhile uses what the box shows
-			onInput = function(v) ns.List.Add(lists, spellID, v) end,
-			onChange = function(v) ns.List.Add(lists, spellID, v); Tab.Render() end,
+			-- SetQty never re-adds: the box can lose focus after its recipe was removed or the list cleared
+			onInput = function(v) ns.List.SetQty(lists, spellID, v) end,
+			onChange = function(v) ns.List.SetQty(lists, spellID, v); Tab.Render() end,
 		} or nil,
 		segment = switchable and {
 			options = modeOptions(), selected = ns.ListPlan.ModeOf(it, r, canBuyReady),
@@ -137,7 +132,8 @@ function Tab.Render()
 		local switchable = ns.ListPlan.AnySwitchable(block.items, ns.Recipes.Get, canBuyReady)
 		rows[#rows + 1] = {
 			header = true, height = 20, arrow = isClosed and "closed" or "open",
-			left = (L["PROF_" .. key:upper()] or key) .. " " .. UI.COLORS.MUTED .. "(" .. #block.items .. ")|r",
+			left = (L["PROF_" .. key:upper()] or key) .. " " .. UI.COLORS.MUTED .. "(" .. #block.items .. ")|r"
+				.. (priced.complete and "" or (" " .. UI.COLORS.RED .. L.INCOMPLETE .. "|r")),
 			right = UI.TotalText(priced),
 			onClick = function() closed[key] = not closed[key]; Tab.Render() end,
 			segment = switchable and {
@@ -157,7 +153,7 @@ function Tab.Render()
 	end
 
 	UI.TotalDescriptor(result, 0, rows, L.GRAND_TOTAL)
-	local formulas, anyFormula = ns.ListPlan.Formulas(blocks, ns.Recipes.Get, ns.Sources.UnitPrice)
+	local formulas, anyFormula = ns.ListPlan.Formulas(blocks, ns.Recipes.Get, ns.Sources.UnitPrice, canBuyReady)
 	if anyFormula then
 		rows[#rows + 1] = { height = 18, left = UI.COLORS.MUTED .. string.format(L.RECIPES_FOOTER, ns.Money.Format(formulas)) .. "|r" }
 	end

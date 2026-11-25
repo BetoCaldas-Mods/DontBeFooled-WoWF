@@ -50,14 +50,32 @@ function ListPlan.AnySwitchable(items, getRecipe, canBuyReady)
 	return false
 end
 
+-- Fixes a Pricing.Blocks result (in place) for what Build saw: a block with a recipe not loaded yet is incomplete,
+-- and a block or grand total with no priced row shows no price ("—", never 0c). Returns result.
+function ListPlan.Finish(input, result)
+	local any = false
+	for i, b in ipairs(input) do
+		local priced = result.blocks[i].priced
+		if not b.loaded then priced.complete, result.complete = false, false end
+		local hasPrice = false
+		for _, row in ipairs(priced.rows) do
+			if row.total then hasPrice = true end
+		end
+		priced.anyPriced = hasPrice
+		if hasPrice then any = true end
+	end
+	result.anyPriced = any
+	return result
+end
+
 -- The recipe items (formula, plan, pattern) of every list item that has one: total copper, and whether any has one.
--- unitPrice(itemID) -> copper|nil.
-function ListPlan.Formulas(blocks, getRecipe, unitPrice)
+-- Items bought ready-made need no recipe. unitPrice(itemID) -> copper|nil.
+function ListPlan.Formulas(blocks, getRecipe, unitPrice, canBuyReady)
 	local total, any = 0, false
 	for _, block in ipairs(blocks or {}) do
 		for _, it in ipairs(block.items) do
 			local r = getRecipe(it.id)
-			if r and r.formula then
+			if r and r.formula and ListPlan.ModeOf(it, r, canBuyReady) ~= "ready" then
 				any = true
 				total = total + (unitPrice(r.formula) or 0)
 			end

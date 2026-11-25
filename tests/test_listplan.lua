@@ -65,8 +65,38 @@ end)
 T.test("list plan: recipe items are summed apart from the total", function()
 	local prices = { [900] = 50, [901] = 7 }
 	local total, any = P.Formulas({ { key = "a", items = { { id = 1 }, { id = 2 } } },
-		{ key = "b", items = { { id = 3 }, { id = 99 } } } }, get, function(id) return prices[id] end)
+		{ key = "b", items = { { id = 3 }, { id = 99 } } } }, get, function(id) return prices[id] end, canBuy)
 	T.eq(total, 57); T.eq(any, true)
-	total, any = P.Formulas({ { key = "a", items = { { id = 2 } } } }, get, function() return nil end)
+	total, any = P.Formulas({ { key = "a", items = { { id = 2 } } } }, get, function() return nil end, canBuy)
 	T.eq(total, 0); T.eq(any, false)
+end)
+
+T.test("list plan: a recipe bought ready-made needs no recipe item", function()
+	local prices = { [900] = 50, [901] = 7 }
+	local price = function(id) return prices[id] end
+	local total, any = P.Formulas({ { key = "b", items = { { id = 3, mode = "ready" } } } }, get, price, canBuy)
+	T.eq(total, 0); T.eq(any, false)
+	total = P.Formulas({ { key = "b", items = { { id = 3, mode = "mat" } } } }, get, price, canBuy)
+	T.eq(total, 7)
+	-- a gear enchant saved as "ready" is still made from materials: its formula counts
+	total, any = P.Formulas({ { key = "a", items = { { id = 1, mode = "ready" } } } }, get, price, canBuy)
+	T.eq(total, 50); T.eq(any, true)
+end)
+
+T.test("list plan: Finish marks unloaded blocks incomplete and never shows 0c for nothing priced", function()
+	local function priced(rows) return { rows = rows, total = 0, complete = true, anyPriced = true } end
+	local input = { { key = "a", loaded = false }, { key = "b", loaded = true } }
+	local result = { blocks = { { key = "a", priced = priced({}) }, { key = "b", priced = priced({ { total = 0 } }) } },
+		total = 0, complete = true, anyPriced = true }
+	P.Finish(input, result)
+	T.eq(result.blocks[1].priced.complete, false); T.eq(result.blocks[1].priced.anyPriced, false)
+	T.eq(result.blocks[2].priced.complete, true); T.eq(result.blocks[2].priced.anyPriced, true)
+	T.eq(result.complete, false); T.eq(result.anyPriced, true)
+
+	input = { { key = "a", loaded = false } }
+	result = { blocks = { { key = "a", priced = priced({ { total = nil } }) } }, total = 0, complete = true, anyPriced = true }
+	P.Finish(input, result)
+	T.eq(result.blocks[1].priced.anyPriced, false)
+	T.eq(result.anyPriced, false)
+	T.eq(result.complete, false)
 end)

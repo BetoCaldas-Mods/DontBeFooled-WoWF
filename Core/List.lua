@@ -86,6 +86,14 @@ function List.Add(lists, spellID, qty)
 	return nil
 end
 
+-- Changes the quantity of a recipe already in the list; does nothing when it is not there (never adds).
+-- Gear enchants stay at 1.
+function List.SetQty(lists, spellID, qty)
+	local block, i = find(lists, spellID)
+	if not block or gearGroup(ns.Recipes.Entry(spellID)) then return end
+	block.items[i].qty = List.NormalizeQty(qty)
+end
+
 function List.SetMode(lists, spellID, mode)
 	if not isMode(mode) then return end
 	local block, i = find(lists, spellID)
