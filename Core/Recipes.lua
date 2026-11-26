@@ -56,21 +56,39 @@ function Recipes.Entry(spellID)
 	return ns.RecipeData[key][spellID], key
 end
 
--- Category of a crafted item: the slot name for gear, else the item's subclass name; "..." if unknown.
+local function nonEmpty(v)
+	return type(v) == "string" and v ~= ""
+end
+
+-- Pure decision behind itemCategory. Arguments are GetItemInfoInstant's values (itemType and itemSubType are
+-- already localized) plus up to two optional (classID, subclassID) -> name lookups, tried in order.
+-- Never returns an empty label; "..." means nothing usable was found. Returns label, key.
+function Recipes.Categorize(itemType, itemSubType, equipLoc, classID, subclassID, lookupA, lookupB)
+	if (classID == 2 or classID == 4) and nonEmpty(equipLoc) and nonEmpty(_G[equipLoc]) then
+		return _G[equipLoc], equipLoc
+	end
+	local key = tostring(classID) .. ":" .. tostring(subclassID)
+	if nonEmpty(itemSubType) then return itemSubType, key end
+	if classID and subclassID then
+		for _, lookup in ipairs({ lookupA or false, lookupB or false }) do
+			if lookup then
+				local ok, name = pcall(lookup, classID, subclassID)
+				if ok and nonEmpty(name) then return name, key end
+			end
+		end
+	end
+	if nonEmpty(itemType) then return itemType, key end
+	return "...", key
+end
+
+-- Category of a crafted item: the slot name for gear, else the item's subtype name; "..." if unknown.
 -- Returns label, key (key is stable, for grouping and sorting).
 local function itemCategory(itemID)
 	if not itemID or not GetItemInfoInstant then return "...", "?" end
-	local ok, _, _, _, equipLoc, _, classID, subclassID = pcall(GetItemInfoInstant, itemID)
+	local ok, _, itemType, itemSubType, equipLoc, _, classID, subclassID = pcall(GetItemInfoInstant, itemID)
 	if not ok or not classID then return "...", "?" end
-	if (classID == 2 or classID == 4) and type(equipLoc) == "string" and equipLoc ~= "" then
-		return _G[equipLoc] or equipLoc, equipLoc
-	end
-	local label
-	if subclassID and GetItemSubClassInfo then
-		local okName, name = pcall(GetItemSubClassInfo, classID, subclassID)
-		if okName and name and name ~= "" then label = name end
-	end
-	return label or "...", classID .. ":" .. tostring(subclassID)
+	return Recipes.Categorize(itemType, itemSubType, equipLoc, classID, subclassID,
+		C_Item and C_Item.GetItemSubClassInfo, GetItemSubClassInfo)
 end
 
 local function build(spellID)
