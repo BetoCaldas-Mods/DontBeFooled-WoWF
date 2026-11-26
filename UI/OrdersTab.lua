@@ -10,6 +10,8 @@ UI.OrdersTab = Tab
 local ICON_SEARCH = "Interface\\Common\\UI-Searchbox-Icon"
 local ICON_ADD = "Interface\\PaperDollInfoFrame\\Character-Plus"
 local ICON_IN_LIST = "Interface\\RaidFrame\\ReadyCheck-Ready"
+-- Marks the column the rows are sorted by (cheapest first); a texture, since the game fonts have no arrow glyph.
+local SORTED = "|TInterface\\Buttons\\Arrow-Up-Up:12:12:0:0|t "
 local MUTED = { 0.6, 0.6, 0.6 }
 
 local kind = "writs"
@@ -70,8 +72,7 @@ local function zoneName(z)
 end
 
 local function professionOf(itemID)
-	local spellID = ns.Recipes.ForOutput(itemID)[1]
-	local _, key = spellID and ns.Recipes.Entry(spellID)
+	local key = ns.Recipes.ProfessionOf(itemID)
 	return key and (L["PROF_" .. key:upper()] or key) or "—"
 end
 
@@ -184,7 +185,7 @@ local function renderWrits(deps, english)
 		{ key = "writ", label = L.COL_WRIT_PRICE, align = "RIGHT" },
 		{ key = "item", label = L.COL_ITEM, align = "RIGHT" },
 		{ key = "total", label = L.COL_TOTAL, align = "RIGHT" },
-		{ key = "per", label = L.COL_PER_REP, align = "RIGHT" },
+		{ key = "per", label = SORTED .. L.COL_PER_REP, align = "RIGHT" },
 		{ key = "icons", label = "", min = 36 },
 	}
 	local hidden = 0
@@ -247,7 +248,7 @@ local function renderCrates(deps, english)
 		{ key = "fill", label = L.COL_FILL, elastic = true, min = 80 },
 		{ key = "cost", label = L.COL_COST, align = "RIGHT" },
 		{ key = "total", label = L.COL_TOTAL, align = "RIGHT" },
-		{ key = "per", label = L.COL_PER_FAVOR, align = "RIGHT" },
+		{ key = "per", label = SORTED .. L.COL_PER_FAVOR, align = "RIGHT" },
 		{ key = "qty", label = L.COL_QTY, align = "RIGHT" },
 		{ key = "icons", label = "", min = 36 },
 	}

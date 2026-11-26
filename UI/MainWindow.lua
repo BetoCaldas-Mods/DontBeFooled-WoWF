@@ -332,6 +332,15 @@ local function create()
 	local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", -2, -2)
 	createGear(close)
+	-- Shown while the neutral (goblin) auction house is open: price sources hold the faction house's data.
+	local neutral = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	neutral:SetPoint("LEFT", title, "RIGHT", 12, 0)
+	neutral:SetPoint("RIGHT", close, "LEFT", -26, 0) -- clear of the gear button
+	neutral:SetTextColor(1, 0.13, 0.13)
+	neutral:SetWordWrap(false)
+	neutral:SetText(L.AH_NEUTRAL)
+	neutral:SetShown(UI.atNeutralAH == true)
+	UI.neutralWarning = neutral
 
 	-- [<Profession> v] opens the profession menu; "My list (N)" sits beside it.
 	profButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
@@ -445,8 +454,16 @@ end
 ns.Recipes.OnUpdate(UI.Refresh)
 
 -- Opening or closing the auction house changes the search buttons.
+-- The auctioneer of a faction's house is that faction's; the goblin (neutral) house's is neither.
+local function setNeutralAH(on)
+	UI.atNeutralAH = on
+	if UI.neutralWarning then UI.neutralWarning:SetShown(on) end
+end
+
 function UI.OnAuctionEvent(event)
 	if event == "AUCTION_HOUSE_SHOW" then
+		local npcFaction = UnitExists("npc") and UnitFactionGroup("npc")
+		setNeutralAH(UnitExists("npc") and npcFaction ~= "Alliance" and npcFaction ~= "Horde" or false)
 		if not UI.ahButton and AuctionHouseFrame then
 			local b = CreateFrame("Button", nil, AuctionHouseFrame, "UIPanelButtonTemplate")
 			b:SetSize(120, 22)
@@ -457,6 +474,7 @@ function UI.OnAuctionEvent(event)
 		end
 		UI.Refresh()
 	elseif event == "AUCTION_HOUSE_CLOSED" then
+		setNeutralAH(false)
 		UI.Refresh()
 	end
 end

@@ -81,6 +81,7 @@ local function debug(cmd, rest)
 		show("GetItemInfo", function() return (GetItemInfo(itemID)) end)
 		show("faction 2586", function() return (GetFactionInfoByID(2586)) end)
 		show("faction 2587", function() return (GetFactionInfoByID(2587)) end)
+		show("npc faction", function() return UnitExists("npc"), UnitFactionGroup("npc") end)
 	else
 		p("debug: count | recipe <spellID> | price <itemID> | owned <itemID> | ah <itemID...> | probe <spellID> <categoryID> <itemID> | orders <spellID> <areaID> <itemID>")
 	end

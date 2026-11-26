@@ -182,6 +182,14 @@ function Recipes.ForOutput(itemID)
 	return outputs[itemID] or {}
 end
 
+-- Key of the profession whose first recipe makes this item ("engineering"...), or nil.
+function Recipes.ProfessionOf(itemID)
+	local spellID = Recipes.ForOutput(itemID)[1]
+	if not spellID then return nil end
+	local _, key = Recipes.Entry(spellID)
+	return key
+end
+
 -- Whether the crafted item can be bought ready-made instead of crafted.
 function Recipes.CanBuyReady(recipe)
 	if recipe.isGear then return ns.Crafts.CanBuyReady(true, nil) end

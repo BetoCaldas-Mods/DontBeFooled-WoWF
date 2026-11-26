@@ -38,14 +38,15 @@ local L = {
 	FACTION_ALLIANCE = "Azeroth Commerce Authority", FACTION_HORDE = "Durotar Supply & Logistics",
 	ORDERS_SEARCH_HINT = "Search writ, crate or item",
 	COL_WRIT = "WRIT ASKS FOR", COL_PROFESSION = "PROFESSION", COL_REP = "REP", COL_WRIT_PRICE = "WRIT", COL_ITEM = "ITEM",
-	COL_TOTAL = "TOTAL", COL_PER_REP = "▲ PER REP", COL_CRATE = "CRATE", COL_FAVOR = "FAVOR", COL_VALUE = "PRICE",
-	COL_FILL = "FILL WITH (CHEAPEST)", COL_COST = "COST", COL_PER_FAVOR = "▲ PER FAVOR", COL_QTY = "QTY",
+	COL_TOTAL = "TOTAL", COL_PER_REP = "PER REP", COL_CRATE = "CRATE", COL_FAVOR = "FAVOR", COL_VALUE = "PRICE",
+	COL_FILL = "FILL WITH (CHEAPEST)", COL_COST = "COST", COL_PER_FAVOR = "PER FAVOR", COL_QTY = "QTY",
 	CRAFT = "Craft", CRAFT_TIP = "You or an alt can make it for less: adds the missing materials to my list",
 	CRAFT_ADDED = "%s: added to my list as materials.", UNKNOWN_PLACE = "Unknown place",
 	TIER_1 = "Apprentice", TIER_2 = "Journeyman", TIER_3 = "Expert", TIER_4 = "Artisan",
 	WRITS_SUMMARY = "%d of %d writs on sale · %d hidden: the writ or its item is not at the auction house",
 	CRATES_SUMMARY = "%d of %d crates on sale", HAND_IN = "Hand in to %s · %s",
 	SEARCH_ORDER = "Search at the auction house", CRAFTED_BY_ALT = "An alt knows the recipe",
+	AH_NEUTRAL = "THE ADDON DOES NOT WORK AT THE NEUTRAL AUCTION HOUSE",
 }
 ns.L = L
 
