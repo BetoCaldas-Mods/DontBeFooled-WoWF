@@ -184,3 +184,59 @@ T.test("list: SetQty changes an entry and never adds one", function()
 	List.SetQty(l, 1, 2)
 	T.eq(List.Count(l), 0)
 end)
+
+-- Orders block (writs and crates). Crate 100 shares its number with an alchemy spell ID on purpose.
+ns.OrderData = { writs = { [264011] = { i = 3391, n = 1, r = 75 } }, crates = { [248682] = { t = 1, fv = 5, o = { { 2447, 20 } } }, [100] = { t = 1, fv = 5, o = { { 1, 1 } } } } }
+
+T.test("list orders: a crate is added once, its quantity updated", function()
+	local l = {}
+	List.AddOrder(l, "crate", 248682, 3)
+	T.eq(List.HasOrder(l, "crate", 248682), true); T.eq(List.Count(l), 1)
+	List.AddOrder(l, "crate", 248682, 5)
+	T.eq(#l.orders.items, 1); T.eq(l.orders.items[1].qty, 5); T.eq(l.orders.items[1].mode, "mat")
+	List.SetOrderQty(l, "crate", 248682, 0)
+	T.eq(l.orders.items[1].qty, 1)
+	List.RemoveOrder(l, "crate", 248682)
+	T.eq(List.HasOrder(l, "crate", 248682), false); T.eq(l.orders, nil)
+end)
+
+T.test("list orders: a writ is always one, with its mode", function()
+	local l = {}
+	List.AddOrder(l, "writ", 264011, 4, "mat")
+	T.eq(l.orders.items[1].qty, 1); T.eq(l.orders.items[1].mode, "mat")
+	List.SetOrderMode(l, "writ", 264011, "ready")
+	T.eq(l.orders.items[1].mode, "ready")
+	List.SetOrderMode(l, "writ", 264011, "x")
+	T.eq(l.orders.items[1].mode, "ready")
+	List.AddOrder(l, "writ", 264011, 1)
+	T.eq(l.orders.items[1].mode, "ready")
+end)
+
+T.test("list orders: recipes and orders with the same number never mix", function()
+	local l = {}
+	List.AddOrder(l, "crate", 100, 1)
+	T.eq(List.Has(l, 100), false)
+	List.Remove(l, 100)
+	T.eq(List.HasOrder(l, "crate", 100), true)
+	List.Add(l, 100, 2)
+	T.eq(List.Has(l, 100), true); T.eq(List.HasOrder(l, "crate", 100), true); T.eq(List.Count(l), 2)
+end)
+
+T.test("list orders: the orders block comes after the professions", function()
+	local l = {}
+	List.AddOrder(l, "crate", 248682, 1)
+	List.Add(l, 7418, 1)
+	local blocks = List.Blocks(l)
+	T.eq(#blocks, 2); T.eq(blocks[1].key, "enchanting"); T.eq(blocks[2].key, "orders")
+end)
+
+T.test("list orders: sanitize keeps only known, distinct orders", function()
+	local clean = List.Sanitize({ orders = { items = {
+		{ kind = "crate", id = 248682, qty = 2 }, { kind = "crate", id = 1, qty = 1 }, { kind = "x", id = 248682 },
+		{ kind = "crate", id = 248682, qty = 9 }, { kind = "writ", id = 264011, qty = 3, mode = "bad" },
+	} } })
+	T.eq(#clean.orders.items, 2)
+	T.eq(clean.orders.items[1].id, 248682); T.eq(clean.orders.items[1].qty, 2); T.eq(clean.orders.items[1].mode, "mat")
+	T.eq(clean.orders.items[2].id, 264011); T.eq(clean.orders.items[2].qty, 1); T.eq(clean.orders.items[2].mode, "ready")
+	T.eq(List.Sanitize({ orders = { items = {} } }).orders, nil)
+end)

@@ -20,21 +20,41 @@ end
 -- blocks = List.Blocks(lists); getRecipe(spellID) -> recipe|nil (nil while its data is loading).
 -- Returns { {key=, reagents={[itemID]=qty}, ready={{itemID=, qty=}...}, loaded=bool}... } in the same order;
 -- loaded is false when some recipe of the block is not loaded yet (and so is missing from the sums).
-function ListPlan.Build(blocks, getRecipe, canBuyReady)
+-- The orders block (key "orders") takes its parts from orderParts(item) -> { ready = {{itemID, qty}...},
+-- reagents = {[itemID] = qty} } | nil (nil while it is still loading).
+local function addOrder(b, it, orderParts)
+	local parts = orderParts and orderParts(it)
+	if not parts then
+		b.loaded = false
+		return
+	end
+	for _, r in ipairs(parts.ready or {}) do b.ready[#b.ready + 1] = { itemID = r.itemID, qty = r.qty } end
+	for id, qty in pairs(parts.reagents or {}) do b.reagents[id] = (b.reagents[id] or 0) + qty end
+end
+
+local function addRecipe(b, it, getRecipe, canBuyReady)
+	local r = getRecipe(it.id)
+	if not r then
+		b.loaded = false
+	elseif ListPlan.ModeOf(it, r, canBuyReady) == "ready" then
+		b.ready[#b.ready + 1] = { itemID = r.output, qty = it.qty }
+	else
+		local times = ns.Crafts.Times(r.isGear and 1 or it.qty, r.yield)
+		for _, x in ipairs(ns.Crafts.Scale(r.reagents or {}, times)) do
+			b.reagents[x.itemID] = (b.reagents[x.itemID] or 0) + x.qty
+		end
+	end
+end
+
+function ListPlan.Build(blocks, getRecipe, canBuyReady, orderParts)
 	local out = {}
 	for _, block in ipairs(blocks or {}) do
 		local b = { key = block.key, reagents = {}, ready = {}, loaded = true }
 		for _, it in ipairs(block.items) do
-			local r = getRecipe(it.id)
-			if not r then
-				b.loaded = false
-			elseif ListPlan.ModeOf(it, r, canBuyReady) == "ready" then
-				b.ready[#b.ready + 1] = { itemID = r.output, qty = it.qty }
+			if block.key == "orders" then
+				addOrder(b, it, orderParts)
 			else
-				local times = ns.Crafts.Times(r.isGear and 1 or it.qty, r.yield)
-				for _, x in ipairs(ns.Crafts.Scale(r.reagents or {}, times)) do
-					b.reagents[x.itemID] = (b.reagents[x.itemID] or 0) + x.qty
-				end
+				addRecipe(b, it, getRecipe, canBuyReady)
 			end
 		end
 		out[#out + 1] = b
@@ -73,7 +93,7 @@ end
 function ListPlan.Formulas(blocks, getRecipe, unitPrice, canBuyReady)
 	local total, any = 0, false
 	for _, block in ipairs(blocks or {}) do
-		for _, it in ipairs(block.items) do
+		for _, it in ipairs(block.key ~= "orders" and block.items or {}) do
 			local r = getRecipe(it.id)
 			if r and r.formula and ListPlan.ModeOf(it, r, canBuyReady) ~= "ready" then
 				any = true
