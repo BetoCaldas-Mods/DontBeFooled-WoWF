@@ -36,6 +36,7 @@ Core\List.lua
 Core\Crafts.lua
 Core\ListPlan.lua
 Core\Stock.lua
+Core\Known.lua
 Data\Recipes\enchanting.lua
 Data\Recipes\alchemy.lua
 Data\Recipes\blacksmithing.lua
@@ -51,6 +52,7 @@ Sources\Sources.lua
 Sources\TSM.lua
 Sources\Auctionator.lua
 Sources\Stock.lua
+Sources\Known.lua
 Core\Recipes.lua
 Core\AuctionSearch.lua
 Sources\History.lua

@@ -72,6 +72,7 @@ if CreateFrame then
 		if type(db.lastProfession) ~= "string" then db.lastProfession = "enchanting" end
 		if db.window ~= nil and type(db.window) ~= "table" then db.window = nil end
 		if type(db.settings) ~= "table" then db.settings = {} end
+		if type(db.known) ~= "table" then db.known = {} end
 		if type(db.settings.searchAll) ~= "boolean" then db.settings.searchAll = false end
 		if type(db.settings.priceSource) ~= "string" then db.settings.priceSource = nil end
 		if type(db.settings.countAlts) ~= "boolean" then db.settings.countAlts = true end

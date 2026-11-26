@@ -175,6 +175,13 @@ function Recipes.All()
 	return sortedRecipes(keys)
 end
 
+-- The spell IDs of the recipes that make itemID (sorted; empty when none).
+local outputs
+function Recipes.ForOutput(itemID)
+	if not outputs then outputs = ns.Known.OutputIndex(ns.RecipeData, ns.PROFESSIONS) end
+	return outputs[itemID] or {}
+end
+
 -- Whether the crafted item can be bought ready-made instead of crafted.
 function Recipes.CanBuyReady(recipe)
 	if recipe.isGear then return ns.Crafts.CanBuyReady(true, nil) end
