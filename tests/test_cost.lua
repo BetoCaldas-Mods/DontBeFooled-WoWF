@@ -52,3 +52,11 @@ T.test("cost: estimate is incomplete without a price", function()
 	T.eq(C.Estimate(nil, 0).complete, true)
 	T.eq(C.Estimate(nil, 0).total, 0)
 end)
+
+T.test("cost: consume takes the used units from the cheapest listings", function()
+	local listings = { { price = 60, qty = 5 }, { price = 50, qty = 5 } }
+	local left = C.Consume(listings, C.Plan(listings, 7))
+	T.eq(#left, 1)
+	T.eq(left[1].price, 60)
+	T.eq(left[1].qty, 3)
+end)

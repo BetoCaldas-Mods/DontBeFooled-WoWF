@@ -14,14 +14,14 @@ Requires Node.js. Lua code is tested with [fengari](https://github.com/fengari-l
 
 ```powershell
 cd tools; npm install; cd ..
-node tools/runlua.js tests/run_all.lua        # Lua unit tests
-node tools/runlua.js tests/parse_all.lua      # syntax check of every addon file
-node --test tools/gen-enchants.test.js        # data generator tests
+node tools/runlua.js tests/run_all.lua         # Lua unit tests
+node tools/runlua.js tests/parse_all.lua       # syntax check of every addon file
+node --test tools/gen-recipes.test.js          # data generator tests
 ```
 
 ## Tools and layout
 
-- `tools/gen-enchants.js <ForeverRecipes/Data/Recipes.lua> Data/Enchants.lua` regenerates the enchant list
+- `tools/gen-recipes.js <ForeverRecipes/Data/Recipes.lua> Data/Recipes` regenerates the recipe data of every profession
   (build time only; ForeverRecipes is not a runtime dependency).
 - `tools/export-art.js` renders `art/goblin-coin.svg` into the CurseForge PNGs and the in-game `Media/Logo.tga`.
 - `tools/deploy.ps1` copies the addon into the local game folder (edit the path inside for your install).

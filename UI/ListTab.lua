@@ -1,24 +1,54 @@
 local ADDON, ns = ...
 
--- "My list" tab: the chosen enchants (one per slot) and their reagents added together.
+-- "My list" tab: one block per profession (in ns.PROFESSIONS order), each with its recipes, its reagents added
+-- together and its ready-made items, its own total and search; then the grand total. Stock and auction listings
+-- are drawn by the blocks from the top down (ns.Pricing.Blocks), so the blocks add up to the grand total.
 local UI, L = ns.UI, ns.L
 local Tab = {}
 UI.ListTab = Tab
 
+-- blocks closed this session (profession key -> true)
 local closed = {}
 
-local function reagentsOf(spellID)
-	local r = ns.Recipes.Get(spellID)
-	return r and r.reagents
+local ICON_SEARCH = "Interface\\Common\\UI-Searchbox-Icon"
+local ICON_REMOVE = "Interface\\Buttons\\UI-StopButton"
+
+local function canBuyReady(r) return ns.Recipes.CanBuyReady(r) end
+
+local function modeOptions()
+	return { { value = "mat", label = L.VIEW_MAT }, { value = "ready", label = L.VIEW_READY } }
+end
+
+-- The saved list, its pricing input (ns.ListPlan.Build) and the priced result.
+local function plan()
+	local blocks = ns.List.Blocks(ns.db.lists)
+	local input = ns.ListPlan.Build(blocks, ns.Recipes.Get, canBuyReady)
+	-- a recipe whose data the game has not sent yet leaves its block and the grand total incomplete
+	local result = ns.ListPlan.Finish(input, ns.Pricing.Blocks(input, ns.Pricing.Live()))
+	return blocks, input, result
+end
+
+-- What one block's search looks for: its items, less the stock blocks above it already counted.
+local function blockItems(input, priced)
+	local usedBefore = {}
+	for _, row in ipairs(priced.rows) do
+		if not row.ready then usedBefore[row.itemID] = row.usedBefore or 0 end
+	end
+	local items = ns.BuyQueue.FromBlocks({ input })
+	for _, it in ipairs(items) do
+		if it.need > 0 then it.need = it.need + (usedBefore[it.itemID] or 0) end
+	end
+	return items
 end
 
 function Tab.Create(parent)
 	local search = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
 	search:SetSize(130, 22)
 	search:SetPoint("TOPLEFT", parent, "TOPLEFT", 2, 0)
-	search:SetText(L.SEARCH_LIST)
+	search:SetText(L.SEARCH_ALL)
 	search:SetScript("OnClick", function()
-		UI.SearchReagents(ns.List.Aggregate(ns.db.list, reagentsOf))
+		local _, input = plan()
+		UI.SearchItems(ns.BuyQueue.FromBlocks(input))
 	end)
 	search:SetScript("OnEnter", function(self)
 		if ns.AuctionSearch.IsOpen() then return end
@@ -34,7 +64,7 @@ function Tab.Create(parent)
 	clear:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -2, 0)
 	clear:SetText(L.CLEAR)
 	clear:SetScript("OnClick", function()
-		wipe(ns.db.list)
+		ns.List.Clear(ns.db.lists)
 		UI.Refresh()
 	end)
 
@@ -46,74 +76,91 @@ function Tab.Create(parent)
 	Tab.list.scroll:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -24, 0)
 end
 
+-- One recipe of a block: name, quantity, Materials | Ready, remove.
+local function recipeRow(it, indent)
+	local lists = ns.db.lists
+	local spellID = it.id
+	local r = ns.Recipes.Get(spellID)
+	local label = r and r.short or "..."
+	if r and r.isGear then
+		label = UI.COLORS.MUTED .. UI.CategoryLabel(ns.Recipes.Entry(spellID).t) .. "|r  " .. label
+	end
+	local switchable = ns.ListPlan.Switchable(r, canBuyReady)
+	return {
+		indent = indent, height = 18,
+		left = label, link = UI.LinkField(r),
+		tooltip = r and function(tip)
+			tip:SetText(r.name, 1, 1, 1)
+			if r.desc ~= "" then tip:AddLine(r.desc, nil, nil, nil, true) end
+		end,
+		qty = r and not r.isGear and {
+			key = spellID, value = it.qty,
+			-- saved while typing (no repaint), so a search clicked meanwhile uses what the box shows
+			-- SetQty never re-adds: the box can lose focus after its recipe was removed or the list cleared
+			onInput = function(v) ns.List.SetQty(lists, spellID, v) end,
+			onChange = function(v) ns.List.SetQty(lists, spellID, v); Tab.Render() end,
+		} or nil,
+		segment = switchable and {
+			options = modeOptions(), selected = ns.ListPlan.ModeOf(it, r, canBuyReady),
+			onSelect = function(v) ns.List.SetMode(lists, spellID, v); Tab.Render() end,
+		} or nil,
+		buttons = { { icon = ICON_REMOVE, tip = L.REMOVE,
+			onClick = function() ns.List.Remove(lists, spellID); UI.Refresh() end } },
+	}
+end
+
 function Tab.Render()
-	local list = ns.db.list
+	local blocks, input, result = plan()
 	local progress = ns.AuctionSearch.Progress()
-	Tab.searchButton:SetEnabled(#list > 0)
+	local ahOpen = ns.AuctionSearch.IsOpen()
+	Tab.searchButton:SetEnabled(#blocks > 0)
 
 	local rows = {}
-	if #list == 0 then
+	if #blocks == 0 then
 		rows[1] = { left = UI.COLORS.MUTED .. L.EMPTY_LIST .. "|r", height = 24 }
 		Tab.status:SetText("")
 		return Tab.list:Render(rows)
 	end
 
-	rows[#rows + 1] = {
-		header = true, height = 20, arrow = closed.enchants and "closed" or "open",
-		left = L.ENCHANTS .. " " .. UI.COLORS.MUTED .. "(" .. #list .. ")|r",
-		onClick = function() closed.enchants = not closed.enchants; Tab.Render() end,
-	}
-	local formulas, anyFormula = 0, false
-	for _, spellID in ipairs(list) do
-		local r = ns.Recipes.Get(spellID)
-		if r and r.formula then
-			anyFormula = true
-			formulas = formulas + (ns.Sources.UnitPrice(r.formula) or 0)
-		end
-		if not closed.enchants then
-			rows[#rows + 1] = {
-				indent = 14, height = 18,
-				left = UI.COLORS.MUTED .. UI.CategoryLabel(ns.Enchants[spellID].t) .. "|r  " .. (r and r.short or "..."),
-				right = r and UI.FormulaText(r) or "",
-				tooltip = r and function(tip)
-					tip:SetText(r.name, 1, 1, 1)
-					if r.desc ~= "" then tip:AddLine(r.desc, nil, nil, nil, true) end
-				end,
-				buttons = { { icon = "Interface\\Buttons\\UI-StopButton", tip = L.REMOVE,
-					onClick = function() ns.List.Remove(list, spellID); UI.Refresh() end } },
-			}
+	local lists = ns.db.lists
+	for i, block in ipairs(blocks) do
+		local key = block.key
+		local priced = result.blocks[i].priced
+		local isClosed = closed[key]
+		local blockInput = input[i]
+		local switchable = ns.ListPlan.AnySwitchable(block.items, ns.Recipes.Get, canBuyReady)
+		rows[#rows + 1] = {
+			header = true, height = 20, arrow = isClosed and "closed" or "open",
+			left = (L["PROF_" .. key:upper()] or key) .. " " .. UI.COLORS.MUTED .. "(" .. #block.items .. ")|r"
+				.. (priced.complete and "" or (" " .. UI.COLORS.RED .. L.INCOMPLETE .. "|r")),
+			right = UI.TotalText(priced),
+			onClick = function() closed[key] = not closed[key]; Tab.Render() end,
+			segment = switchable and {
+				options = modeOptions(), selected = lists[key] and lists[key].default or "mat",
+				onSelect = function(v) ns.List.SetBlockMode(lists, key, v); Tab.Render() end,
+			} or nil,
+			buttons = { { icon = ICON_SEARCH, dim = not ahOpen, tip = ahOpen and L.SEARCH_BLOCK or L.OPEN_AH,
+				onClick = function()
+					closed[key] = nil
+					UI.SearchItems(blockItems(blockInput, priced))
+				end } },
+		}
+		if not isClosed then
+			for _, it in ipairs(block.items) do rows[#rows + 1] = recipeRow(it, 14) end
+			UI.ItemDescriptors(priced, 28, rows)
 		end
 	end
 
-	local aggregated = ns.List.Aggregate(list, reagentsOf)
-	local count = 0
-	for _ in pairs(aggregated) do count = count + 1 end
-	rows[#rows + 1] = {
-		header = true, height = 20, arrow = closed.reagents and "closed" or "open",
-		left = L.REAGENTS .. " " .. UI.COLORS.MUTED .. "(" .. count .. ")|r",
-		onClick = function() closed.reagents = not closed.reagents; Tab.Render() end,
-	}
-	local priced = ns.Pricing.Reagents(aggregated, ns.Pricing.Live())
-	-- an enchant whose reagents the game has not sent yet leaves the total incomplete
-	for _, spellID in ipairs(list) do
-		if not ns.Recipes.Get(spellID) then priced.complete = false end
-	end
-	local start = #rows
-	UI.ReagentDescriptors(priced, 14, rows)
-	if closed.reagents then
-		-- keep only the Total row
-		local total = rows[#rows]
-		for i = #rows, start + 1, -1 do rows[i] = nil end
-		rows[#rows + 1] = total
-	end
+	UI.TotalDescriptor(result, 0, rows, L.GRAND_TOTAL)
+	local formulas, anyFormula = ns.ListPlan.Formulas(blocks, ns.Recipes.Get, ns.Sources.UnitPrice, canBuyReady)
 	if anyFormula then
-		rows[#rows + 1] = { height = 18, left = UI.COLORS.MUTED .. string.format(L.FORMULAS_FOOTER, ns.Money.Format(formulas)) .. "|r" }
+		rows[#rows + 1] = { height = 18, left = UI.COLORS.MUTED .. string.format(L.RECIPES_FOOTER, ns.Money.Format(formulas)) .. "|r" }
 	end
 
 	if progress then
 		Tab.status:SetText(string.format(L.SEARCHING, progress.done, progress.total))
 	else
-		Tab.status:SetText(priced.searchedAt and UI.Ago(priced.searchedAt) or "")
+		Tab.status:SetText(result.searchedAt and UI.Ago(result.searchedAt) or "")
 	end
 	Tab.list:Render(rows)
 end

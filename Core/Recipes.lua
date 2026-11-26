@@ -1,7 +1,8 @@
 local ADDON, ns = ...
 
--- Enchants as the game describes them: name, description and reagents come from the client at runtime,
--- in the client's language. Only the list of spell IDs (Data/Enchants.lua) ships with the addon.
+-- Recipes as the game describes them: name, description and reagents come from the client at runtime,
+-- in the client's language. Only the spell IDs and a few facts per recipe (Data/Recipes/<profession>.lua,
+-- read through ns.RecipeData) ship with the addon.
 local Recipes = {}
 ns.Recipes = Recipes
 
@@ -38,8 +39,60 @@ local function description(spellID)
 	return desc or ""
 end
 
+-- spellID -> profession key, built once from ns.RecipeData.
+local index
+local function buildIndex()
+	index = {}
+	for _, p in ipairs(ns.PROFESSIONS or {}) do
+		for spellID in pairs(ns.RecipeData[p.key] or {}) do index[spellID] = p.key end
+	end
+end
+
+-- The shipped data row for a spell and the profession it belongs to, or nil.
+function Recipes.Entry(spellID)
+	if not index then buildIndex() end
+	local key = index[spellID]
+	if not key then return nil end
+	return ns.RecipeData[key][spellID], key
+end
+
+local function nonEmpty(v)
+	return type(v) == "string" and v ~= ""
+end
+
+-- Pure decision behind itemCategory. Arguments are GetItemInfoInstant's values (itemType and itemSubType are
+-- already localized) plus up to two optional (classID, subclassID) -> name lookups, tried in order.
+-- Never returns an empty label; "..." means nothing usable was found. Returns label, key.
+function Recipes.Categorize(itemType, itemSubType, equipLoc, classID, subclassID, lookupA, lookupB)
+	if (classID == 2 or classID == 4) and nonEmpty(equipLoc) and nonEmpty(_G[equipLoc]) then
+		return _G[equipLoc], equipLoc
+	end
+	local key = tostring(classID) .. ":" .. tostring(subclassID)
+	if nonEmpty(itemSubType) then return itemSubType, key end
+	if classID and subclassID then
+		for _, lookup in ipairs({ lookupA or false, lookupB or false }) do
+			if lookup then
+				local ok, name = pcall(lookup, classID, subclassID)
+				if ok and nonEmpty(name) then return name, key end
+			end
+		end
+	end
+	if nonEmpty(itemType) then return itemType, key end
+	return "...", key
+end
+
+-- Category of a crafted item: the slot name for gear, else the item's subtype name; "..." if unknown.
+-- Returns label, key (key is stable, for grouping and sorting).
+local function itemCategory(itemID)
+	if not itemID or not GetItemInfoInstant then return "...", "?" end
+	local ok, _, itemType, itemSubType, equipLoc, _, classID, subclassID = pcall(GetItemInfoInstant, itemID)
+	if not ok or not classID then return "...", "?" end
+	return Recipes.Categorize(itemType, itemSubType, equipLoc, classID, subclassID,
+		C_Item and C_Item.GetItemSubClassInfo, GetItemSubClassInfo)
+end
+
 local function build(spellID)
-	local entry = ns.Enchants[spellID]
+	local entry, profession = Recipes.Entry(spellID)
 	if not entry then return nil end
 	local ok, schematic = pcall(C_TradeSkillUI.GetRecipeSchematic, spellID, false)
 	if not ok or type(schematic) ~= "table" or not schematic.name or schematic.name == "" then
@@ -55,8 +108,23 @@ local function build(spellID)
 			reagents[#reagents + 1] = { itemID = first.itemID, qty = slot.quantityRequired }
 		end
 	end
+	local category, categoryKey
+	if entry.t then
+		category = ns.UI and ns.UI.CategoryLabel and ns.UI.CategoryLabel(entry.t) or ns.L["CAT_" .. entry.t] or entry.t
+		categoryKey = entry.t
+	elseif profession == "enchanting" then
+		category, categoryKey = ns.L.CAT_CRAFTED, "CRAFTED"
+	else
+		category, categoryKey = itemCategory(entry.o)
+	end
 	return {
 		spellID = spellID,
+		profession = profession,
+		output = entry.o,
+		yield = entry.y,
+		category = category,
+		categoryKey = categoryKey,
+		isGear = entry.o == nil,
 		name = schematic.name,
 		short = ns.Search.ShortName(schematic.name),
 		desc = description(spellID),
@@ -72,21 +140,47 @@ function Recipes.Get(spellID)
 	if r == nil then
 		r = build(spellID) or false
 		cache[spellID] = r
-	elseif r and r.desc == "" then
-		r.desc = description(spellID)
+	elseif r then
+		if r.desc == "" then r.desc = description(spellID) end
+		-- the item's category was not known yet when the recipe was built: ask again
+		if r.category == "..." and r.output then r.category, r.categoryKey = itemCategory(r.output) end
 	end
 	return r or nil
 end
 
--- Every enchant the game knows, sorted by short name.
-function Recipes.All()
+local function sortedRecipes(keys)
 	local all = {}
-	for spellID in pairs(ns.Enchants) do
-		local r = Recipes.Get(spellID)
-		if r then all[#all + 1] = r end
+	for _, key in ipairs(keys) do
+		for spellID in pairs(ns.RecipeData[key] or {}) do
+			local r = Recipes.Get(spellID)
+			if r then all[#all + 1] = r end
+		end
 	end
-	table.sort(all, function(a, b) return a.short < b.short end)
+	table.sort(all, function(a, b)
+		if a.short ~= b.short then return a.short < b.short end
+		return a.spellID < b.spellID
+	end)
 	return all
+end
+
+-- Every recipe of one profession the game knows, sorted by short name.
+function Recipes.ForProfession(key)
+	return sortedRecipes({ key })
+end
+
+-- Every recipe of every profession, sorted by short name.
+function Recipes.All()
+	local keys = {}
+	for _, p in ipairs(ns.PROFESSIONS) do keys[#keys + 1] = p.key end
+	return sortedRecipes(keys)
+end
+
+-- Whether the crafted item can be bought ready-made instead of crafted.
+function Recipes.CanBuyReady(recipe)
+	if recipe.isGear then return ns.Crafts.CanBuyReady(true, nil) end
+	local bindType = select(14, GetItemInfo(recipe.output))
+	if bindType == nil then Recipes.ItemName(recipe.output) end -- asks the client to load it
+	return ns.Crafts.CanBuyReady(false, bindType)
 end
 
 -- Item name, or nil while the client is still loading it (a load is requested and OnUpdate fires later).

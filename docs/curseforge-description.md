@@ -2,30 +2,32 @@
 
 *Psst! Over here, friend. Yeah, you, with the shiny new bracers and the empty purse.*
 
-Names? Names cost extra. Twenty years I've worked the docks of Booty Bay, and I'll tell you the first thing every goblin learns: **the enchanter always knows what the mats cost. The customer never does.** "Crusader? Ooh, pricey stuff, pal. Call it a hundred gold." A hundred? Ha! I've seen those mats go for half that on a slow Tuesday.
+Names? Names cost extra. Twenty years I've worked the docks of Booty Bay, and I'll tell you the first thing every goblin learns: **the crafter always knows what the mats cost. The customer never does.** "Crusader? Ooh, pricey stuff, pal. Call it a hundred gold." A hundred? Ha! I've seen those mats go for half that on a slow Tuesday. Same racket with elixirs, bars, bags and bandages, by the way.
 
 So I'm letting you in on my little secret. Free of charge. (Don't tell my cousin.)
 
 ## What this beauty does
 
-- **Every gear enchant in the game, right there in your pocket.** Cloak, chest, bracers, gloves, boots, weapon, two-hander, shield, off-hand. All sorted by slot, nice and tidy. And no, you don't need to know Enchanting. You think I learned it? I *buy* things, friend.
-- **Search by name or description** in your own game language. Type "agility", "stamina", whatever makes your heart sing. Playing in another language? Tick **Search in English** and the English names work too.
-- **Click an enchant and it opens up**: every reagent, how many you need, what each one costs, and the **total** at the bottom. The formula's price sits on the enchant row, apart from the rest, so you know whether it's worth buying the recipe yourself.
-- **One click, real auction prices.** Hit the search button at the auction house and I go check *only* the reagents that enchant needs. No full scan, no waiting all day. And I don't hand you some lazy average. I show you **listing by listing** what you'd really pay:
+- **Every profession in the game, right there in your pocket.** Enchanting, Alchemy, Blacksmithing, Leatherworking, Tailoring, Engineering, Cooking, First Aid, Poisons and Smelting. Pick the ones you want from the menu and each gets its own tab, tidy and sorted. And no, you don't need to know any of them. You think I learned them? I *buy* things, friend.
+- **Search by name or description** in your own game language. Type "agility", "stamina", whatever makes your heart sing. Want to hunt across every profession at once? That's one tick away in the settings. Playing in another language? Tick **Search in English** and the English names work too.
+- **Click a recipe and it opens up**: every reagent, how many you need, what each one costs, and the **total** at the bottom. The formula's price sits on the recipe row, apart from the rest, so you know whether it's worth buying it yourself.
+- **How many?** Type the quantity on the recipe and every number follows. Twenty potions? Twenty potions' worth of reagents.
+- **Mats or ready-made?** One switch, **Materials | Ready-made | Both**, shows what it costs to buy the reagents, or to just buy the finished item at the auction house. Sometimes the shortcut is cheaper. Sometimes it's a swindle. Now you can tell which.
+- **One click, real auction prices.** Hit the search button at the auction house and I go check *only* what that recipe needs. No full scan, no waiting all day. And I don't hand you some lazy average. I show you **listing by listing** what you'd really pay:
   `5x 50c | 2x 55c | 3x 78c | Total 5s 94c`
   That's honest math. Rare thing in this town.
 - **And then I walk you to the counter.** Once the prices are in, each reagent opens right in the auction house's Buy screen, **quantity already filled in**. Hit **Next** for the following one. Or click any reagent to jump straight to it. The Buy button? Still yours. I'm helpful, not *that* helpful.
-- **I count what you already have.** Bags, bank and mailbox, on **all your characters**. Got three Illusion Dust sitting on your alt? I knock them off the bill. Why pay twice? That's not business, that's charity.
-- **My list.** Gearing up a whole character? Add the enchants you want, one per slot (you can't put two two-hand enchants on one weapon, genius), and search the entire list in one go. The reagents are added together, so you buy everything in one trip.
-- **Before you even reach the auction house**, you get a price estimate from TradeSkillMaster or Auctionator, so you can plan your robbery... er, *shopping*. Got neither? I remember what I saw on my last trip to the auction house and tell you how old that price is.
-- **A cute little goblin button by your minimap.** Left click opens the window, right click goes straight to your list, drag it wherever you like.
+- **I count what you already have.** Bags, bank and mailbox, on **all your characters** (switch the other characters off in the settings if you like). Got three Illusion Dust sitting on your alt? I knock them off the bill. Why pay twice? That's not business, that's charity.
+- **My list.** Gearing up a whole character, or stocking up for a raid night? Add the recipes you want, with the quantities. The list is split by profession, with a total for each block and a **grand total** at the bottom. Two recipes need the same reagent? I add them together. What's in your bags, and the same listing, is never counted twice. Then search the entire list in one go and **buy it all in a single run**.
+- **Before you even reach the auction house**, you get a price estimate from TradeSkillMaster or Auctionator (pick your **preferred price source** in the settings), so you can plan your robbery... er, *shopping*. Got neither? I remember what I saw on my last trip to the auction house and tell you how old that price is.
+- **A cute little goblin button by your minimap.** Left click opens the window, right click goes straight to your list, drag it wherever you like, or hide it in the settings. The window can be **resized** by its corner, and if it ever wanders off screen, **restore window** in the settings brings it home.
 
 ## How to use it
 
 1. Open the window with the minimap button or type `/dbf`.
-2. Find your enchant, click it, look at the reagents.
-3. Walk to the auction house and hit the search button on the enchant, or **Search list** on your list.
-4. Now go talk to that enchanter, and **don't be fooled**.
+2. Pick your profession from the menu (the gear button holds the settings), find your recipe, click it, look at the reagents.
+3. Walk to the auction house and hit the search button on the recipe, or **Search list** on your list.
+4. Now go talk to that crafter, and **don't be fooled**.
 
 ## Commands
 
@@ -40,11 +42,11 @@ So I'm letting you in on my little secret. Free of charge. (Don't tell my cousin
 
 ## Languages
 
-English, Português, Deutsch, Français, Español, Italiano, Русский, 한국어, 简体中文 and 繁體中文. Enchant names come straight from your game client. The addon's own texts were translated without native review, so if something sounds like a gnome wrote it, open an issue and tell me!
+English, Português, Deutsch, Français, Español, Italiano, Русский, 한국어, 简体中文 and 繁體中文. Recipe and item names come straight from your game client. The addon's own texts were translated without native review, so if something sounds like a gnome wrote it, open an issue and tell me!
 
 ## Credits
 
-- The list of enchants was built once from the data of **ForeverRecipes** (GPL-3.0), which draws on the **CMaNGOS Classic DB** (GPL-3.0). It isn't needed to run this addon. Many thanks, friends.
+- The recipe data was built once from the data of **ForeverRecipes** (GPL-3.0), which draws on the **CMaNGOS Classic DB** (GPL-3.0). It isn't needed to run this addon. Many thanks, friends.
 - Released under the **GPL-3.0** license.
 
 *Now get outta here, I've got a boat to catch. And remember: time is money, friend!*

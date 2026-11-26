@@ -39,3 +39,32 @@ T.test("sources: unknown kind is rejected", function()
 	local ok = pcall(S.Register, "nope", { name = "X", priority = 1, IsAvailable = function() return true end })
 	T.eq(ok, false)
 end)
+
+local tsmKnows, aucKnows = true, true
+S.Register("price", { name = "FakeTSM", priority = 100, IsAvailable = function() return true end, GetUnitPrice = function() return tsmKnows and 1000 or nil end })
+S.Register("price", { name = "FakeAuc", priority = 50, IsAvailable = function() return true end, GetUnitPrice = function() return aucKnows and 500 or nil end })
+
+T.test("sources: preferred price source is asked first, then the rest by priority", function()
+	T.eq(S.UnitPrice(1), 1000)
+	S.SetPreferred("price", "FakeAuc")
+	local price, _, source = S.UnitPrice(1)
+	T.eq(price, 500); T.eq(source.name, "FakeAuc")
+	T.eq(S.Get("price").name, "FakeAuc")
+	aucKnows = false -- preferred does not know the item: falls back to priority order
+	price, _, source = S.UnitPrice(1)
+	T.eq(price, 1000); T.eq(source.name, "FakeTSM")
+	S.SetPreferred("price", "NoSuchSource") -- unknown name = automatic
+	T.eq(S.Get("price").name, "FakeTSM")
+	S.SetPreferred("price", nil)
+	aucKnows = true
+	T.eq(S.UnitPrice(1), 1000)
+end)
+
+T.test("sources: counting alts off returns only this character", function()
+	S.SetCountAlts(false)
+	local total, player, alts = S.Owned(1)
+	T.eq(total, 2); T.eq(player, 2); T.eq(alts, 0)
+	S.SetCountAlts(true)
+	total, player, alts = S.Owned(1)
+	T.eq(total, 5); T.eq(player, 2); T.eq(alts, 3)
+end)

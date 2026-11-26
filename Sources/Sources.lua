@@ -14,6 +14,34 @@ local Sources = {}
 ns.Sources = Sources
 
 local registry = { price = {}, inventory = {} }
+local preferred = {}
+local countAlts = true
+
+-- name = nil restores plain priority order; an unknown name behaves the same way.
+function Sources.SetPreferred(kind, name)
+	preferred[kind] = name
+end
+
+function Sources.SetCountAlts(value)
+	countAlts = value ~= false
+end
+
+-- The registered sources in the order they are asked: the preferred one first, the rest by priority.
+local function ordered(kind)
+	local list = registry[kind] or {}
+	local name = preferred[kind]
+	if not name then return list end
+	local first
+	for _, s in ipairs(list) do
+		if s.name == name then first = s; break end
+	end
+	if not first then return list end
+	local result = { first }
+	for _, s in ipairs(list) do
+		if s ~= first then result[#result + 1] = s end
+	end
+	return result
+end
 
 function Sources.Register(kind, source)
 	local list = registry[kind]
@@ -23,7 +51,7 @@ function Sources.Register(kind, source)
 end
 
 function Sources.Get(kind)
-	for _, s in ipairs(registry[kind] or {}) do
+	for _, s in ipairs(ordered(kind)) do
 		local ok, available = pcall(s.IsAvailable)
 		if ok and available then return s end
 	end
@@ -33,7 +61,7 @@ end
 -- Copper per unit, or nil when no source knows the item. Sources are asked in priority order until one knows
 -- the price. Also returns how old that price is in seconds (sources that know it define GetAge) and the source.
 function Sources.UnitPrice(itemID)
-	for _, s in ipairs(registry.price) do
+	for _, s in ipairs(ordered("price")) do
 		local ok, available = pcall(s.IsAvailable)
 		if ok and available then
 			local ok2, price = pcall(s.GetUnitPrice, itemID)
@@ -56,5 +84,6 @@ function Sources.Owned(itemID)
 	if not s then return 0, 0, 0 end
 	local ok, total, player, alts = pcall(s.GetOwned, itemID)
 	if not ok or type(total) ~= "number" then return 0, 0, 0 end
+	if not countAlts then return player or 0, player or 0, 0 end
 	return total, player or 0, alts or 0
 end

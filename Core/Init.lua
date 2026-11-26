@@ -8,14 +8,14 @@ local L = {
 	MISSING = "short", ESTIMATE = "estimate", INCOMPLETE = "incomplete", HAVE_ENOUGH = "have it",
 	NO_PRICE = "no price", FORMULA = "Formula", TOTAL = "Total", AGO = "%d min ago", JUST_NOW = "just now",
 	TAB_ENCHANTS = "Enchants", TAB_LIST = "My list (%d)", SEARCH_HINT = "Search name or description",
-	SEARCH_LIST = "Search list", CLEAR = "Clear", ENCHANTS = "Enchants", REAGENTS = "Reagents",
-	OPEN_AH = "Open the auction house", SEARCH_THIS = "Search this enchant", ADD = "Add to my list",
+	CLEAR = "Clear",
+	OPEN_AH = "Open the auction house", SEARCH_THIS = "Search this recipe", ADD = "Add to my list",
 	IN_LIST = "In my list (click to remove)", REMOVE = "Remove", HAVE = "%d · have %d",
-	OWNED_TIP = "This character: %d · Other characters: %d", FORMULAS_FOOTER = "Formulas are not in the total · %s if you buy them",
-	REPLACED = "%s left your list (%s).", EMPTY_LIST = "Add enchants with the + button.", SEARCHING = "Searching %d/%d…",
+	OWNED_TIP = "This character: %d · Other characters: %d", RECIPES_FOOTER = "Recipes are not in the total · %s if you buy them",
+	REPLACED = "%s left your list (%s).", EMPTY_LIST = "Add recipes with the + button.", SEARCHING = "Searching %d/%d…",
 	NO_SOURCE = "Without TradeSkillMaster or Auctionator, prices come from your latest searches here.",
 	SEEN_MIN = "seen %d min ago", SEEN_HOURS = "seen %d h ago", SEEN_DAYS = "seen %d days ago",
-	BUY_STEP = "%s x%d  (%d/%d)", BUY_NEXT = "Next", BUY_FINISH = "Done", CLICK_TO_BUY = "Click: open in the auction house to buy",
+	BUY_STEP = "%s x%d  (%d/%d)", BUY_NEXT = "Next", BUY_FINISH = "Done", CLICK_TO_BUY = "Click: open in the auction house to buy", LINK_CHAT = "Link in chat",
 	STOCK_NOTICE = "Don't Be Fooled counts the reagents your characters already own. To include an alt, log in on it once on this realm and open its bank and mailbox.",
 	PRICE_SHOW = "TSM price: %s  (change with /dbf price <expression>)", PRICE_INVALID = "Invalid TSM price: %s",
 	SEARCH_ENGLISH_TIP = "Also search enchants by their English name",
@@ -24,6 +24,16 @@ local L = {
 	CAT_INVTYPE_WRIST = "Bracers", CAT_INVTYPE_HAND = "Gloves", CAT_INVTYPE_CLOAK = "Cloak", CAT_INVTYPE_CHEST = "Chest",
 	CAT_INVTYPE_FEET = "Boots", CAT_INVTYPE_WEAPON = "Weapon", CAT_INVTYPE_2HWEAPON = "Two-hand weapon",
 	CAT_INVTYPE_SHIELD = "Shield", CAT_INVTYPE_HOLDABLE = "Off-hand", CAT_INVTYPE_NECK = "Neck",
+	CAT_CRAFTED = "Crafted items",
+	PROF_ENCHANTING = "Enchanting", PROF_ALCHEMY = "Alchemy", PROF_BLACKSMITHING = "Blacksmithing",
+	PROF_LEATHERWORKING = "Leatherworking", PROF_TAILORING = "Tailoring", PROF_ENGINEERING = "Engineering",
+	PROF_COOKING = "Cooking", PROF_FIRSTAID = "First Aid", PROF_POISONS = "Poisons", PROF_SMELTING = "Smelting",
+	SETTINGS = "Settings",
+	SET_SEARCH_ALL = "Search all professions", SET_PRICE_SOURCE = "Price source", SET_SOURCE_AUTO = "Automatic", SET_COUNT_ALTS = "Count other characters' stock", SET_MINIMAP = "Show minimap button", SET_RESET_WINDOW = "Restore window",
+	VIEW_MAT = "Materials", VIEW_READY = "Ready-made", VIEW_BOTH = "Both", QTY = "Qty",
+	READY_TOTAL = "Ready-made total", MAT_TOTAL = "Materials total", RECIPE = "Recipe",
+	SEARCH_ALL = "Search all", SEARCH_BLOCK = "Search this profession's items", GRAND_TOTAL = "Grand total",
+	USED_BEFORE = "%d used by a list block above",
 }
 ns.L = L
 
@@ -57,10 +67,18 @@ if CreateFrame then
 	f:SetScript("OnEvent", function()
 		if type(DontBeFooledDB) ~= "table" then DontBeFooledDB = {} end
 		local db = DontBeFooledDB
-		if type(db.list) ~= "table" then db.list = {} end
 		if type(db.priceString) ~= "string" or db.priceString == "" then db.priceString = "first(DBMinBuyout, DBMarket)" end
 		if type(db.searchEnglish) ~= "boolean" then db.searchEnglish = true end
-		db.list = ns.List.Sanitize(db.list)
+		if type(db.lastProfession) ~= "string" then db.lastProfession = "enchanting" end
+		if db.window ~= nil and type(db.window) ~= "table" then db.window = nil end
+		if type(db.settings) ~= "table" then db.settings = {} end
+		if type(db.settings.searchAll) ~= "boolean" then db.settings.searchAll = false end
+		if type(db.settings.priceSource) ~= "string" then db.settings.priceSource = nil end
+		if type(db.settings.countAlts) ~= "boolean" then db.settings.countAlts = true end
+		ns.Sources.SetPreferred("price", db.settings.priceSource)
+		ns.Sources.SetCountAlts(db.settings.countAlts)
+		ns.List.Migrate(db)
+		db.lists = ns.List.Sanitize(db.lists)
 		ns.db = db
 		for _, fn in ipairs(ns.onLogin) do fn() end
 	end)

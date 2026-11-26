@@ -34,6 +34,22 @@ function Cost.Plan(listings, qty)
 	return { parts = parts, total = total, missing = left > 0 and left or 0 }
 end
 
+-- What is left of the listings (cheapest first) after a plan took its parts. Pure: returns a new list.
+function Cost.Consume(listings, plan)
+	local sorted = {}
+	for _, l in ipairs(listings or {}) do sorted[#sorted + 1] = { price = l.price, qty = l.qty } end
+	table.sort(sorted, function(a, b) return a.price < b.price end)
+	local used = 0
+	for _, p in ipairs(plan.parts) do used = used + p.qty end
+	local out = {}
+	for _, l in ipairs(sorted) do
+		local take = math.min(used, l.qty)
+		used = used - take
+		if l.qty - take > 0 then out[#out + 1] = { price = l.price, qty = l.qty - take } end
+	end
+	return out
+end
+
 -- "5x 50c | 2x 55c | 3x 78c", plus "| faltam N" when the auction house runs out.
 function Cost.Breakdown(plan)
 	local out = {}
