@@ -48,7 +48,7 @@ English, Português, Deutsch, Français, Español, Italiano, Русский, 한
 ## Credits
 
 - The recipe data was built once from the data of **ForeverRecipes** (GPL-3.0), which draws on the **CMaNGOS Classic DB** (GPL-3.0). It isn't needed to run this addon. Many thanks, friends.
-- The Craftsman's Writs and Waylaid Crates were collected from **Wowhead**'s WoW Forever database.
+- The Craftsman's Writs come from **AllTheThings** and the Waylaid Crates from **Waylaid Value**, both under the MIT license (notices in `THIRD_PARTY_LICENSES.txt`). Thank you!
 - Released under the **GPL-3.0** license.
 
 *Now get outta here, I've got a boat to catch. And remember: time is money, friend!*

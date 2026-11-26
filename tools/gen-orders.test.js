@@ -11,13 +11,18 @@ test("the file defines ns.OrderData", () => {
   assert.ok(generate(sample).startsWith("local ADDON, ns = ...\nns.OrderData = {\n"));
 });
 
-test("a writ carries its item, quantity, rep, area, NPC and English name", () => {
-  assert.match(generate(sample), /\[264011\] = \{ i = 3391, n = 1, r = 75, z = 36, npc = "Piq'tiko", en = "[^"]+" \},/);
+test("a writ carries its item, quantity, rep, hand-in map, NPC and English name", () => {
+  assert.match(generate(sample), /\[264011\] = \{ i = 3391, n = 1, r = 75, z = 1444, npc = "Piq'tiko", en = "[^"]+" \},/);
 });
 
-test("a writ without a known area gets z = false, and quotes are escaped", () => {
+test("a writ without a known map gets z = false, a one-faction writ gets f, and quotes are escaped", () => {
   const lua = generate(sample);
-  assert.match(lua, /\[264099\] = \{ i = 12345, n = 5, r = 200, z = false, npc = "Someone", en = "Craftsman's Writ: \\"Quoted\\" Item" \},/);
+  assert.match(lua, /\[264099\] = \{ i = 12345, n = 5, r = 200, z = false, npc = "Someone", en = "Craftsman's Writ: \\"Quoted\\" Item", f = "Horde" \},/);
+});
+
+test("validate rejects an unknown faction", () => {
+  const data = copy(); data.writs[0].faction = "Neutral";
+  assert.throws(() => validate(data), /faction/);
 });
 
 test("a crate carries its tier, Favor and fill options", () => {

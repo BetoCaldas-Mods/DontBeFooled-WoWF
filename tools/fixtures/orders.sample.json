@@ -1,7 +1,7 @@
 {
   "writs": [
-    { "item": 264011, "quest": 94004, "en": "Craftsman's Writ: Elixir of Ogre's Strength", "req": { "item": 3391, "qty": 1 }, "rep": 75, "npc": "Piq'tiko", "area": 36 },
-    { "item": 264099, "quest": 94099, "en": "Craftsman's Writ: \"Quoted\" Item", "req": { "item": 12345, "qty": 5 }, "rep": 200, "npc": "Someone", "area": null }
+    { "item": 264011, "quest": 94004, "en": "Craftsman's Writ: Elixir of Ogre's Strength", "req": { "item": 3391, "qty": 1 }, "rep": 75, "npc": "Piq'tiko", "map": 1444, "faction": null },
+    { "item": 264099, "quest": 94099, "en": "Craftsman's Writ: \"Quoted\" Item", "req": { "item": 12345, "qty": 5 }, "rep": 200, "npc": "Someone", "map": null, "faction": "Horde" }
   ],
   "crates": [
     { "item": 248682, "en": "Waylaid Crate: Apprentice Herbs", "tier": 1, "quality": 1, "favor": 5, "options": [ { "item": 2447, "qty": 20 }, { "item": 765, "qty": 20 } ] },

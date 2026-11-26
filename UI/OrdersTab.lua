@@ -65,8 +65,8 @@ end
 
 local function zoneName(z)
 	if not z then return L.UNKNOWN_PLACE end
-	local ok, name = pcall(C_Map.GetAreaInfo, z)
-	return ok and name or L.UNKNOWN_PLACE
+	local ok, info = pcall(C_Map.GetMapInfo, z)
+	return ok and info and info.name or L.UNKNOWN_PLACE
 end
 
 local function professionOf(itemID)
@@ -117,13 +117,14 @@ end
 
 local function writRows(deps, english)
 	local rows, shown, total = {}, 0, 0
+	local faction = UnitFactionGroup("player")
 	for id, data in pairs(ns.OrderData.writs) do
-		total = total + 1
-		local writName = ns.Recipes.ItemName(id) or data.en
-		local itemName = ns.Recipes.ItemName(data.i) or "..."
-		local names = { writName, itemName }
-		if english then names[3] = data.en end
-		if ns.Orders.Matches(query, names) then
+		-- A writ only the other faction gets is left out, and not counted as hidden.
+		local ours = not data.f or data.f == faction
+		if ours then total = total + 1 end
+		local writName = ours and (ns.Recipes.ItemName(id) or data.en)
+		local itemName = ours and (ns.Recipes.ItemName(data.i) or "...")
+		if ours and ns.Orders.Matches(query, { writName, itemName, english and data.en or nil }) then
 			local row = ns.Orders.WritRow(id, data, deps)
 			if row then
 				shown = shown + 1

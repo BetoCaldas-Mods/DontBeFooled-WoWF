@@ -14,8 +14,9 @@ Uma categoria nova, separada das profissões, para a reputação comercial do Wo
 - Azeroth Commerce Authority (Aliança) e Durotar Supply & Logistics (Horda) funcionam igual: o addon mostra a facção
   do personagem.
 
-Fontes: guias do Wowhead (Craftsman's Writs; Azeroth Commerce Authority; Durotar Supply and Logistics) e banco de
-dados do Wowhead Forever (itens e missões), lidos em 2026-11-26.
+Fontes: guias do Wowhead (Craftsman's Writs; Azeroth Commerce Authority; Durotar Supply and Logistics), lidos em
+2026-11-26. Dados gerados de AllTheThings (escrituras) e Waylaid Value (caixotes), ambos MIT (`tools/data/sources`);
+a coleta direta no Wowhead foi abandonada porque ele bloqueia acesso automático.
 
 ## Decidido
 
