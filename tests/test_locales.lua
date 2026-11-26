@@ -22,7 +22,13 @@ end
 local english = load("enUS")
 
 -- Official names that a language spells like English (the French rogue skill is "Poisons").
-local SAME_AS_ENGLISH = { frFR = { PROF_POISONS = true } }
+-- Column headings and the Craft button (the user asked for "Craft" in Portuguese) can also match.
+local SAME_AS_ENGLISH = {
+	frFR = { PROF_POISONS = true, COL_TOTAL = true, TIER_3 = true, TIER_4 = true },
+	ptBR = { COL_REP = true, COL_TOTAL = true, COL_ITEM = true, COL_FAVOR = true, CRAFT = true },
+	esES = { COL_REP = true, COL_TOTAL = true, COL_FAVOR = true },
+	itIT = { COL_REP = true, COL_PER_REP = true },
+}
 
 for locale in pairs(LOCALES) do
 	T.test("locales: " .. locale .. " is complete", function()
