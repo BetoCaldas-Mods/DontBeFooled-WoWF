@@ -1,6 +1,6 @@
 # 1.2.0 — Encomendas (rascunho de design)
 
-Status: pronto para aprovação.
+Status: aprovado; implementado no branch feat/encomendas.
 Mockups: canvas "Don't Be Fooled 1.2.0 — Layout de Encomendas" (https://claude.ai/artifact/DUMQwhkT8z5HgMbBkPzagi).
 
 ## O que é

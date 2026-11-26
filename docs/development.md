@@ -16,13 +16,16 @@ Requires Node.js. Lua code is tested with [fengari](https://github.com/fengari-l
 cd tools; npm install; cd ..
 node tools/runlua.js tests/run_all.lua         # Lua unit tests
 node tools/runlua.js tests/parse_all.lua       # syntax check of every addon file
-node --test tools/gen-recipes.test.js          # data generator tests
+node --test tools/gen-recipes.test.js tools/gen-orders.test.js   # data generator tests
 ```
 
 ## Tools and layout
 
 - `tools/gen-recipes.js <ForeverRecipes/Data/Recipes.lua> Data/Recipes` regenerates the recipe data of every profession
   (build time only; ForeverRecipes is not a runtime dependency).
+- Craftsman's Writs and Waylaid Crates: run `tools/scrape-orders.js` in the browser console on
+  https://www.wowhead.com/forever/ (`await scrapeOrders()`, one request every 4 s; check its `problems`), save the result as
+  `tools/data/orders-wowhead.json`, then `node tools/gen-orders.js tools/data/orders-wowhead.json Data/Orders.lua`.
 - `tools/export-art.js` renders `art/goblin-coin.svg` into the CurseForge PNGs and the in-game `Media/Logo.tga`.
 - `tools/deploy.ps1` copies the addon into the local game folder (edit the path inside for your install).
 - Price sources live in `Sources/`; adding one means a new file there calling `ns.Sources.Register`.

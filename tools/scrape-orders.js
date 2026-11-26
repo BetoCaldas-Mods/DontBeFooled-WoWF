@@ -38,9 +38,11 @@ async function scrapeOrders() {
   const search = async (query, prefix) => {
     const html = await page("/search?q=" + encodeURIComponent(query));
     const found = new Map();
-    for (const m of html.matchAll(/"id":(\d+),[^{}]*?"name":"((?:[^"\\]|\\.)*)"/g)) {
-      const name = JSON.parse('"' + m[2] + '"');
-      if (name.startsWith(prefix)) found.set(Number(m[1]), name);
+    // only the "item" list of the results (quests and guides come in other lists)
+    const guid = (html.match(/template: "item",[^]*?WH\.getPageData\("([^"]+)"\)/) || [])[1];
+    const json = guid && (html.match(new RegExp(`id="data\\.${guid}">(\\[.*?\\])</script>`)) || [])[1];
+    for (const it of json ? JSON.parse(json) : []) {
+      if (typeof it.name === "string" && it.name.startsWith(prefix)) found.set(it.id, it.name);
     }
     return found;
   };
@@ -50,7 +52,7 @@ async function scrapeOrders() {
     if (idCache.has(name)) return idCache.get(name);
     let id = null;
     for (const candidate of [name, name.replace(/s$/, ""), name.replace(/es$/, "")]) {
-      for (const [k, v] of await search(candidate, candidate)) if (v === candidate) { id = k; break; }
+      for (const [k, v] of await search(candidate.replace(/'/g, " "), candidate)) if (v === candidate) { id = k; break; }
       if (id) break;
     }
     idCache.set(name, id);
