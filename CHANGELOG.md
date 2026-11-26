@@ -12,6 +12,8 @@ Orders: the trade factions' reputation and Merchant's Favor, priced.
 - Search and list buttons on each writ and crate: search the auction house for the writ or crate and then, with **Next**, its item; or put it on **my list**, which gets an **Orders** block of its own.
 - The orders pages widen the window to show every name whole. Resize the window yourself and it keeps your size, with long names shortened in the middle.
 - The addon remembers which recipes each of your characters knows (at login, and from the profession window).
+- At the neutral (goblin) auction house a red warning says the addon doesn't work there: price sources hold your faction's auction house.
+- Writ data from **AllTheThings**, crate data from **Waylaid Value** (both MIT). Thank you!
 - New texts in all 11 languages.
 
 ## 1.1.0 (2026-11-26)
