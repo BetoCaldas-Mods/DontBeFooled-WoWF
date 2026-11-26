@@ -3,7 +3,7 @@ local ADDON, ns = ...
 -- /dbf             open or close the window
 -- /dbf debug ...   checks used while building the addon:
 --   count | recipe <spellID> | price <itemID> | owned <itemID> | ah <itemID> [itemID...]
---   probe <spellID> <categoryID> <itemID>
+--   probe <spellID> <categoryID> <itemID> | orders <spellID> <areaID> <itemID>
 local function debug(cmd, rest)
 	local p = ns.Print
 	if cmd == "count" then
@@ -61,8 +61,28 @@ local function debug(cmd, rest)
 		p("category: " .. (not ok2 and ("error " .. tostring(c)) or (c and tostring(c.name) or "nil")))
 		local ok3, bind = pcall(function() return (select(14, GetItemInfo(itemID))) end)
 		p("bindType: " .. (not ok3 and ("error " .. tostring(bind)) or tostring(bind)))
+	elseif cmd == "orders" then
+		-- checks how the client tells which recipes a character knows, zone names and faction names
+		local spellID, areaID, itemID = rest:match("^(%d+)%s+(%d+)%s+(%d+)$")
+		if not spellID then return p("orders <spellID> <areaID> <itemID>") end
+		spellID, areaID, itemID = tonumber(spellID), tonumber(areaID), tonumber(itemID)
+		local function show(label, fn)
+			local ok, a, b = pcall(fn)
+			p(label .. ": " .. (ok and (tostring(a) .. (b ~= nil and ("  " .. tostring(b)) or "")) or ("error " .. tostring(a))))
+		end
+		show("IsPlayerSpell", function() return IsPlayerSpell(spellID) end)
+		show("IsSpellKnown", function() return IsSpellKnown(spellID) end)
+		show("GetAllRecipeIDs", function() return #(C_TradeSkillUI.GetAllRecipeIDs() or {}) end)
+		show("GetRecipeInfo.learned", function()
+			local info = C_TradeSkillUI.GetRecipeInfo(spellID)
+			return info and info.learned, info and info.name
+		end)
+		show("GetAreaInfo", function() return C_Map.GetAreaInfo(areaID) end)
+		show("GetItemInfo", function() return (GetItemInfo(itemID)) end)
+		show("faction 2586", function() return (GetFactionInfoByID(2586)) end)
+		show("faction 2587", function() return (GetFactionInfoByID(2587)) end)
 	else
-		p("debug: count | recipe <spellID> | price <itemID> | owned <itemID> | ah <itemID...> | probe <spellID> <categoryID> <itemID>")
+		p("debug: count | recipe <spellID> | price <itemID> | owned <itemID> | ah <itemID...> | probe <spellID> <categoryID> <itemID> | orders <spellID> <areaID> <itemID>")
 	end
 end
 
