@@ -5,7 +5,11 @@ local UI, L = ns.UI, ns.L
 local frame, tabs, current, menu, profButton
 local MIN_W, MIN_H, DEFAULT_H = UI.WIDTH, 300, 500
 
+-- The orders pages chosen from the same menu as the professions (ns.UI.OrdersTab).
+local ORDER_LABELS = { writs = "ORDERS_WRITS", crates = "ORDERS_CRATES" }
+
 local function profLabel(key)
+	if ORDER_LABELS[key] then return L[ORDER_LABELS[key]] end
 	return L["PROF_" .. key:upper()] or key
 end
 
@@ -16,19 +20,44 @@ local function isProfession(key)
 	return false
 end
 
--- The profession the profession page shows (db.lastProfession; "enchanting" when unknown).
+-- The page the menu button shows (db.lastProfession: a profession or an orders page; "enchanting" when unknown).
 local function currentProfession()
 	local key = ns.db and ns.db.lastProfession
-	return isProfession(key) and key or "enchanting"
+	return (isProfession(key) or ORDER_LABELS[key]) and key or "enchanting"
+end
+
+-- "orders" for the orders pages, "profession" for the others.
+local function menuTab()
+	return ORDER_LABELS[currentProfession()] and "orders" or "profession"
+end
+
+local function manualWidth()
+	return type(ns.db.window) == "table" and ns.db.window.manual == true
+end
+
+-- Width the window had on the profession pages (saved), to go back to after an orders page widened it.
+local function savedWidth()
+	local w = type(ns.db.window) == "table" and tonumber(ns.db.window.w) or UI.WIDTH
+	return math.max(w, MIN_W)
 end
 
 local function setTab(name)
+	local leavingOrders = current == "orders" and name ~= "orders"
 	current = name
 	for key, t in pairs(tabs) do t.page:SetShown(key == name) end
 	tabs.list.button:SetEnabled(name ~= "list")
-	if name == "profession" then profButton:LockHighlight() else profButton:UnlockHighlight() end
-	if name ~= "profession" and menu then menu:Hide() end
+	if name ~= "list" then profButton:LockHighlight() else profButton:UnlockHighlight() end
+	if name == "list" and menu then menu:Hide() end
+	if leavingOrders and not manualWidth() then frame:SetWidth(savedWidth()) end
 	UI.Refresh()
+end
+
+-- The orders pages fit the window to their table (every text whole) until the window is resized by hand.
+function UI.FitWidth(natural)
+	if not frame or current ~= "orders" or manualWidth() then return end
+	local screenW = UIParent:GetWidth() or natural
+	local w = math.max(MIN_W, math.min(math.ceil(natural) + 20, screenW))
+	if math.abs(frame:GetWidth() - w) >= 1 then frame:SetWidth(w) end
 end
 
 -- The buying bar (ns.Buy): between the tab buttons and the pages, shown only while buying.
@@ -107,7 +136,8 @@ local function saveWindow()
 	local left, top, parentTop = frame:GetLeft(), frame:GetTop(), UIParent:GetTop()
 	if not left or not top or not parentTop then return end
 	local w = type(ns.db.window) == "table" and ns.db.window or {}
-	w.w = math.floor(frame:GetWidth() + 0.5)
+	-- an orders page widened the window by itself: that width is not the one to keep
+	if current ~= "orders" or w.manual then w.w = math.floor(frame:GetWidth() + 0.5) end
 	w.h = math.floor(frame:GetHeight() + 0.5)
 	w.point, w.x, w.y = "TOPLEFT", math.floor(left + 0.5), math.floor(top - parentTop + 0.5)
 	ns.db.window = w
@@ -147,7 +177,11 @@ local function stopSizing()
 	-- in case the client ignored the bounds
 	local w, h = frame:GetWidth(), frame:GetHeight()
 	if w < MIN_W or h < MIN_H then frame:SetSize(math.max(w, MIN_W), math.max(h, MIN_H)) end
+	-- resized by hand: from now on the width stays, and the orders tables shorten long texts instead
+	if type(ns.db.window) ~= "table" then ns.db.window = {} end
+	ns.db.window.manual = true
 	saveWindow()
+	UI.Refresh()
 end
 
 local function createGrip()
@@ -185,12 +219,12 @@ local function createMenu()
 	menu:SetBackdropColor(0.05, 0.05, 0.05, 0.95)
 	menu:EnableMouse(true)
 	menu.buttons = {}
-	local textW = 0
-	for i, p in ipairs(ns.PROFESSIONS) do
+	local textW, y = 0, -6
+	local function entry(key)
 		local b = CreateFrame("Button", nil, menu)
 		b:SetHeight(MENU_ROW)
-		b:SetPoint("TOPLEFT", 6, -6 - (i - 1) * MENU_ROW)
-		b:SetPoint("TOPRIGHT", -6, -6 - (i - 1) * MENU_ROW)
+		b:SetPoint("TOPLEFT", 6, y)
+		b:SetPoint("TOPRIGHT", -6, y)
 		b.check = b:CreateTexture(nil, "ARTWORK")
 		b.check:SetSize(14, 14)
 		b.check:SetPoint("LEFT", 2, 0)
@@ -198,17 +232,46 @@ local function createMenu()
 		b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 		b.text:SetPoint("LEFT", b.check, "RIGHT", 2, 0)
 		b.text:SetJustifyH("LEFT")
-		b.text:SetText(profLabel(p.key))
+		b.text:SetText(profLabel(key))
 		b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-		b.key = p.key
+		b.key = key
 		b:SetScript("OnClick", function()
 			menu:Hide()
-			UI.ShowProfession(p.key)
+			UI.ShowProfession(key)
 		end)
 		textW = math.max(textW, b.text:GetStringWidth() or 0)
-		menu.buttons[i] = b
+		menu.buttons[#menu.buttons + 1] = b
+		y = y - MENU_ROW
 	end
-	menu:SetSize(math.max(textW + 40, 130), #ns.PROFESSIONS * MENU_ROW + 12)
+	for _, p in ipairs(ns.PROFESSIONS) do entry(p.key) end
+
+	-- ENCOMENDAS · <faction>: a separator, the heading (may wrap) and the two orders pages
+	local line = menu:CreateTexture(nil, "ARTWORK")
+	line:SetColorTexture(0.5, 0.5, 0.5, 0.6)
+	line:SetHeight(1)
+	line:SetPoint("TOPLEFT", 12, y - 4)
+	line:SetPoint("TOPRIGHT", -12, y - 4)
+	y = y - 9
+	local heading = menu:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+	heading:SetPoint("TOPLEFT", 24, y)
+	heading:SetPoint("TOPRIGHT", -8, y)
+	heading:SetJustifyH("LEFT")
+	heading:SetWordWrap(true)
+	menu.heading = heading
+	local factionID = UnitFactionGroup("player") == "Horde" and 2587 or 2586
+	local ok, factionName = pcall(GetFactionInfoByID, factionID)
+	if not ok or not factionName then
+		factionName = factionID == 2587 and L.FACTION_HORDE or L.FACTION_ALLIANCE
+	end
+	heading:SetText(string.format(L.ORDERS_HEADER, factionName))
+
+	local fixedW = math.max(textW + 40, 130)
+	menu:SetWidth(fixedW)
+	local headH = math.ceil(heading:GetStringHeight() or 12) + 4
+	y = y - headH
+	entry("writs")
+	entry("crates")
+	menu:SetSize(math.max(textW + 40, fixedW), -y + 6)
 	menu:SetScript("OnShow", function(self)
 		local key = currentProfession()
 		for _, b in ipairs(self.buttons) do b.check:SetShown(b.key == key) end
@@ -269,6 +332,15 @@ local function create()
 	local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", -2, -2)
 	createGear(close)
+	-- Shown while the neutral (goblin) auction house is open: price sources hold the faction house's data.
+	local neutral = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	neutral:SetPoint("LEFT", title, "RIGHT", 12, 0)
+	neutral:SetPoint("RIGHT", close, "LEFT", -26, 0) -- clear of the gear button
+	neutral:SetTextColor(1, 0.13, 0.13)
+	neutral:SetWordWrap(false)
+	neutral:SetText(L.AH_NEUTRAL)
+	neutral:SetShown(UI.atNeutralAH == true)
+	UI.neutralWarning = neutral
 
 	-- [<Profession> v] opens the profession menu; "My list (N)" sits beside it.
 	profButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
@@ -280,7 +352,7 @@ local function create()
 	profButton.arrow:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
 	profButton.arrow:SetRotation(-math.pi / 2) -- points down
 	profButton:SetScript("OnClick", function()
-		if current ~= "profession" then setTab("profession") end
+		if current == "list" then setTab(menuTab()) end
 		menu:SetShown(not menu:IsShown())
 	end)
 
@@ -290,13 +362,16 @@ local function create()
 	listButton:SetScript("OnClick", function() setTab("list") end)
 
 	tabs = {}
-	for key, button in pairs({ profession = profButton, list = listButton }) do
+	for key, button in pairs({ profession = profButton, orders = profButton, list = listButton }) do
 		tabs[key] = { button = button, page = CreateFrame("Frame", nil, frame) }
 	end
 	placePages()
 
 	-- The profession page: one page for every profession (UI.ProfessionTab).
 	UI.ProfessionTab.Create(tabs.profession.page)
+
+	-- The orders pages (Craftsman's Writs, Waylaid Crates): UI.OrdersTab.
+	UI.OrdersTab.Create(tabs.orders.page)
 
 	UI.ListTab.Create(tabs.list.page)
 	createMenu()
@@ -337,14 +412,14 @@ end
 
 function UI.Toggle()
 	if not ns.db then return end
-	if not frame then create(); setTab("profession") end
+	if not frame then create(); setTab(menuTab()) end
 	frame:SetShown(not frame:IsShown())
 	if frame:IsShown() then stockNotice() end
 end
 
 function UI.Show()
 	if not ns.db then return end
-	if not frame then create(); setTab("profession") end
+	if not frame then create(); setTab(menuTab()) end
 	frame:Show()
 	stockNotice()
 end
@@ -353,15 +428,15 @@ end
 function UI.ShowTab(name)
 	if not ns.db then return end
 	UI.Show()
-	setTab(name == "list" and "list" or "profession")
+	setTab(name == "list" and "list" or menuTab())
 end
 
 -- Shows a profession's page and remembers the choice (db.lastProfession).
 function UI.ShowProfession(key)
-	if not ns.db or not isProfession(key) then return end
+	if not ns.db or not (isProfession(key) or ORDER_LABELS[key]) then return end
 	ns.db.lastProfession = key
 	UI.Show()
-	setTab("profession")
+	setTab(menuTab())
 end
 
 function UI.Refresh()
@@ -369,6 +444,8 @@ function UI.Refresh()
 	updateTabLabels()
 	if current == "list" then
 		UI.ListTab.Render()
+	elseif current == "orders" then
+		UI.OrdersTab.Show(currentProfession())
 	else
 		UI.ProfessionTab.Show(currentProfession())
 	end
@@ -377,8 +454,16 @@ end
 ns.Recipes.OnUpdate(UI.Refresh)
 
 -- Opening or closing the auction house changes the search buttons.
+-- The auctioneer of a faction's house is that faction's; the goblin (neutral) house's is neither.
+local function setNeutralAH(on)
+	UI.atNeutralAH = on
+	if UI.neutralWarning then UI.neutralWarning:SetShown(on) end
+end
+
 function UI.OnAuctionEvent(event)
 	if event == "AUCTION_HOUSE_SHOW" then
+		local npcFaction = UnitExists("npc") and UnitFactionGroup("npc")
+		setNeutralAH(UnitExists("npc") and npcFaction ~= "Alliance" and npcFaction ~= "Horde" or false)
 		if not UI.ahButton and AuctionHouseFrame then
 			local b = CreateFrame("Button", nil, AuctionHouseFrame, "UIPanelButtonTemplate")
 			b:SetSize(120, 22)
@@ -389,6 +474,7 @@ function UI.OnAuctionEvent(event)
 		end
 		UI.Refresh()
 	elseif event == "AUCTION_HOUSE_CLOSED" then
+		setNeutralAH(false)
 		UI.Refresh()
 	end
 end

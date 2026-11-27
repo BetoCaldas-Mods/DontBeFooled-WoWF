@@ -28,12 +28,63 @@ local function gearGroup(entry)
 	return entry and entry.t and not entry.o and List.SlotGroup(entry.t) or nil
 end
 
+-- The block of writs and crates (lists.orders): items {kind = "writ"|"crate", id = itemID, qty, mode}.
+local ORDERS = "orders"
+
 local function find(lists, spellID)
 	for key, block in pairs(lists) do
-		for i, it in ipairs(block.items) do
-			if it.id == spellID then return block, i, key end
+		if key ~= ORDERS then
+			for i, it in ipairs(block.items) do
+				if it.id == spellID then return block, i, key end
+			end
 		end
 	end
+end
+
+local function findOrder(lists, kind, id)
+	local block = lists[ORDERS]
+	if not block then return nil end
+	for i, it in ipairs(block.items) do
+		if it.kind == kind and it.id == id then return block, i end
+	end
+end
+
+function List.HasOrder(lists, kind, id)
+	return findOrder(lists, kind, id) ~= nil
+end
+
+-- Writs are daily: always one, priced ready-made or as materials (mode, "ready" by default).
+-- Crates: qty of them, filled with reagents (mode "mat").
+function List.AddOrder(lists, kind, id, qty, mode)
+	local block, i = findOrder(lists, kind, id)
+	if block then
+		if kind == "crate" then block.items[i].qty = List.NormalizeQty(qty) end
+		return
+	end
+	block = lists[ORDERS] or { items = {} }
+	lists[ORDERS] = block
+	if kind == "writ" then
+		block.items[#block.items + 1] = { kind = kind, id = id, qty = 1, mode = isMode(mode) and mode or "ready" }
+	else
+		block.items[#block.items + 1] = { kind = kind, id = id, qty = List.NormalizeQty(qty), mode = "mat" }
+	end
+end
+
+function List.RemoveOrder(lists, kind, id)
+	local block, i = findOrder(lists, kind, id)
+	if not block then return end
+	table.remove(block.items, i)
+	if #block.items == 0 then lists[ORDERS] = nil end
+end
+
+function List.SetOrderQty(lists, kind, id, qty)
+	local block, i = findOrder(lists, kind, id)
+	if block and kind == "crate" then block.items[i].qty = List.NormalizeQty(qty) end
+end
+
+function List.SetOrderMode(lists, kind, id, mode)
+	local block, i = findOrder(lists, kind, id)
+	if block and kind == "writ" and isMode(mode) then block.items[i].mode = mode end
 end
 
 function List.Has(lists, spellID)
@@ -117,7 +168,29 @@ function List.Blocks(lists)
 		local block = lists[p.key]
 		if block and #block.items > 0 then out[#out + 1] = { key = p.key, items = block.items } end
 	end
+	local orders = lists[ORDERS]
+	if orders and #orders.items > 0 then out[#out + 1] = { key = ORDERS, items = orders.items } end
 	return out
+end
+
+local function sanitizeOrders(raw)
+	if type(raw) ~= "table" or type(raw.items) ~= "table" then return nil end
+	local data = ns.OrderData or {}
+	local clean, seen = { items = {} }, {}
+	for _, it in ipairs(raw.items) do
+		local kind, id = type(it) == "table" and it.kind, type(it) == "table" and it.id
+		local known = (kind == "writ" or kind == "crate") and type(id) == "number" and data[kind .. "s"]
+			and data[kind .. "s"][id]
+		if known and not seen[kind .. id] then
+			seen[kind .. id] = true
+			if kind == "writ" then
+				clean.items[#clean.items + 1] = { kind = kind, id = id, qty = 1, mode = isMode(it.mode) and it.mode or "ready" }
+			else
+				clean.items[#clean.items + 1] = { kind = kind, id = id, qty = List.NormalizeQty(it.qty), mode = "mat" }
+			end
+		end
+	end
+	return #clean.items > 0 and clean or nil
 end
 
 -- Rebuilds saved lists, dropping what no longer fits the rules.
@@ -150,6 +223,7 @@ function List.Sanitize(lists)
 			if #block.items > 0 or block.default ~= "mat" then clean[p.key] = block end
 		end
 	end
+	clean[ORDERS] = sanitizeOrders(lists[ORDERS])
 	return clean
 end
 

@@ -16,13 +16,17 @@ Requires Node.js. Lua code is tested with [fengari](https://github.com/fengari-l
 cd tools; npm install; cd ..
 node tools/runlua.js tests/run_all.lua         # Lua unit tests
 node tools/runlua.js tests/parse_all.lua       # syntax check of every addon file
-node --test tools/gen-recipes.test.js          # data generator tests
+node --test tools/gen-recipes.test.js tools/gen-orders.test.js   # data generator tests
 ```
 
 ## Tools and layout
 
 - `tools/gen-recipes.js <ForeverRecipes/Data/Recipes.lua> Data/Recipes` regenerates the recipe data of every profession
   (build time only; ForeverRecipes is not a runtime dependency).
+- Craftsman's Writs and Waylaid Crates come from MIT-licensed files vendored in `tools/data/sources` (AllTheThings for
+  the writs and map constants, Waylaid Value for the crates; their README names the commits). To refresh, replace those
+  files with newer copies, then run `node tools/import-orders.js tools/data/sources tools/data/orders.json` and
+  `node tools/gen-orders.js tools/data/orders.json Data/Orders.lua`. Keep `THIRD_PARTY_LICENSES.txt` in step.
 - `tools/export-art.js` renders `art/goblin-coin.svg` into the CurseForge PNGs and the in-game `Media/Logo.tga`.
 - `tools/deploy.ps1` copies the addon into the local game folder (edit the path inside for your install).
 - Price sources live in `Sources/`; adding one means a new file there calling `ns.Sources.Register`.

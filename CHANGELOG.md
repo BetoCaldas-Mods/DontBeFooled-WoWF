@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0 (2026-11-26)
+
+Orders: the trade factions' reputation and Merchant's Favor, priced.
+
+### New
+- **Orders** group in the profession menu, for your faction's trade company (Azeroth Commerce Authority or Durotar Supply & Logistics).
+- **Craftsman's Writs**: every writ grouped by the zone you hand it in, with the writ, the item it asks for, the total and the price per point of reputation, cheapest first. Writs that can't be bought (the writ or its item missing at the auction house) are left out, and the page says how many.
+- The item a writ asks for is priced the cheaper way: bought ready-made, or made from materials when you or an alt of your faction knows the recipe. Then a **Craft** button puts the missing materials on my list.
+- **Waylaid Crates**: every crate by tier with the cheapest way to fill it, the Merchant's Favor it gives and the price per Favor. A quantity multiplies crates, items and totals.
+- Search and list buttons on each writ and crate: search the auction house for the writ or crate and then, with **Next**, its item; or put it on **my list**, which gets an **Orders** block of its own.
+- The orders pages widen the window to show every name whole. Resize the window yourself and it keeps your size, with long names shortened in the middle.
+- The addon remembers which recipes each of your characters knows (at login, and from the profession window).
+- At the neutral (goblin) auction house a red warning says the addon doesn't work there: price sources hold your faction's auction house.
+- Writ data from **AllTheThings**, crate data from **Waylaid Value** (both MIT). Thank you!
+- New texts in all 11 languages.
+
 ## 1.1.0 (2026-11-26)
 
 Every profession, not just Enchanting.

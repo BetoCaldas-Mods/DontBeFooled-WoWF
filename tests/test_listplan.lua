@@ -100,3 +100,28 @@ T.test("list plan: Finish marks unloaded blocks incomplete and never shows 0c fo
 	T.eq(result.anyPriced, false)
 	T.eq(result.complete, false)
 end)
+
+T.test("list plan: the orders block takes its parts from orderParts", function()
+	local parts = {
+		["writ:1"] = { ready = { { itemID = 1, qty = 1 } }, reagents = { [102] = 3 } },
+		["crate:9"] = { ready = { { itemID = 9, qty = 2 } }, reagents = { [102] = 40 } },
+	}
+	local orderParts = function(it) return parts[it.kind .. ":" .. it.id] end
+	local out = P.Build({ { key = "orders", items = { { kind = "writ", id = 1, qty = 1, mode = "mat" },
+		{ kind = "crate", id = 9, qty = 2, mode = "mat" } } } }, get, canBuy, orderParts)
+	T.eq(out[1].key, "orders"); T.eq(out[1].loaded, true)
+	T.eq(#out[1].ready, 2); T.eq(out[1].ready[2].itemID, 9); T.eq(out[1].ready[2].qty, 2)
+	T.eq(out[1].reagents[102], 43)
+end)
+
+T.test("list plan: an order still loading leaves the block incomplete", function()
+	local out = P.Build({ { key = "orders", items = { { kind = "crate", id = 9, qty = 1 } } } }, get, canBuy,
+		function() return nil end)
+	T.eq(out[1].loaded, false)
+end)
+
+T.test("list plan: the orders block has no recipe items, even when a crate shares a spell's number", function()
+	local total, any = P.Formulas({ { key = "orders", items = { { kind = "crate", id = 1, qty = 1, mode = "mat" } } } },
+		get, function() return 50 end, canBuy)
+	T.eq(total, 0); T.eq(any, false)
+end)

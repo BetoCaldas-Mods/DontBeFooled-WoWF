@@ -34,6 +34,19 @@ local L = {
 	READY_TOTAL = "Ready-made total", MAT_TOTAL = "Materials total", RECIPE = "Recipe",
 	SEARCH_ALL = "Search all", SEARCH_BLOCK = "Search this profession's items", GRAND_TOTAL = "Grand total",
 	USED_BEFORE = "%d used by a list block above",
+	PROF_ORDERS = "Orders", ORDERS_HEADER = "ORDERS · %s", ORDERS_WRITS = "Craftsman's Writs", ORDERS_CRATES = "Waylaid Crates",
+	FACTION_ALLIANCE = "Azeroth Commerce Authority", FACTION_HORDE = "Durotar Supply & Logistics",
+	ORDERS_SEARCH_HINT = "Search writ, crate or item",
+	COL_WRIT = "WRIT ASKS FOR", COL_PROFESSION = "PROFESSION", COL_REP = "REP", COL_WRIT_PRICE = "WRIT", COL_ITEM = "ITEM",
+	COL_TOTAL = "TOTAL", COL_PER_REP = "PER REP", COL_CRATE = "CRATE", COL_FAVOR = "FAVOR", COL_VALUE = "PRICE",
+	COL_FILL = "FILL WITH (CHEAPEST)", COL_COST = "COST", COL_PER_FAVOR = "PER FAVOR", COL_QTY = "QTY",
+	CRAFT = "Craft", CRAFT_TIP = "You or an alt can make it for less: adds the missing materials to my list",
+	CRAFT_ADDED = "%s: added to my list as materials.", UNKNOWN_PLACE = "Unknown place",
+	TIER_1 = "Apprentice", TIER_2 = "Journeyman", TIER_3 = "Expert", TIER_4 = "Artisan",
+	WRITS_SUMMARY = "%d of %d writs on sale · %d hidden: the writ or its item is not at the auction house",
+	CRATES_SUMMARY = "%d of %d crates on sale", HAND_IN = "Hand in to %s · %s",
+	SEARCH_ORDER = "Search at the auction house", CRAFTED_BY_ALT = "An alt knows the recipe",
+	AH_NEUTRAL = "THE ADDON DOES NOT WORK AT THE NEUTRAL AUCTION HOUSE",
 }
 ns.L = L
 
@@ -72,6 +85,7 @@ if CreateFrame then
 		if type(db.lastProfession) ~= "string" then db.lastProfession = "enchanting" end
 		if db.window ~= nil and type(db.window) ~= "table" then db.window = nil end
 		if type(db.settings) ~= "table" then db.settings = {} end
+		if type(db.known) ~= "table" then db.known = {} end
 		if type(db.settings.searchAll) ~= "boolean" then db.settings.searchAll = false end
 		if type(db.settings.priceSource) ~= "string" then db.settings.priceSource = nil end
 		if type(db.settings.countAlts) ~= "boolean" then db.settings.countAlts = true end

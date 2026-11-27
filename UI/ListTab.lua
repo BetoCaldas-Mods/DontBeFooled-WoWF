@@ -22,7 +22,8 @@ end
 -- The saved list, its pricing input (ns.ListPlan.Build) and the priced result.
 local function plan()
 	local blocks = ns.List.Blocks(ns.db.lists)
-	local input = ns.ListPlan.Build(blocks, ns.Recipes.Get, canBuyReady)
+	local deps = UI.OrdersTab.Deps()
+	local input = ns.ListPlan.Build(blocks, ns.Recipes.Get, canBuyReady, function(it) return UI.OrderParts(it, deps) end)
 	-- a recipe whose data the game has not sent yet leaves its block and the grand total incomplete
 	local result = ns.ListPlan.Finish(input, ns.Pricing.Blocks(input, ns.Pricing.Live()))
 	return blocks, input, result
@@ -74,6 +75,36 @@ function Tab.Create(parent)
 	Tab.list = UI.CreateScrollList(parent)
 	Tab.list.scroll:SetPoint("TOPLEFT", search, "BOTTOMLEFT", -2, -6)
 	Tab.list.scroll:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -24, 0)
+end
+
+-- One writ or crate of the orders block: name, quantity (crates), Materials | Ready (writs someone can craft), remove.
+local function orderRow(it, indent)
+	local lists = ns.db.lists
+	local kind, id = it.kind, it.id
+	local data = kind == "writ" and ns.OrderData.writs[id] or ns.OrderData.crates[id]
+	local label
+	if kind == "writ" then
+		label = (data.n > 1 and (data.n .. "x ") or "") .. (ns.Recipes.ItemName(data.i) or "...")
+	else
+		local name = ns.Recipes.ItemName(id) or data.en
+		label = name:match("^[^:]+:%s*(.+)$") or name
+	end
+	local craftable = kind == "writ" and ns.Known.CrafterOf(data.i) ~= nil
+	return {
+		indent = indent, height = 18, left = label,
+		tooltip = function(tip) tip:SetItemByID(id) end,
+		qty = kind == "crate" and {
+			key = "crate" .. id, value = it.qty,
+			onInput = function(v) ns.List.SetOrderQty(lists, kind, id, v) end,
+			onChange = function(v) ns.List.SetOrderQty(lists, kind, id, v); Tab.Render() end,
+		} or nil,
+		segment = craftable and {
+			options = modeOptions(), selected = it.mode,
+			onSelect = function(v) ns.List.SetOrderMode(lists, kind, id, v); Tab.Render() end,
+		} or nil,
+		buttons = { { icon = ICON_REMOVE, tip = L.REMOVE,
+			onClick = function() ns.List.RemoveOrder(lists, kind, id); UI.Refresh() end } },
+	}
 end
 
 -- One recipe of a block: name, quantity, Materials | Ready, remove.
@@ -128,7 +159,7 @@ function Tab.Render()
 		local priced = result.blocks[i].priced
 		local isClosed = closed[key]
 		local blockInput = input[i]
-		local switchable = ns.ListPlan.AnySwitchable(block.items, ns.Recipes.Get, canBuyReady)
+		local switchable = key ~= "orders" and ns.ListPlan.AnySwitchable(block.items, ns.Recipes.Get, canBuyReady)
 		rows[#rows + 1] = {
 			header = true, height = 20, arrow = isClosed and "closed" or "open",
 			left = (L["PROF_" .. key:upper()] or key) .. " " .. UI.COLORS.MUTED .. "(" .. #block.items .. ")|r"
@@ -146,7 +177,9 @@ function Tab.Render()
 				end } },
 		}
 		if not isClosed then
-			for _, it in ipairs(block.items) do rows[#rows + 1] = recipeRow(it, 14) end
+			for _, it in ipairs(block.items) do
+				rows[#rows + 1] = key == "orders" and orderRow(it, 14) or recipeRow(it, 14)
+			end
 			UI.ItemDescriptors(priced, 28, rows)
 		end
 	end

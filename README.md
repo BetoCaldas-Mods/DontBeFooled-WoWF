@@ -21,6 +21,7 @@ So I'm letting you in on my little secret. Free of charge. (Don't tell my cousin
 - **And then I walk you to the counter.** Once the prices are in, each reagent opens right in the auction house's Buy screen, **quantity already filled in**. Hit **Next** for the following one. Or click any reagent to jump straight to it. The Buy button? Still yours. I'm helpful, not *that* helpful.
 - **I count what you already have.** Bags, bank and mailbox, on **all your characters** (switch the other characters off in the settings if you like). Got three Illusion Dust sitting on your alt? I knock them off the bill. Why pay twice? That's not business, that's charity.
 - **My list.** Gearing up a whole character, or stocking up for a raid night? Add the recipes you want, with the quantities. The list is split by profession, with a total for each block and a **grand total** at the bottom. Two recipes need the same reagent? I add them together. What's in your bags, and the same listing, is never counted twice. Then search the entire list in one go and **buy it all in a single run**.
+- **Reputation on the cheap.** The **Orders** group in the same menu holds two price lists for the trade factions (Azeroth Commerce Authority or Durotar Supply & Logistics, whichever is yours). **Craftsman's Writs**, grouped by the zone you hand them in, show the writ, the item it asks for, the total and the **price per point of reputation**, cheapest first. **Waylaid Crates**, by tier, show the cheapest way to fill each one and the **price per Merchant's Favor**, for as many crates as you like. Only what you can actually buy shows up: no writ without the writ *and* its item on sale. And when you or one of your alts can make the item for less than it sells for, a **Craft** button puts the missing materials on your list. The table grows to show every name whole; resize the window yourself and the long ones get trimmed in the middle.
 - **Before you even reach the auction house**, you get a price estimate from TradeSkillMaster or Auctionator (pick your **preferred price source** in the settings), so you can plan your robbery... er, *shopping*. Got neither? I remember what I saw on my last trip to the auction house and tell you how old that price is.
 - **A cute little goblin button by your minimap.** Left click opens the window, right click goes straight to your list, drag it wherever you like, or hide it in the settings. The window can be **resized** by its corner, and if it ever wanders off screen, **restore window** in the settings brings it home.
 
@@ -49,6 +50,7 @@ English, Português, Deutsch, Français, Español, Italiano, Русский, 한
 ## Credits
 
 - The recipe data was built once from the data of **ForeverRecipes** (GPL-3.0), which draws on the **CMaNGOS Classic DB** (GPL-3.0). It isn't needed to run this addon. Many thanks, friends.
+- The Craftsman's Writs come from **AllTheThings** and the Waylaid Crates from **Waylaid Value**, both under the MIT license (notices in `THIRD_PARTY_LICENSES.txt`). Thank you!
 - Released under the **GPL-3.0** license.
 
 *Now get outta here, I've got a boat to catch. And remember: time is money, friend!*
