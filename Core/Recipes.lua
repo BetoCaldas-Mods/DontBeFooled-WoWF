@@ -199,13 +199,16 @@ function Recipes.CanBuyReady(recipe)
 end
 
 -- Item name, or nil while the client is still loading it (a load is requested and OnUpdate fires later).
+-- Names once seen are kept: the client can drop an item from its cache, and the name would turn into "..." again.
+local names = {}
 function Recipes.ItemName(itemID)
 	local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(itemID)
 	if not name then
 		name = GetItemInfo(itemID)
 		if not name and C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(itemID) end
 	end
-	return name
+	if name then names[itemID] = name end
+	return name or names[itemID]
 end
 
 local f = CreateFrame("Frame")

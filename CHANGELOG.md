@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1 (2026-11-27)
+
+### Fixed
+- Item names no longer turn into "..." while the window is open. The game can drop item data it already loaded, and the addon now keeps every name it has seen.
+
+### Changed
+- The description now says clearly that only complete writs are listed: the writ on sale and its item on sale or made by your characters.
+
 ## 1.2.0 (2026-11-26)
 
 Orders: the trade factions' reputation and Merchant's Favor, priced.

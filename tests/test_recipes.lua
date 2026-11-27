@@ -17,3 +17,19 @@ end)
 T.test("recipes: an item no profession makes has none", function()
 	T.eq(ns.Recipes.ProfessionOf(99999), nil)
 end)
+
+T.test("recipes: an item name once seen survives the client dropping it", function()
+	local loaded = { [2589] = "Linen Cloth" }
+	local requests = 0
+	C_Item = {
+		GetItemNameByID = function(id) return loaded[id] end,
+		RequestLoadItemDataByID = function() requests = requests + 1 end,
+	}
+	GetItemInfo = function() return nil end
+	T.eq(ns.Recipes.ItemName(2589), "Linen Cloth")
+	loaded[2589] = nil -- the client dropped it from its cache
+	T.eq(ns.Recipes.ItemName(2589), "Linen Cloth")
+	T.eq(ns.Recipes.ItemName(4306), nil) -- never seen: still nil, and a load is asked for
+	T.eq(requests >= 1, true)
+	C_Item, GetItemInfo = nil, nil
+end)
