@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 (unreleased)
+## 1.2.0 (2026-11-26)
 
 Orders: the trade factions' reputation and Merchant's Favor, priced.
 

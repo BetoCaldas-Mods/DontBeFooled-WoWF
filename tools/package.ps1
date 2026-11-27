@@ -6,7 +6,7 @@ $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")
-$include = @("DontBeFooled.toc", "LICENSE", "Core", "Data", "Locales", "Media", "Sources", "UI")
+$include = @("DontBeFooled.toc", "LICENSE", "THIRD_PARTY_LICENSES.txt", "Core", "Data", "Locales", "Media", "Sources", "UI")
 $dist = Join-Path $root "dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
 $zipPath = Join-Path $dist "DontBeFooled-$Version.zip"
