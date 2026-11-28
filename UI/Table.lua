@@ -267,6 +267,8 @@ function UI.CreateTable(parent)
 					local cell = r.cells[col.key]
 					if cell then paintCell(row, c, cell, col, xs[i], widths[i], shrunk[i]) else hideCell(c) end
 				end
+				-- a row reused from a table with more columns (crates have 9, writs 8) keeps no leftover cells
+				for i = #columns + 1, #row.cells do hideCell(row.cells[i]) end
 				row:SetScript("OnEnter", r.tooltip and function(self)
 					GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 					r.tooltip(GameTooltip)

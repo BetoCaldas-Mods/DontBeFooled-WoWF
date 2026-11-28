@@ -53,8 +53,9 @@ end
 
 local function itemColor(id)
 	local quality = select(3, ns.Compat.GetItemInfo(id))
-	local r, g, b = quality and ns.Compat.GetItemQualityColor(quality)
-	if r then
+	if not quality then return { 1, 1, 1 } end
+	local r, g, b = ns.Compat.GetItemQualityColor(quality) -- not "quality and ...": that keeps only r
+	if r and g and b then
 		return { r, g, b }
 	end
 	return { 1, 1, 1 }
