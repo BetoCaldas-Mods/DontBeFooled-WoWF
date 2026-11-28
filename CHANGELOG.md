@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2 (2026-11-27)
+
+### Fixed
+- Works again after the WoW Forever 1.60.1 game update, which removed some functions the addon used to read items. Every profession except Enchanting showed all its recipes in a single "..." group, and the Craftsman's Writs and Waylaid Crates pages were empty.
+
 ## 1.2.1 (2026-11-27)
 
 ### Fixed
