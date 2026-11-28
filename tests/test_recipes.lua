@@ -1,7 +1,7 @@
 -- Core/Recipes.lua creates an event frame when loaded; give it a throwaway stub for the load only.
 local stubFrame = { RegisterEvent = function() end, SetScript = function() end }
 CreateFrame = function() return stubFrame end
-local ns = T.ns({ "Core/Known.lua", "Core/Recipes.lua" })
+local ns = T.ns({ "Core/Compat.lua", "Core/Known.lua", "Core/Recipes.lua" })
 CreateFrame = nil
 ns.PROFESSIONS = { { key = "alchemy" }, { key = "engineering" } }
 ns.RecipeData = {
@@ -32,4 +32,32 @@ T.test("recipes: an item name once seen survives the client dropping it", functi
 	T.eq(ns.Recipes.ItemName(4306), nil) -- never seen: still nil, and a load is asked for
 	T.eq(requests >= 1, true)
 	C_Item, GetItemInfo = nil, nil
+end)
+
+-- WoW Forever 1.60.1 (2026-11-27) dropped the global GetItemInfo / GetItemInfoInstant; only C_Item has them.
+T.test("recipes: item names load on a client with only C_Item.GetItemInfo", function()
+	local requests = 0
+	C_Item = {
+		GetItemNameByID = function() return nil end,
+		GetItemInfo = function(id) if id == 2447 then return "Peacebloom" end end,
+		RequestLoadItemDataByID = function() requests = requests + 1 end,
+	}
+	GetItemInfo = nil
+	T.eq(ns.Recipes.ItemName(2447), "Peacebloom")
+	T.eq(ns.Recipes.ItemName(4307), nil) -- unknown: nil, and a load is asked for, no error
+	T.eq(requests >= 1, true)
+	C_Item = nil
+end)
+
+T.test("compat: item functions use C_Item, else the old globals, else return nothing", function()
+	C_Item = { GetItemInfoInstant = function(id) return id, "Consumable", "Potion", "", 1, 0, 1 end }
+	GetItemInfoInstant = nil
+	T.eq(select(3, ns.Compat.GetItemInfoInstant(118)), "Potion")
+	C_Item = nil
+	GetItemInfoInstant = function() return 118, "Old" end
+	T.eq(select(2, ns.Compat.GetItemInfoInstant(118)), "Old")
+	GetItemInfoInstant = nil
+	T.eq(ns.Compat.GetItemInfoInstant(118), nil)
+	T.eq(ns.Compat.GetItemInfo(118), nil)
+	T.eq(ns.Compat.GetItemQualityColor(2), nil)
 end)

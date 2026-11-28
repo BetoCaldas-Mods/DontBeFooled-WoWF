@@ -17,6 +17,7 @@
 ## SavedVariables: DontBeFooledDB
 
 Core\Init.lua
+Core\Compat.lua
 Locales\ptBR.lua
 Locales\deDE.lua
 Locales\frFR.lua
