@@ -32,7 +32,7 @@ local function isCommodity(itemID)
 		if ok and type(info) == "table" and info.isCommodity ~= nil then return info.isCommodity end
 	end
 	-- Not loaded yet: stackable trade goods (every reagent) are commodities.
-	local maxStack = select(8, GetItemInfo(itemID))
+	local maxStack = select(8, ns.Compat.GetItemInfo(itemID))
 	return maxStack == nil or maxStack > 1
 end
 

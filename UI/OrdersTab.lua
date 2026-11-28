@@ -52,9 +52,10 @@ function Tab.Deps()
 end
 
 local function itemColor(id)
-	local quality = select(3, GetItemInfo(id))
-	if quality and GetItemQualityColor then
-		local r, g, b = GetItemQualityColor(quality)
+	local quality = select(3, ns.Compat.GetItemInfo(id))
+	if not quality then return { 1, 1, 1 } end
+	local r, g, b = ns.Compat.GetItemQualityColor(quality) -- not "quality and ...": that keeps only r
+	if r and g and b then
 		return { r, g, b }
 	end
 	return { 1, 1, 1 }

@@ -59,7 +59,7 @@ local function debug(cmd, rest)
 		end
 		local ok2, c = pcall(C_TradeSkillUI.GetCategoryInfo, categoryID)
 		p("category: " .. (not ok2 and ("error " .. tostring(c)) or (c and tostring(c.name) or "nil")))
-		local ok3, bind = pcall(function() return (select(14, GetItemInfo(itemID))) end)
+		local ok3, bind = pcall(function() return (select(14, ns.Compat.GetItemInfo(itemID))) end)
 		p("bindType: " .. (not ok3 and ("error " .. tostring(bind)) or tostring(bind)))
 	elseif cmd == "orders" then
 		-- checks how the client tells which recipes a character knows, zone names and faction names
@@ -78,7 +78,7 @@ local function debug(cmd, rest)
 			return info and info.learned, info and info.name
 		end)
 		show("GetAreaInfo", function() return C_Map.GetAreaInfo(areaID) end)
-		show("GetItemInfo", function() return (GetItemInfo(itemID)) end)
+		show("GetItemInfo", function() return (ns.Compat.GetItemInfo(itemID)) end)
 		show("faction 2586", function() return (GetFactionInfoByID(2586)) end)
 		show("faction 2587", function() return (GetFactionInfoByID(2587)) end)
 		show("npc faction", function() return UnitExists("npc"), UnitFactionGroup("npc") end)

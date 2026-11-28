@@ -84,11 +84,11 @@ end
 -- Category of a crafted item: the slot name for gear, else the item's subtype name; "..." if unknown.
 -- Returns label, key (key is stable, for grouping and sorting).
 local function itemCategory(itemID)
-	if not itemID or not GetItemInfoInstant then return "...", "?" end
-	local ok, _, itemType, itemSubType, equipLoc, _, classID, subclassID = pcall(GetItemInfoInstant, itemID)
+	if not itemID then return "...", "?" end
+	local ok, _, itemType, itemSubType, equipLoc, _, classID, subclassID = pcall(ns.Compat.GetItemInfoInstant, itemID)
 	if not ok or not classID then return "...", "?" end
 	return Recipes.Categorize(itemType, itemSubType, equipLoc, classID, subclassID,
-		C_Item and C_Item.GetItemSubClassInfo, GetItemSubClassInfo)
+		ns.Compat.GetItemSubClassInfo)
 end
 
 local function build(spellID)
@@ -193,7 +193,7 @@ end
 -- Whether the crafted item can be bought ready-made instead of crafted.
 function Recipes.CanBuyReady(recipe)
 	if recipe.isGear then return ns.Crafts.CanBuyReady(true, nil) end
-	local bindType = select(14, GetItemInfo(recipe.output))
+	local bindType = select(14, ns.Compat.GetItemInfo(recipe.output))
 	if bindType == nil then Recipes.ItemName(recipe.output) end -- asks the client to load it
 	return ns.Crafts.CanBuyReady(false, bindType)
 end
@@ -204,7 +204,7 @@ local names = {}
 function Recipes.ItemName(itemID)
 	local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(itemID)
 	if not name then
-		name = GetItemInfo(itemID)
+		name = ns.Compat.GetItemInfo(itemID)
 		if not name and C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(itemID) end
 	end
 	if name then names[itemID] = name end

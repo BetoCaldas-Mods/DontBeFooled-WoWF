@@ -5,7 +5,8 @@ local ADDON, ns = ...
 --
 -- How (the same calls other Forever addons use, CheapUpgrades and Blackthornes Tradeskills):
 -- * open: Buy mode, the item's name in quotes in the search bar; when the results arrive, the row with the
---   item's own ID is selected, as a click on it does (quotes alone are not an exact search on Forever).
+--   item's own ID is selected, as a click on it does (quotes alone are not an exact search on Forever, and a
+--   quoted search can even find nothing: then it runs again without quotes).
 -- * quantity: when the buy screen is set to that item, the auction house's "quantity changed" message is sent,
 --   as typing in the box does; written to the box alone, the listings beside it put it back to 1.
 --   Only while the box still shows 1, so a number the player typed is never replaced.
@@ -15,6 +16,7 @@ ns.Buy = Buy
 
 local OPEN_TIMEOUT = 10
 local SETTLE = 0.4
+local RETRY_PLAIN = 3 -- seconds a quoted search may take before it is tried without quotes
 
 local queue    -- ns.BuyQueue
 local want     -- { itemID, qty, pos }
@@ -85,6 +87,16 @@ end
 -- opening an item
 ---------------------------------------------------------------------------
 
+local open
+
+-- The quoted search sometimes finds nothing on Forever, even for an item on sale: search again without quotes
+-- (the row is picked by item ID, so the extra results of a plain search do no harm).
+local function retryPlain(p)
+	if pending ~= p or not p.quoted then return end
+	pending = nil
+	open(p.itemID, 0, true)
+end
+
 local function openPending()
 	local p = pending
 	if not p then return end
@@ -101,26 +113,32 @@ local function openPending()
 			return
 		end
 	end
+	local full, done = pcall(C_AuctionHouse.HasFullBrowseResults)
+	if full and done then retryPlain(p) end
 end
 
-local function open(itemID, tries)
+-- plain: the name without quotes (the retry after a quoted search found nothing).
+function open(itemID, tries, plain)
 	local name = ns.Recipes.ItemName(itemID)
 	if not name then
 		-- the item's name is still loading: try again shortly
-		if (tries or 0) < 5 then C_Timer.After(0.3, function() open(itemID, (tries or 0) + 1) end) end
+		if (tries or 0) < 5 then C_Timer.After(0.3, function() open(itemID, (tries or 0) + 1, plain) end) end
 		return
 	end
 	hook()
 	ns.AuctionSearch.Cancel() -- a price search running now would answer the same events
-	pending = { itemID = itemID, untilT = GetTime() + OPEN_TIMEOUT }
+	local p = { itemID = itemID, untilT = GetTime() + OPEN_TIMEOUT, quoted = not plain }
+	pending = p
 	pcall(function()
 		if AuctionHouseFrameDisplayMode and AuctionHouseFrameDisplayMode.Buy then
 			AuctionHouseFrame:SetDisplayMode(AuctionHouseFrameDisplayMode.Buy)
 		end
 		local search = AuctionHouseFrame.SearchBar
-		search.SearchBox:SetText('"' .. name .. '"')
+		search.SearchBox:SetText(plain and name or ('"' .. name .. '"'))
 		search:StartSearch()
 	end)
+	-- in case no results event says the quoted search is over
+	if p.quoted then C_Timer.After(RETRY_PLAIN, function() retryPlain(p) end) end
 end
 
 ---------------------------------------------------------------------------

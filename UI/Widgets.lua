@@ -320,11 +320,11 @@ function UI.LinkRecipe(recipe)
 	if not recipe then return end
 	if recipe.isGear or not recipe.output then return sendLink(recipeLink(recipe.spellID)) end
 	local itemID = recipe.output
-	local _, link = GetItemInfo(itemID)
+	local _, link = ns.Compat.GetItemInfo(itemID)
 	if link then return sendLink(link) end
 	if C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(itemID) end
 	C_Timer.After(0.3, function()
-		local _, loaded = GetItemInfo(itemID)
+		local _, loaded = ns.Compat.GetItemInfo(itemID)
 		sendLink(loaded or recipeLink(recipe.spellID))
 	end)
 end

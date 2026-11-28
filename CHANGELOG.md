@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.2 (2026-11-28)
+
+### Fixed
+- Works again without other addons filling in old item functions the WoW Forever client no longer has (GetItemInfo, GetItemInfoInstant). Every profession except Enchanting showed all its recipes in a single "..." group, and the Craftsman's Writs and Waylaid Crates pages were empty.
+- The Craftsman's Writs and Waylaid Crates tables draw every row again: no more rows without names, or crates left over on the writs page.
+- Opening an item in the auction house's Buy screen works when the search with the name in quotes finds nothing: it searches again without quotes.
+
 ## 1.2.1 (2026-11-27)
 
 ### Fixed
