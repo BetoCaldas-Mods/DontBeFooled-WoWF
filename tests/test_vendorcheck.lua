@@ -1,8 +1,8 @@
 -- Auction house or vendor: expected auction house income against the vendor price.
-local ns = T.ns({ "Core/Money.lua", "Core/VendorCheck.lua" })
-ns.L.VENDOR_BETTER = "Better to sell to the vendor: %s vs ~%s at the auction house (%d h, sells %d%%)"
-ns.L.VENDOR_BETTER_UNKNOWN = "Better to sell to the vendor: %s vs ~%s at the auction house (sale chance unknown)"
-ns.L.VENDOR_BETTER_LOSS = "Better to sell to the vendor: %s; the auction house loses money (%d h, sells %d%%)"
+local ns = {}
+T.load("Core/Init.lua", ns) -- the English texts
+T.load("Core/Money.lua", ns)
+T.load("Core/VendorCheck.lua", ns)
 local VC = ns.VendorCheck
 
 T.test("vendorcheck: duration by sold per day", function()
@@ -19,12 +19,19 @@ T.test("vendorcheck: turban (slow seller) warns", function()
 	local r = VC.Evaluate({ vendor = 7661, price = 9493, minProfit = 10, saleRate = 0.144, soldPerDay = 2.376 })
 	T.eq(r.hours, 2); T.eq(r.warn, true); T.eq(r.loss, false)
 	T.eq(math.floor(r.expected), 6741) -- 9018.35 - 383 * 0.856/0.144
-	T.eq(VC.Message(r):find("14%", 1, true) ~= nil, true)
+	local text = VC.Message(r)
+	T.eq(text:find("Better to sell to the vendor:", 1, true) ~= nil, true)
+	T.eq(text:find("(-12%, 2 h, sells 14%)", 1, true) ~= nil, true) -- 6741 / 7661 = 0.88
 end)
 
-T.test("vendorcheck: fast seller with a good margin does not warn", function()
+T.test("vendorcheck: fast seller with a good margin says sell at the auction house", function()
 	local r = VC.Evaluate({ vendor = 500, price = 700, minProfit = 10, saleRate = 0.703, soldPerDay = 414 })
-	T.eq(r.warn, false); T.eq(VC.Message(r), nil)
+	T.eq(r.warn, false)
+	local text = VC.Message(r)
+	T.eq(text:find("Better to sell at the auction house:", 1, true) ~= nil, true)
+	T.eq(text:find("(+31%, 2 h, sells 70%)", 1, true) ~= nil, true) -- 654.4 / 500
+	r = VC.Evaluate({ vendor = 500, price = 700, minProfit = 10 })
+	T.eq(VC.Message(r):find("(+33%, sale chance unknown)", 1, true) ~= nil, true) -- 665 / 500
 end)
 
 T.test("vendorcheck: no sale data compares the percentage only", function()

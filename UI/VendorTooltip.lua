@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 
--- Adds the vendor check warning (Core/VendorCheck.lua) to item tooltips: bags, bank, links, auction house.
+-- Adds the vendor check verdict (Core/VendorCheck.lua), where to sell, to item tooltips: bags, bank, links, auction house.
 local VendorTooltip = {}
 ns.VendorTooltip = VendorTooltip
 

@@ -49,23 +49,35 @@ function VendorCheck.Evaluate(o)
 	return result
 end
 
-local COLOR = "|cffff8040"
+local VENDOR_COLOR, AUCTION_COLOR = "|cffff8040", "|cff40ff40"
 
--- The tooltip line, or nil when the auction house is worth it.
+-- "+71%" / "-12%": expected auction house income over the vendor price.
+local function margin(result)
+	local m = math.floor((result.expected / result.vendor - 1) * 100 + 0.5)
+	return (m > 0 and "+" or "") .. m .. "%"
+end
+
+-- The tooltip line: where to sell (vendor in orange, auction house in green), or nil without a result.
 function VendorCheck.Message(result)
-	if not result or not result.warn then return nil end
+	if not result then return nil end
 	local L, Money = ns.L, ns.Money
-	local vendor = Money.FormatColored(result.vendor) .. COLOR
+	local color = result.warn and VENDOR_COLOR or AUCTION_COLOR
+	local vendor = Money.FormatColored(result.vendor) .. color
+	local percent = result.hours and math.floor(result.saleRate * 100 + 0.5)
 	local text
-	if not result.hours then
-		text = L.VENDOR_BETTER_UNKNOWN:format(vendor, Money.FormatColored(result.expected) .. COLOR)
+	if result.loss then
+		text = L.VENDOR_BETTER_LOSS:format(vendor, result.hours, percent)
 	else
-		local percent = math.floor(result.saleRate * 100 + 0.5)
-		if result.loss then
-			text = L.VENDOR_BETTER_LOSS:format(vendor, result.hours, percent)
+		local ah = Money.FormatColored(result.expected) .. color
+		if result.warn and result.hours then
+			text = L.VENDOR_BETTER:format(vendor, ah, margin(result), result.hours, percent)
+		elseif result.warn then
+			text = L.VENDOR_BETTER_UNKNOWN:format(vendor, ah, margin(result))
+		elseif result.hours then
+			text = L.AUCTION_BETTER:format(ah, vendor, margin(result), result.hours, percent)
 		else
-			text = L.VENDOR_BETTER:format(vendor, Money.FormatColored(result.expected) .. COLOR, result.hours, percent)
+			text = L.AUCTION_BETTER_UNKNOWN:format(ah, vendor, margin(result))
 		end
 	end
-	return COLOR .. text .. "|r"
+	return color .. text .. "|r"
 end

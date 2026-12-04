@@ -50,6 +50,13 @@ anunciou mínimo de 1 cobre no lugar de 1 prata a partir de 17/11/2026, sem conf
 
 ## O que aparece
 
+**Mudança de 2026-12-04 (depois do primeiro teste no jogo):** o usuário pediu que o tooltip diga **sempre** onde vender.
+A linha aparece nos dois casos: laranja quando o vendedor ganha, verde quando o leilão ganha, e as duas mostram a
+margem do leilão sobre o vendedor ("+71%", "-12%"). Os exemplos abaixo e o não-objetivo "não mostra nada quando o
+leilão compensa" ficam substituídos por isto.
+
+- Leilão: "Melhor vender no leilão: ~2g 66s contra 1g 55s 69c no vendedor (+71%, 2 h, vende 45%)"
+
 Uma linha (ou duas) no fim do tooltip, em cor de alerta, por exemplo:
 
 - Com TSM: "Melhor vender ao vendedor: 76s 61c contra ~67s no leilão (2 h, vende 14%)"

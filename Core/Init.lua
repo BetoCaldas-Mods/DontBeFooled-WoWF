@@ -47,10 +47,12 @@ local L = {
 	CRATES_SUMMARY = "%d of %d crates on sale", HAND_IN = "Hand in to %s · %s",
 	SEARCH_ORDER = "Search at the auction house", CRAFTED_BY_ALT = "An alt knows the recipe",
 	AH_NEUTRAL = "THE ADDON DOES NOT WORK AT THE NEUTRAL AUCTION HOUSE",
-	VENDOR_BETTER = "Better to sell to the vendor: %s vs ~%s at the auction house (%d h, sells %d%%)",
-	VENDOR_BETTER_UNKNOWN = "Better to sell to the vendor: %s vs ~%s at the auction house (sale chance unknown)",
+	VENDOR_BETTER = "Better to sell to the vendor: %s vs ~%s at the auction house (%s, %d h, sells %d%%)",
+	VENDOR_BETTER_UNKNOWN = "Better to sell to the vendor: %s vs ~%s at the auction house (%s, sale chance unknown)",
+	AUCTION_BETTER_UNKNOWN = "Better to sell at the auction house: ~%s vs %s at the vendor (%s, sale chance unknown)",
+	AUCTION_BETTER = "Better to sell at the auction house: ~%s vs %s at the vendor (%s, %d h, sells %d%%)",
 	VENDOR_BETTER_LOSS = "Better to sell to the vendor: %s; the auction house loses money (%d h, sells %d%%)",
-	SET_VENDOR_CHECK = "Warn when the auction house is not worth it",
+	SET_VENDOR_CHECK = "Show in item tooltips where to sell",
 	SET_MIN_PROFIT = "Minimum profit over the vendor",
 }
 ns.L = L

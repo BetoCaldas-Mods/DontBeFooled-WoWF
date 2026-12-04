@@ -1,8 +1,8 @@
 -- The vendor check line in item tooltips, against stand-ins for the WoW API it touches.
-local ns = T.ns({ "Core/Money.lua", "Core/VendorCheck.lua" })
-ns.L.VENDOR_BETTER = "Better to sell to the vendor: %s vs ~%s at the auction house (%d h, sells %d%%)"
-ns.L.VENDOR_BETTER_UNKNOWN = "Better to sell to the vendor: %s vs ~%s at the auction house (sale chance unknown)"
-ns.L.VENDOR_BETTER_LOSS = "Better to sell to the vendor: %s; the auction house loses money (%d h, sells %d%%)"
+local ns = {}
+T.load("Core/Init.lua", ns) -- the English texts
+T.load("Core/Money.lua", ns)
+T.load("Core/VendorCheck.lua", ns)
 
 ITEM_SOULBOUND = "Soulbound"
 local items = {
