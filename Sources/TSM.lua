@@ -26,3 +26,22 @@ ns.Sources.Register("inventory", {
 		return player + alts, player, alts
 	end,
 })
+
+-- Region sale data for the vendor check. TSM's tooltip shows the sale rate as 0.144 and sales per day as 2.376;
+-- normalize is where a different API scale would be corrected (checked in game).
+local function normalize(v)
+	return v
+end
+
+ns.Sources.Register("sales", {
+	name = "TSM",
+	priority = 100,
+	IsAvailable = available,
+	GetSales = function(itemID)
+		local item = "i:" .. itemID
+		local rate = TSM_API.GetCustomPriceValue("DBRegionSaleRate", item)
+		local perDay = TSM_API.GetCustomPriceValue("DBRegionSoldPerDay", item)
+		if type(rate) ~= "number" or type(perDay) ~= "number" then return nil end
+		return normalize(rate), normalize(perDay)
+	end,
+})

@@ -9,11 +9,13 @@ local ADDON, ns = ...
 --       GetUnitPrice = function(itemID) return <copper or nil> end })
 --   ns.Sources.Register("inventory", { name = "...", priority = 50, IsAvailable = ...,
 --       GetOwned = function(itemID) return total, onThisCharacter, onOtherCharacters end })
+--   ns.Sources.Register("sales", { name = "...", priority = 50, IsAvailable = ...,
+--       GetSales = function(itemID) return saleRate, soldPerDay end })  -- region data, for the vendor check
 -- The available source with the highest priority is used. Nothing else in the addon changes.
 local Sources = {}
 ns.Sources = Sources
 
-local registry = { price = {}, inventory = {} }
+local registry = { price = {}, inventory = {}, sales = {} }
 local preferred = {}
 local countAlts = true
 
@@ -86,4 +88,16 @@ function Sources.Owned(itemID)
 	if not ok or type(total) ~= "number" then return 0, 0, 0 end
 	if not countAlts then return player or 0, player or 0, 0 end
 	return total, player or 0, alts or 0
+end
+
+-- Region sale rate (0 to 1) and sales per day, or nil when no available source knows both.
+function Sources.Sales(itemID)
+	for _, s in ipairs(ordered("sales")) do
+		local ok, available = pcall(s.IsAvailable)
+		if ok and available then
+			local ok2, rate, perDay = pcall(s.GetSales, itemID)
+			if ok2 and type(rate) == "number" and type(perDay) == "number" then return rate, perDay end
+		end
+	end
+	return nil
 end

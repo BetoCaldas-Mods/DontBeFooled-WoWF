@@ -68,3 +68,22 @@ T.test("sources: counting alts off returns only this character", function()
 	total, player, alts = S.Owned(1)
 	T.eq(total, 5); T.eq(player, 2); T.eq(alts, 3)
 end)
+
+-- Sale data (sale rate, sold per day) for the vendor check. Fresh namespace: nothing above leaks in.
+local sales = T.ns({ "Sources/Sources.lua" }).Sources
+
+T.test("sources: no sales source means no sale data", function()
+	T.eq(sales.Sales(1), nil)
+end)
+
+T.test("sources: sale data needs both numbers, and an erroring source is skipped", function()
+	sales.Register("sales", { name = "Broken", priority = 30, IsAvailable = function() return true end,
+		GetSales = function() error("boom") end })
+	sales.Register("sales", { name = "Half", priority = 20, IsAvailable = function() return true end,
+		GetSales = function() return 0.144, nil end })
+	T.eq(sales.Sales(1), nil)
+	sales.Register("sales", { name = "Full", priority = 10, IsAvailable = function() return true end,
+		GetSales = function() return 0.144, 2.376 end })
+	local rate, perDay = sales.Sales(1)
+	T.eq(rate, 0.144); T.eq(perDay, 2.376)
+end)
