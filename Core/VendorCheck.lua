@@ -62,6 +62,7 @@ function VendorCheck.Evaluate(o)
 end
 
 local VENDOR_COLOR, AUCTION_COLOR, DETAIL_COLOR = "|cffff8040", "|cff40ff40", "|cffd0d0d0"
+local NAME_COLOR = "|cff66ccff" -- the same blue as the addon name in chat messages
 
 -- "71% more" / "12% less": expected auction house income against the vendor price.
 local function margin(result)
@@ -70,7 +71,7 @@ local function margin(result)
 	return ns.L.MARGIN_MORE:format(m), m
 end
 
--- Two tooltip lines: the verdict (vendor in orange, auction house in green) and its detail; nil without a result.
+-- Two tooltip lines: "Don't Be Fooled, <verdict>" (vendor in orange, auction house in green) and its detail; nil without a result.
 function VendorCheck.Message(result)
 	if not result then return nil end
 	local L, Money = ns.L, ns.Money
@@ -92,5 +93,5 @@ function VendorCheck.Message(result)
 			detail = detail .. "; " .. (result.hours and L.SELLS:format(result.hours, percent) or L.CHANCE_UNKNOWN)
 		end
 	end
-	return verdict, DETAIL_COLOR .. detail .. "|r"
+	return NAME_COLOR .. ns.NAME .. ",|r " .. verdict, DETAIL_COLOR .. detail .. "|r"
 end

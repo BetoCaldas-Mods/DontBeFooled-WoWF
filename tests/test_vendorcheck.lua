@@ -32,7 +32,7 @@ T.test("vendorcheck: turban (slow seller) says sell to the vendor", function()
 	T.eq(r.hours, 2); T.eq(r.warn, true); T.eq(r.loss, false)
 	T.eq(math.floor(r.expected), 6741) -- 9018.35 - 383 * 0.856/0.144
 	local verdict, detail = VC.Message(r)
-	T.eq(plain(verdict), "Better to sell to the vendor: 76s 61c")
+	T.eq(plain(verdict), "Don't Be Fooled, better to sell to the vendor: 76s 61c")
 	T.eq(plain(detail), "Auction house: ~67s 42c, 12% less; 2 h listings sell 14% of the time") -- 6741.6 / 7661
 end)
 
@@ -40,7 +40,7 @@ T.test("vendorcheck: fast seller with a good margin says sell at the auction hou
 	local r = VC.Evaluate({ vendor = 500, price = 700, minProfit = 10, saleRate = 0.703, soldPerDay = 414, time = NOON })
 	T.eq(r.warn, false)
 	local verdict, detail = VC.Message(r)
-	T.eq(plain(verdict), "Better to sell at the auction house, 2 h listing")
+	T.eq(plain(verdict), "Don't Be Fooled, better to sell at the auction house, 2 h listing")
 	T.eq(plain(detail), "Expect ~6s 54c, 31% more than the vendor (5s)") -- 654.4 / 500
 end)
 
@@ -48,7 +48,7 @@ T.test("vendorcheck: outside the 2 h window a fast seller is listed for 8 h", fu
 	local r = VC.Evaluate({ vendor = 500, price = 700, minProfit = 10, saleRate = 0.703, soldPerDay = 414, time = AFTERNOON })
 	T.eq(r.hours, 8)
 	local verdict, detail = VC.Message(r)
-	T.eq(plain(verdict), "Better to sell at the auction house, 8 h listing")
+	T.eq(plain(verdict), "Don't Be Fooled, better to sell at the auction house, 8 h listing")
 	T.eq(plain(detail), "Expect ~6s 23c, 25% more than the vendor (5s)") -- 665 - 100 * 0.297/0.703
 end)
 
@@ -56,12 +56,12 @@ T.test("vendorcheck: no sale data compares the percentage only", function()
 	local r = VC.Evaluate({ vendor = 500, price = 700, minProfit = 10 })
 	T.eq(r.hours, nil)
 	local verdict, detail = VC.Message(r)
-	T.eq(plain(verdict), "Better to sell at the auction house")
+	T.eq(plain(verdict), "Don't Be Fooled, better to sell at the auction house")
 	T.eq(plain(detail), "Expect ~6s 65c, 33% more than the vendor (5s)")
 	r = VC.Evaluate({ vendor = 500, price = 560, minProfit = 10 }) -- 532: more, but under the minimum
 	T.eq(r.warn, true)
 	verdict, detail = VC.Message(r)
-	T.eq(plain(verdict), "Better to sell to the vendor: 5s")
+	T.eq(plain(verdict), "Don't Be Fooled, better to sell to the vendor: 5s")
 	T.eq(plain(detail), "Auction house: ~5s 32c, 6% more, below your 10% minimum; sale chance unknown")
 	r = VC.Evaluate({ vendor = 500, price = 500, minProfit = 10, saleRate = 0.5 }) -- half the data counts as none
 	T.eq(r.hours, nil)
@@ -71,7 +71,7 @@ T.test("vendorcheck: never sells is a loss, never a negative money string", func
 	local r = VC.Evaluate({ vendor = 7661, price = 9493, minProfit = 10, saleRate = 0, soldPerDay = 0.1 })
 	T.eq(r.warn, true); T.eq(r.loss, true); T.eq(r.hours, 24)
 	local verdict, detail = VC.Message(r)
-	T.eq(plain(verdict), "Better to sell to the vendor: 76s 61c")
+	T.eq(plain(verdict), "Don't Be Fooled, better to sell to the vendor: 76s 61c")
 	T.eq(plain(detail), "Auction house loses money: 24 h listings sell 0% of the time")
 	r = VC.Evaluate({ vendor = 7661, price = 9493, minProfit = 10, saleRate = 0.05, soldPerDay = 0.1 })
 	T.eq(r.loss, true); T.eq(select(2, VC.Message(r)):find("-", 1, true), nil)
