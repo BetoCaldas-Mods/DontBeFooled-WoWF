@@ -5,6 +5,7 @@ T.load("Core/Money.lua", ns)
 T.load("Core/VendorCheck.lua", ns)
 
 ITEM_SOULBOUND = "Soulbound"
+GetGameTime = function() return 12, 0 end -- server time, inside the 2 h window
 local items = {
 	[10061] = { sell = 7661, bind = 2 }, -- turban, bind on equip
 	[20] = { sell = 7661, bind = 1 },    -- bind on pickup
@@ -35,11 +36,12 @@ local function tooltip(itemID, lines)
 	return tt
 end
 
-T.test("vendortooltip: slow bind-on-equip item gets one warning line", function()
+T.test("vendortooltip: slow bind-on-equip item gets the verdict and its detail", function()
 	local tt = tooltip(10061)
 	T.eq(VT.OnItem(tt), true)
-	T.eq(#tt.added, 1)
-	T.eq(tt.added[1]:find("2 h, sells 14%", 1, true) ~= nil, true)
+	T.eq(#tt.added, 2)
+	T.eq(tt.added[1]:find("to the vendor", 1, true) ~= nil, true)
+	T.eq(tt.added[2]:find("2 h listings sell 14%", 1, true) ~= nil, true)
 end)
 
 T.test("vendortooltip: bound items get nothing", function()
@@ -68,8 +70,8 @@ end)
 T.test("vendortooltip: one line per tooltip build, even when the hook fires twice", function()
 	local tt = tooltip(10061)
 	VT.OnItem(tt); VT.OnItem(tt)
-	T.eq(#tt.added, 1)
+	T.eq(#tt.added, 2)
 	VT.Clear(tt) -- the tooltip was cleared for a new build
 	VT.OnItem(tt)
-	T.eq(#tt.added, 2)
+	T.eq(#tt.added, 4)
 end)

@@ -31,19 +31,21 @@ local function line(tooltip)
 	local bind = select(14, ns.Compat.GetItemInfo(itemID))
 	if bind == BIND_ON_PICKUP or bind == BIND_QUEST or bound(tooltip) then return nil end
 	local rate, perDay = ns.Sources.Sales(itemID)
+	local hour, minute = GetGameTime() -- server time: 2 h listings only in the busy hours
 	return ns.VendorCheck.Message(ns.VendorCheck.Evaluate({
 		vendor = vendor, price = ns.Sources.UnitPrice(itemID), minProfit = settings.minProfit,
-		saleRate = rate, soldPerDay = perDay,
+		saleRate = rate, soldPerDay = perDay, time = hour and hour * 60 + (minute or 0),
 	}))
 end
 
--- Adds the line when it applies. True when a line was added; never raises, so a tooltip cannot break.
--- Some items (recipes) fire the hook twice in one build: the flag keeps it to one line until the tooltip clears.
+-- Adds the verdict and its detail when they apply. True when lines were added; never raises, so a tooltip cannot
+-- break. Some items (recipes) fire the hook twice in one build: the flag keeps it to one verdict until the tooltip clears.
 function VendorTooltip.OnItem(tooltip)
 	if tooltip.dbfVendorLine then return false end
-	local ok, text = pcall(line, tooltip)
-	if not ok or not text then return false end
-	tooltip:AddLine(text, nil, nil, nil, true)
+	local ok, verdict, detail = pcall(line, tooltip)
+	if not ok or not verdict then return false end
+	tooltip:AddLine(verdict, nil, nil, nil, true)
+	tooltip:AddLine(detail, nil, nil, nil, true)
 	tooltip.dbfVendorLine = true
 	return true
 end

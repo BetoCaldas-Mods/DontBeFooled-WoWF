@@ -50,6 +50,14 @@ anunciou mínimo de 1 cobre no lugar de 1 prata a partir de 17/11/2026, sem conf
 
 ## O que aparece
 
+**Mudança de 2026-12-04 (segundo teste no jogo):**
+- O anúncio de 2 h só é recomendado das 11:00 às 12:59 e das 17:00 às 22:59, hora do servidor (`GetGameTime`). Fora
+  disso as vendas são poucas e um item com 2 ou mais vendas por dia vai para 8 h.
+- O texto ficou em duas linhas, porque "(+71%, vende 45%)" confundia:
+  - Leilão: "Melhor vender no leilão, anúncio de 2 h" / "Rende ~2g 66s 14c, 71% a mais que o vendedor (1g 55s 69c)"
+  - Vendedor: "Melhor vender ao vendedor: 5s" / "No leilão: ~4s 93c, 1% a menos; anúncios de 2 h vendem em 70% das vezes"
+  - Leilão acima do vendedor mas abaixo do mínimo: "… 6% a mais, abaixo do seu mínimo de 10%; …"
+
 **Mudança de 2026-12-04 (depois do primeiro teste no jogo):** o usuário pediu que o tooltip diga **sempre** onde vender.
 A linha aparece nos dois casos: laranja quando o vendedor ganha, verde quando o leilão ganha, e as duas mostram a
 margem do leilão sobre o vendedor ("+71%", "-12%"). Os exemplos abaixo e o não-objetivo "não mostra nada quando o
