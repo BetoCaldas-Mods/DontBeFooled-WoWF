@@ -74,5 +74,5 @@ ns.AddLocale({ "esES", "esMX" }, {
 	VENDOR_BETTER_UNKNOWN = "Mejor vender al vendedor: %s contra ~%s en la casa de subastas (probabilidad de venta desconocida)",
 	VENDOR_BETTER_LOSS = "Mejor vender al vendedor: %s; en la casa de subastas pierdes dinero (%d h, se vende el %d%%)",
 	SET_VENDOR_CHECK = "Avisar cuando la casa de subastas no compensa",
-	SET_MIN_PROFIT = "Beneficio mínimo sobre el vendedor: %d%%",
+	SET_MIN_PROFIT = "Beneficio mínimo sobre el vendedor",
 })

@@ -74,5 +74,5 @@ ns.AddLocale({ "koKR" }, {
 	VENDOR_BETTER_UNKNOWN = "상인에게 파는 게 낫습니다: %s, 경매장은 약 %s (판매 확률 알 수 없음)",
 	VENDOR_BETTER_LOSS = "상인에게 파는 게 낫습니다: %s; 경매장에서는 손해입니다 (%d시간, 판매율 %d%%)",
 	SET_VENDOR_CHECK = "경매장이 이득이 아닐 때 알림",
-	SET_MIN_PROFIT = "상인 대비 최소 이익: %d%%",
+	SET_MIN_PROFIT = "상인 대비 최소 이익",
 })

@@ -74,5 +74,5 @@ ns.AddLocale({ "frFR" }, {
 	VENDOR_BETTER_UNKNOWN = "Mieux vaut vendre au marchand : %s contre ~%s à l’hôtel des ventes (chance de vente inconnue)",
 	VENDOR_BETTER_LOSS = "Mieux vaut vendre au marchand : %s ; à l’hôtel des ventes vous perdez de l’argent (%d h, se vend à %d%%)",
 	SET_VENDOR_CHECK = "Avertir quand l’hôtel des ventes n’en vaut pas la peine",
-	SET_MIN_PROFIT = "Bénéfice minimum sur le marchand : %d%%",
+	SET_MIN_PROFIT = "Bénéfice minimum sur le marchand",
 })

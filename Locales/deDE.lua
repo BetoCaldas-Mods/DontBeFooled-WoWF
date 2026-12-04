@@ -74,5 +74,5 @@ ns.AddLocale({ "deDE" }, {
 	VENDOR_BETTER_UNKNOWN = "Besser an den Händler verkaufen: %s statt ~%s im Auktionshaus (Verkaufschance unbekannt)",
 	VENDOR_BETTER_LOSS = "Besser an den Händler verkaufen: %s; im Auktionshaus verlierst du Geld (%d h, verkauft sich zu %d%%)",
 	SET_VENDOR_CHECK = "Warnen, wenn sich das Auktionshaus nicht lohnt",
-	SET_MIN_PROFIT = "Mindestgewinn gegenüber dem Händler: %d%%",
+	SET_MIN_PROFIT = "Mindestgewinn gegenüber dem Händler",
 })

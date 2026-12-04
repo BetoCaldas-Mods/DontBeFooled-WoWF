@@ -74,5 +74,5 @@ ns.AddLocale({ "ptBR" }, {
 	VENDOR_BETTER_UNKNOWN = "Melhor vender ao vendedor: %s contra ~%s no leilão (chance de venda desconhecida)",
 	VENDOR_BETTER_LOSS = "Melhor vender ao vendedor: %s; no leilão você perde dinheiro (%d h, vende %d%%)",
 	SET_VENDOR_CHECK = "Avisar quando o leilão não compensa",
-	SET_MIN_PROFIT = "Lucro mínimo sobre o vendedor: %d%%",
+	SET_MIN_PROFIT = "Lucro mínimo sobre o vendedor",
 })

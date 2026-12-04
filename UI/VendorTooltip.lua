@@ -38,11 +38,22 @@ local function line(tooltip)
 end
 
 -- Adds the line when it applies. True when a line was added; never raises, so a tooltip cannot break.
+-- Some items (recipes) fire the hook twice in one build: the flag keeps it to one line until the tooltip clears.
 function VendorTooltip.OnItem(tooltip)
+	if tooltip.dbfVendorLine then return false end
 	local ok, text = pcall(line, tooltip)
 	if not ok or not text then return false end
 	tooltip:AddLine(text, nil, nil, nil, true)
+	tooltip.dbfVendorLine = true
 	return true
+end
+
+function VendorTooltip.Clear(tooltip)
+	tooltip.dbfVendorLine = nil
+end
+
+for _, tooltip in ipairs({ GameTooltip, ItemRefTooltip }) do
+	if tooltip and tooltip.HookScript then tooltip:HookScript("OnTooltipCleared", VendorTooltip.Clear) end
 end
 
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then

@@ -64,3 +64,12 @@ T.test("vendortooltip: an error inside never breaks the tooltip", function()
 	T.eq(VT.OnItem(tt), false); T.eq(#tt.added, 0)
 	ns.Sources.UnitPrice = saved
 end)
+
+T.test("vendortooltip: one line per tooltip build, even when the hook fires twice", function()
+	local tt = tooltip(10061)
+	VT.OnItem(tt); VT.OnItem(tt)
+	T.eq(#tt.added, 1)
+	VT.Clear(tt) -- the tooltip was cleared for a new build
+	VT.OnItem(tt)
+	T.eq(#tt.added, 2)
+end)

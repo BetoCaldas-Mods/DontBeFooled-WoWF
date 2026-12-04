@@ -51,7 +51,7 @@ local L = {
 	VENDOR_BETTER_UNKNOWN = "Better to sell to the vendor: %s vs ~%s at the auction house (sale chance unknown)",
 	VENDOR_BETTER_LOSS = "Better to sell to the vendor: %s; the auction house loses money (%d h, sells %d%%)",
 	SET_VENDOR_CHECK = "Warn when the auction house is not worth it",
-	SET_MIN_PROFIT = "Minimum profit over the vendor: %d%%",
+	SET_MIN_PROFIT = "Minimum profit over the vendor",
 }
 ns.L = L
 

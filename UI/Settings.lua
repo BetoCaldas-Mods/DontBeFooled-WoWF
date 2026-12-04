@@ -58,13 +58,13 @@ local function sync()
 	panel.minimap:SetChecked(not (ns.db.minimap and ns.db.minimap.hide))
 	panel.source:SetText(PRICE_CHOICES[choiceIndex()].label())
 	panel.vendor:SetChecked(ns.db.settings.vendorCheck)
-	panel.minProfit:SetText(L.SET_MIN_PROFIT:format(ns.db.settings.minProfit))
+	panel.minProfit:SetText(ns.db.settings.minProfit .. "%")
 	panel.minProfit:SetEnabled(ns.db.settings.vendorCheck)
 end
 
 local function create()
 	panel = CreateFrame("Frame", "DontBeFooledSettings", DontBeFooledFrame, "BackdropTemplate")
-	panel:SetSize(250, 300)
+	panel:SetSize(250, 318)
 	panel:SetPoint("TOPLEFT", DontBeFooledFrame, "TOPRIGHT", -2, 0)
 	panel:SetBackdrop({
 		bgFile = "Interface/DialogFrame/UI-DialogBox-Background-Dark",
@@ -123,9 +123,12 @@ local function create()
 		sync()
 	end)
 
+	local minProfitLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	minProfitLabel:SetPoint("TOPLEFT", 16, -232)
+	minProfitLabel:SetText(L.SET_MIN_PROFIT)
 	panel.minProfit = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
 	panel.minProfit:SetSize(200, 22)
-	panel.minProfit:SetPoint("TOPLEFT", 16, -230)
+	panel.minProfit:SetPoint("TOPLEFT", 16, -248)
 	panel.minProfit:SetScript("OnClick", function()
 		ns.db.settings.minProfit = nextMinProfit(ns.db.settings.minProfit)
 		sync()
@@ -133,7 +136,7 @@ local function create()
 
 	local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
 	reset:SetSize(200, 22)
-	reset:SetPoint("TOPLEFT", 16, -264)
+	reset:SetPoint("TOPLEFT", 16, -282)
 	reset:SetText(L.SET_RESET_WINDOW)
 	reset:SetScript("OnClick", function()
 		ns.db.window = nil

@@ -32,7 +32,8 @@ function VendorCheck.Evaluate(o)
 	local net = price * (1 - VendorCheck.AH_CUT)
 	local result = {}
 	local s, perDay = o.saleRate, o.soldPerDay
-	if type(s) == "number" and type(perDay) == "number" then
+	-- Data out of range (a rate above 1, negative sales) means a scale mistake: honest "unknown" beats a wrong verdict.
+	if type(s) == "number" and s >= 0 and s <= 1 and type(perDay) == "number" and perDay >= 0 then
 		result.hours, result.saleRate = VendorCheck.Duration(perDay), s
 		if s <= 0 then
 			result.expected = -math.huge
