@@ -1,0 +1,58 @@
+local ADDON, ns = ...
+
+-- Adds the vendor check warning (Core/VendorCheck.lua) to item tooltips: bags, bank, links, auction house.
+local VendorTooltip = {}
+ns.VendorTooltip = VendorTooltip
+
+local BIND_ON_PICKUP, BIND_QUEST = 1, 4
+
+-- A bind-on-equip item that is already bound says so in a line of its own.
+local function bound(tooltip)
+	local name = tooltip.GetName and tooltip:GetName()
+	if not name then return false end
+	local marks = {}
+	for _, key in ipairs({ "ITEM_SOULBOUND", "ITEM_ACCOUNTBOUND", "ITEM_BNETACCOUNTBOUND" }) do
+		if type(_G[key]) == "string" then marks[_G[key]] = true end
+	end
+	for i = 2, tooltip:NumLines() do
+		local line = _G[name .. "TextLeft" .. i]
+		if line and marks[line:GetText() or ""] then return true end
+	end
+	return false
+end
+
+local function line(tooltip)
+	local settings = ns.db and ns.db.settings
+	if not settings or not settings.vendorCheck then return nil end
+	local _, link = tooltip:GetItem()
+	local itemID = link and tonumber(link:match("item:(%d+)"))
+	if not itemID then return nil end
+	local vendor = select(11, ns.Compat.GetItemInfo(itemID))
+	local bind = select(14, ns.Compat.GetItemInfo(itemID))
+	if bind == BIND_ON_PICKUP or bind == BIND_QUEST or bound(tooltip) then return nil end
+	local rate, perDay = ns.Sources.Sales(itemID)
+	return ns.VendorCheck.Message(ns.VendorCheck.Evaluate({
+		vendor = vendor, price = ns.Sources.UnitPrice(itemID), minProfit = settings.minProfit,
+		saleRate = rate, soldPerDay = perDay,
+	}))
+end
+
+-- Adds the line when it applies. True when a line was added; never raises, so a tooltip cannot break.
+function VendorTooltip.OnItem(tooltip)
+	local ok, text = pcall(line, tooltip)
+	if not ok or not text then return false end
+	tooltip:AddLine(text, nil, nil, nil, true)
+	return true
+end
+
+if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+	TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip)
+		if tooltip == GameTooltip or tooltip == ItemRefTooltip then VendorTooltip.OnItem(tooltip) end
+	end)
+elseif GameTooltip then
+	for _, tooltip in ipairs({ GameTooltip, ItemRefTooltip }) do
+		tooltip:HookScript("OnTooltipSetItem", function(self)
+			if VendorTooltip.OnItem(self) then self:Show() end
+		end)
+	end
+end

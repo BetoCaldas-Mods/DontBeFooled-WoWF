@@ -94,6 +94,8 @@ if CreateFrame then
 		if type(db.settings.searchAll) ~= "boolean" then db.settings.searchAll = false end
 		if type(db.settings.priceSource) ~= "string" then db.settings.priceSource = nil end
 		if type(db.settings.countAlts) ~= "boolean" then db.settings.countAlts = true end
+		if type(db.settings.vendorCheck) ~= "boolean" then db.settings.vendorCheck = true end
+		if type(db.settings.minProfit) ~= "number" or db.settings.minProfit < 0 then db.settings.minProfit = 10 end
 		ns.Sources.SetPreferred("price", db.settings.priceSource)
 		ns.Sources.SetCountAlts(db.settings.countAlts)
 		ns.List.Migrate(db)

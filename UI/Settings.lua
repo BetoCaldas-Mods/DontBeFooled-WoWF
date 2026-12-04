@@ -20,6 +20,16 @@ local function choiceIndex()
 	return 1
 end
 
+-- Minimum profit over the vendor (%) the button cycles through; a saved value off the list moves to the next one.
+local MIN_PROFIT_CHOICES = { 0, 5, 10, 15, 20, 25, 30, 40, 50 }
+
+local function nextMinProfit(current)
+	for _, v in ipairs(MIN_PROFIT_CHOICES) do
+		if v > current then return v end
+	end
+	return MIN_PROFIT_CHOICES[1]
+end
+
 local function checkbox(y, text, tip)
 	local cb = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
 	cb:SetSize(24, 24)
@@ -47,11 +57,14 @@ local function sync()
 	panel.alts:SetChecked(ns.db.settings.countAlts)
 	panel.minimap:SetChecked(not (ns.db.minimap and ns.db.minimap.hide))
 	panel.source:SetText(PRICE_CHOICES[choiceIndex()].label())
+	panel.vendor:SetChecked(ns.db.settings.vendorCheck)
+	panel.minProfit:SetText(L.SET_MIN_PROFIT:format(ns.db.settings.minProfit))
+	panel.minProfit:SetEnabled(ns.db.settings.vendorCheck)
 end
 
 local function create()
 	panel = CreateFrame("Frame", "DontBeFooledSettings", DontBeFooledFrame, "BackdropTemplate")
-	panel:SetSize(250, 244)
+	panel:SetSize(250, 300)
 	panel:SetPoint("TOPLEFT", DontBeFooledFrame, "TOPRIGHT", -2, 0)
 	panel:SetBackdrop({
 		bgFile = "Interface/DialogFrame/UI-DialogBox-Background-Dark",
@@ -104,9 +117,23 @@ local function create()
 		sync()
 	end)
 
+	panel.vendor = checkbox(-202, L.SET_VENDOR_CHECK)
+	panel.vendor:SetScript("OnClick", function(self)
+		ns.db.settings.vendorCheck = self:GetChecked() and true or false
+		sync()
+	end)
+
+	panel.minProfit = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+	panel.minProfit:SetSize(200, 22)
+	panel.minProfit:SetPoint("TOPLEFT", 16, -230)
+	panel.minProfit:SetScript("OnClick", function()
+		ns.db.settings.minProfit = nextMinProfit(ns.db.settings.minProfit)
+		sync()
+	end)
+
 	local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
 	reset:SetSize(200, 22)
-	reset:SetPoint("TOPLEFT", 16, -208)
+	reset:SetPoint("TOPLEFT", 16, -264)
 	reset:SetText(L.SET_RESET_WINDOW)
 	reset:SetScript("OnClick", function()
 		ns.db.window = nil

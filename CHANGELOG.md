@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 (unreleased)
+
+### Added
+- Auction house or vendor? Item tooltips warn when the auction house is not worth it: with TradeSkillMaster the expected income counts the 5% cut, the deposit for a listing length picked from how fast the item sells (2, 8 or 24 hours) and the deposits lost on listings that don't sell; without it, only the cut. Settings: turn the warning off, and the minimum profit over the vendor (10% to start).
+
 ## 1.2.2 (2026-11-28)
 
 ### Fixed
