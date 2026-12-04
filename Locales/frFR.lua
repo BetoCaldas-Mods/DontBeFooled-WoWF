@@ -73,7 +73,7 @@ ns.AddLocale({ "frFR" }, {
 	VENDOR_BETTER = "Mieux vaut vendre au marchand : %s contre ~%s à l’hôtel des ventes (%s, %d h, se vend à %d%%)",
 	VENDOR_BETTER_UNKNOWN = "Mieux vaut vendre au marchand : %s contre ~%s à l’hôtel des ventes (%s, chance de vente inconnue)",
 	AUCTION_BETTER_UNKNOWN = "Mieux vaut vendre à l’hôtel des ventes : ~%s contre %s au marchand (%s, chance de vente inconnue)",
-	AUCTION_BETTER = "Mieux vaut vendre à l’hôtel des ventes : ~%s contre %s au marchand (%s, %d h, se vend à %d%%)",
+	AUCTION_BETTER = "Mieux vaut vendre à l’hôtel des ventes, enchère de %d h : ~%s contre %s au marchand (%s, se vend à %d%%)",
 	VENDOR_BETTER_LOSS = "Mieux vaut vendre au marchand : %s ; à l’hôtel des ventes vous perdez de l’argent (%d h, se vend à %d%%)",
 	SET_VENDOR_CHECK = "Indiquer dans les infobulles où vendre",
 	SET_MIN_PROFIT = "Bénéfice minimum sur le marchand",

@@ -73,7 +73,7 @@ ns.AddLocale({ "itIT" }, {
 	VENDOR_BETTER = "Meglio vendere al mercante: %s contro ~%s alla casa d’aste (%s, %d h, si vende al %d%%)",
 	VENDOR_BETTER_UNKNOWN = "Meglio vendere al mercante: %s contro ~%s alla casa d’aste (%s, probabilità di vendita sconosciuta)",
 	AUCTION_BETTER_UNKNOWN = "Meglio vendere alla casa d’aste: ~%s contro %s dal mercante (%s, probabilità di vendita sconosciuta)",
-	AUCTION_BETTER = "Meglio vendere alla casa d’aste: ~%s contro %s dal mercante (%s, %d h, si vende al %d%%)",
+	AUCTION_BETTER = "Meglio vendere alla casa d’aste, asta di %d h: ~%s contro %s dal mercante (%s, si vende al %d%%)",
 	VENDOR_BETTER_LOSS = "Meglio vendere al mercante: %s; alla casa d’aste perdi denaro (%d h, si vende al %d%%)",
 	SET_VENDOR_CHECK = "Mostra nei tooltip dove vendere",
 	SET_MIN_PROFIT = "Profitto minimo rispetto al mercante",

@@ -73,7 +73,7 @@ ns.AddLocale({ "ptBR" }, {
 	VENDOR_BETTER = "Melhor vender ao vendedor: %s contra ~%s no leilão (%s, %d h, vende %d%%)",
 	VENDOR_BETTER_UNKNOWN = "Melhor vender ao vendedor: %s contra ~%s no leilão (%s, chance de venda desconhecida)",
 	AUCTION_BETTER_UNKNOWN = "Melhor vender no leilão: ~%s contra %s no vendedor (%s, chance de venda desconhecida)",
-	AUCTION_BETTER = "Melhor vender no leilão: ~%s contra %s no vendedor (%s, %d h, vende %d%%)",
+	AUCTION_BETTER = "Melhor vender no leilão, anúncio de %d h: ~%s contra %s no vendedor (%s, vende %d%%)",
 	VENDOR_BETTER_LOSS = "Melhor vender ao vendedor: %s; no leilão você perde dinheiro (%d h, vende %d%%)",
 	SET_VENDOR_CHECK = "Mostrar nos tooltips onde vender",
 	SET_MIN_PROFIT = "Lucro mínimo sobre o vendedor",

@@ -73,7 +73,7 @@ ns.AddLocale({ "zhCN" }, {
 	VENDOR_BETTER = "最好卖给商人：%s，拍卖行约 %s（%s，%d 小时，售出率 %d%%）",
 	VENDOR_BETTER_UNKNOWN = "最好卖给商人：%s，拍卖行约 %s（%s，售出几率未知）",
 	AUCTION_BETTER_UNKNOWN = "最好在拍卖行出售：约 %s，商人 %s（%s，售出几率未知）",
-	AUCTION_BETTER = "最好在拍卖行出售：约 %s，商人 %s（%s，%d 小时，售出率 %d%%）",
+	AUCTION_BETTER = "最好在拍卖行出售，挂 %d 小时：约 %s，商人 %s（%s，售出率 %d%%）",
 	VENDOR_BETTER_LOSS = "最好卖给商人：%s；在拍卖行会亏钱（%d 小时，售出率 %d%%）",
 	SET_VENDOR_CHECK = "在鼠标提示中显示在哪里出售",
 	SET_MIN_PROFIT = "相对商人的最低利润",

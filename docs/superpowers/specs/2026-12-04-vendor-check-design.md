@@ -55,7 +55,10 @@ A linha aparece nos dois casos: laranja quando o vendedor ganha, verde quando o 
 margem do leilão sobre o vendedor ("+71%", "-12%"). Os exemplos abaixo e o não-objetivo "não mostra nada quando o
 leilão compensa" ficam substituídos por isto.
 
-- Leilão: "Melhor vender no leilão: ~2g 66s contra 1g 55s 69c no vendedor (+71%, 2 h, vende 45%)"
+- Leilão: "Melhor vender no leilão, anúncio de 2 h: ~2g 66s contra 1g 55s 69c no vendedor (+71%, vende 45%)"
+
+O TSM devolve valores de preço arredondados para inteiro: a taxa e as vendas por dia são lidas como `<fonte> * 1000` e
+divididas por 1000, como o próprio tooltip do TSM faz (TradeSkillMaster/LibTSMApp/Source/Tooltip/Internal/AuctionDB.lua).
 
 Uma linha (ou duas) no fim do tooltip, em cor de alerta, por exemplo:
 

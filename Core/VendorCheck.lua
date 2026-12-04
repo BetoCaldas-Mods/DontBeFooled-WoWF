@@ -74,7 +74,7 @@ function VendorCheck.Message(result)
 		elseif result.warn then
 			text = L.VENDOR_BETTER_UNKNOWN:format(vendor, ah, margin(result))
 		elseif result.hours then
-			text = L.AUCTION_BETTER:format(ah, vendor, margin(result), result.hours, percent)
+			text = L.AUCTION_BETTER:format(result.hours, ah, vendor, margin(result), percent)
 		else
 			text = L.AUCTION_BETTER_UNKNOWN:format(ah, vendor, margin(result))
 		end

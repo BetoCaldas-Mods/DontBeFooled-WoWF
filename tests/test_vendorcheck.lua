@@ -28,8 +28,8 @@ T.test("vendorcheck: fast seller with a good margin says sell at the auction hou
 	local r = VC.Evaluate({ vendor = 500, price = 700, minProfit = 10, saleRate = 0.703, soldPerDay = 414 })
 	T.eq(r.warn, false)
 	local text = VC.Message(r)
-	T.eq(text:find("Better to sell at the auction house:", 1, true) ~= nil, true)
-	T.eq(text:find("(+31%, 2 h, sells 70%)", 1, true) ~= nil, true) -- 654.4 / 500
+	T.eq(text:find("Better to sell at the auction house, 2 h listing:", 1, true) ~= nil, true)
+	T.eq(text:find("(+31%, sells 70%)", 1, true) ~= nil, true) -- 654.4 / 500
 	r = VC.Evaluate({ vendor = 500, price = 700, minProfit = 10 })
 	T.eq(VC.Message(r):find("(+33%, sale chance unknown)", 1, true) ~= nil, true) -- 665 / 500
 end)

@@ -73,7 +73,7 @@ ns.AddLocale({ "koKR" }, {
 	VENDOR_BETTER = "상인에게 파는 게 낫습니다: %s, 경매장은 약 %s (%s, %d시간, 판매율 %d%%)",
 	VENDOR_BETTER_UNKNOWN = "상인에게 파는 게 낫습니다: %s, 경매장은 약 %s (%s, 판매 확률 알 수 없음)",
 	AUCTION_BETTER_UNKNOWN = "경매장에 파는 게 낫습니다: 약 %s, 상인은 %s (%s, 판매 확률 알 수 없음)",
-	AUCTION_BETTER = "경매장에 파는 게 낫습니다: 약 %s, 상인은 %s (%s, %d시간, 판매율 %d%%)",
+	AUCTION_BETTER = "경매장에 파는 게 낫습니다, %d시간 등록: 약 %s, 상인은 %s (%s, 판매율 %d%%)",
 	VENDOR_BETTER_LOSS = "상인에게 파는 게 낫습니다: %s; 경매장에서는 손해입니다 (%d시간, 판매율 %d%%)",
 	SET_VENDOR_CHECK = "툴팁에 판매처 표시",
 	SET_MIN_PROFIT = "상인 대비 최소 이익",
