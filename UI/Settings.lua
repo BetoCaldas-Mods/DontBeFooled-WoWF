@@ -20,16 +20,6 @@ local function choiceIndex()
 	return 1
 end
 
--- Minimum profit over the vendor (%) the button cycles through; a saved value off the list moves to the next one.
-local MIN_PROFIT_CHOICES = { 0, 5, 10, 15, 20, 25, 30, 40, 50 }
-
-local function nextMinProfit(current)
-	for _, v in ipairs(MIN_PROFIT_CHOICES) do
-		if v > current then return v end
-	end
-	return MIN_PROFIT_CHOICES[1]
-end
-
 local function checkbox(y, text, tip)
 	local cb = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
 	cb:SetSize(24, 24)
@@ -58,8 +48,11 @@ local function sync()
 	panel.minimap:SetChecked(not (ns.db.minimap and ns.db.minimap.hide))
 	panel.source:SetText(PRICE_CHOICES[choiceIndex()].label())
 	panel.vendor:SetChecked(ns.db.settings.vendorCheck)
-	panel.minProfit:SetText(ns.db.settings.minProfit .. "%")
-	panel.minProfit:SetEnabled(ns.db.settings.vendorCheck)
+	if not panel.minProfit:HasFocus() then panel.minProfit:SetText(tostring(ns.db.settings.minProfit)) end
+	local on = ns.db.settings.vendorCheck
+	if on then panel.minProfit:Enable() else panel.minProfit:Disable() end
+	local shade = on and 1 or 0.5
+	panel.minProfit:SetTextColor(shade, shade, shade)
 end
 
 local function create()
@@ -126,13 +119,28 @@ local function create()
 	local minProfitLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	minProfitLabel:SetPoint("TOPLEFT", 16, -232)
 	minProfitLabel:SetText(L.SET_MIN_PROFIT)
-	panel.minProfit = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-	panel.minProfit:SetSize(200, 22)
-	panel.minProfit:SetPoint("TOPLEFT", 16, -248)
-	panel.minProfit:SetScript("OnClick", function()
-		ns.db.settings.minProfit = nextMinProfit(ns.db.settings.minProfit)
-		sync()
+	-- Digits only (SetNumeric): saved on Enter or when the field loses focus; anything else puts the old value back.
+	panel.minProfit = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
+	panel.minProfit:SetSize(48, 22)
+	panel.minProfit:SetPoint("TOPLEFT", 22, -248)
+	panel.minProfit:SetAutoFocus(false)
+	panel.minProfit:SetNumeric(true)
+	panel.minProfit:SetMaxLetters(3)
+	panel.minProfit:SetJustifyH("RIGHT")
+	local function save(self)
+		local value = ns.VendorCheck.ParseMinProfit(self:GetText())
+		if value then ns.db.settings.minProfit = value end
+		self:SetText(tostring(ns.db.settings.minProfit))
+	end
+	panel.minProfit:SetScript("OnEnterPressed", function(self) save(self); self:ClearFocus() end)
+	panel.minProfit:SetScript("OnEscapePressed", function(self)
+		self:SetText(tostring(ns.db.settings.minProfit))
+		self:ClearFocus()
 	end)
+	panel.minProfit:SetScript("OnEditFocusLost", save)
+	local percent = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	percent:SetPoint("LEFT", panel.minProfit, "RIGHT", 4, 0)
+	percent:SetText("%")
 
 	local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
 	reset:SetSize(200, 22)

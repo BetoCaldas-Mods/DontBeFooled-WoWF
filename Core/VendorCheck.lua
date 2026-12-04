@@ -95,3 +95,11 @@ function VendorCheck.Message(result)
 	end
 	return NAME_COLOR .. ns.NAME .. ",|r " .. verdict, DETAIL_COLOR .. detail .. "|r"
 end
+
+-- The minimum profit typed in the settings: whole numbers 0 to 999, else nil (the field keeps its old value).
+function VendorCheck.ParseMinProfit(text)
+	local digits = type(text) == "string" and text:match("^%s*(%d+)%s*$")
+	local n = digits and tonumber(digits)
+	if n and n <= 999 then return n end
+	return nil
+end
