@@ -28,6 +28,7 @@ Locales\koKR.lua
 Locales\zhCN.lua
 Locales\zhTW.lua
 Core\Money.lua
+Core\VendorCheck.lua
 Core\Search.lua
 Core\Catalog.lua
 Core\Cost.lua

@@ -70,4 +70,9 @@ ns.AddLocale({ "itIT" }, {
 	SEARCH_ORDER = "Cerca alla casa d'aste",
 	CRAFTED_BY_ALT = "Un alt conosce la ricetta",
 	AH_NEUTRAL = "L’ADDON NON FUNZIONA ALLA CASA D’ASTE NEUTRALE",
+	VENDOR_BETTER = "Meglio vendere al mercante: %s contro ~%s alla casa d’aste (%d h, si vende al %d%%)",
+	VENDOR_BETTER_UNKNOWN = "Meglio vendere al mercante: %s contro ~%s alla casa d’aste (probabilità di vendita sconosciuta)",
+	VENDOR_BETTER_LOSS = "Meglio vendere al mercante: %s; alla casa d’aste perdi denaro (%d h, si vende al %d%%)",
+	SET_VENDOR_CHECK = "Avvisa quando la casa d’aste non conviene",
+	SET_MIN_PROFIT = "Profitto minimo rispetto al mercante: %d%%",
 })

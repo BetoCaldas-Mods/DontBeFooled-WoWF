@@ -70,4 +70,9 @@ ns.AddLocale({ "zhTW" }, {
 	SEARCH_ORDER = "在拍賣場搜尋",
 	CRAFTED_BY_ALT = "分身會這個配方",
 	AH_NEUTRAL = "本插件在中立拍賣場無法使用",
+	VENDOR_BETTER = "最好賣給商人：%s，拍賣場約 %s（%d 小時，售出率 %d%%）",
+	VENDOR_BETTER_UNKNOWN = "最好賣給商人：%s，拍賣場約 %s（售出機率未知）",
+	VENDOR_BETTER_LOSS = "最好賣給商人：%s；在拍賣場會虧錢（%d 小時，售出率 %d%%）",
+	SET_VENDOR_CHECK = "拍賣場不划算時提醒",
+	SET_MIN_PROFIT = "相對商人的最低利潤：%d%%",
 })

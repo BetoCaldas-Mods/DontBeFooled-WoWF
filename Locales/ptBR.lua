@@ -70,4 +70,9 @@ ns.AddLocale({ "ptBR" }, {
 	SEARCH_ORDER = "Pesquisar na Casa de Leilões",
 	CRAFTED_BY_ALT = "Um alt sabe a receita",
 	AH_NEUTRAL = "O ADDON NÃO FUNCIONA NA CASA DE LEILÕES NEUTRA",
+	VENDOR_BETTER = "Melhor vender ao vendedor: %s contra ~%s no leilão (%d h, vende %d%%)",
+	VENDOR_BETTER_UNKNOWN = "Melhor vender ao vendedor: %s contra ~%s no leilão (chance de venda desconhecida)",
+	VENDOR_BETTER_LOSS = "Melhor vender ao vendedor: %s; no leilão você perde dinheiro (%d h, vende %d%%)",
+	SET_VENDOR_CHECK = "Avisar quando o leilão não compensa",
+	SET_MIN_PROFIT = "Lucro mínimo sobre o vendedor: %d%%",
 })

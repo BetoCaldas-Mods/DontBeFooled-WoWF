@@ -70,4 +70,9 @@ ns.AddLocale({ "esES", "esMX" }, {
 	SEARCH_ORDER = "Buscar en la casa de subastas",
 	CRAFTED_BY_ALT = "Un alter conoce la receta",
 	AH_NEUTRAL = "EL ADDON NO FUNCIONA EN LA CASA DE SUBASTAS NEUTRAL",
+	VENDOR_BETTER = "Mejor vender al vendedor: %s contra ~%s en la casa de subastas (%d h, se vende el %d%%)",
+	VENDOR_BETTER_UNKNOWN = "Mejor vender al vendedor: %s contra ~%s en la casa de subastas (probabilidad de venta desconocida)",
+	VENDOR_BETTER_LOSS = "Mejor vender al vendedor: %s; en la casa de subastas pierdes dinero (%d h, se vende el %d%%)",
+	SET_VENDOR_CHECK = "Avisar cuando la casa de subastas no compensa",
+	SET_MIN_PROFIT = "Beneficio mínimo sobre el vendedor: %d%%",
 })
