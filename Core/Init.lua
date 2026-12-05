@@ -47,6 +47,19 @@ local L = {
 	CRATES_SUMMARY = "%d of %d crates on sale", HAND_IN = "Hand in to %s · %s",
 	SEARCH_ORDER = "Search at the auction house", CRAFTED_BY_ALT = "An alt knows the recipe",
 	AH_NEUTRAL = "THE ADDON DOES NOT WORK AT THE NEUTRAL AUCTION HOUSE",
+	AH_VERDICT = "better to sell at the auction house, %d h listing",
+	AH_VERDICT_ANY = "better to sell at the auction house",
+	VENDOR_VERDICT = "better to sell to the vendor: %s",
+	AH_DETAIL = "Expect ~%s, %s than the vendor (%s)",
+	VENDOR_DETAIL = "Auction house: ~%s, %s",
+	MARGIN_MORE = "%d%% more",
+	MARGIN_LESS = "%d%% less",
+	BELOW_MIN = "below your %d%% minimum",
+	SELLS = "%d h listings sell %d%% of the time",
+	CHANCE_UNKNOWN = "sale chance unknown",
+	LOSS_DETAIL = "Auction house loses money: %d h listings sell %d%% of the time",
+	SET_VENDOR_CHECK = "Show in item tooltips where to sell",
+	SET_MIN_PROFIT = "Minimum profit over the vendor",
 }
 ns.L = L
 
@@ -89,6 +102,8 @@ if CreateFrame then
 		if type(db.settings.searchAll) ~= "boolean" then db.settings.searchAll = false end
 		if type(db.settings.priceSource) ~= "string" then db.settings.priceSource = nil end
 		if type(db.settings.countAlts) ~= "boolean" then db.settings.countAlts = true end
+		if type(db.settings.vendorCheck) ~= "boolean" then db.settings.vendorCheck = true end
+		if type(db.settings.minProfit) ~= "number" or db.settings.minProfit < 0 then db.settings.minProfit = 10 end
 		ns.Sources.SetPreferred("price", db.settings.priceSource)
 		ns.Sources.SetCountAlts(db.settings.countAlts)
 		ns.List.Migrate(db)

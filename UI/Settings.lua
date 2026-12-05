@@ -47,11 +47,17 @@ local function sync()
 	panel.alts:SetChecked(ns.db.settings.countAlts)
 	panel.minimap:SetChecked(not (ns.db.minimap and ns.db.minimap.hide))
 	panel.source:SetText(PRICE_CHOICES[choiceIndex()].label())
+	panel.vendor:SetChecked(ns.db.settings.vendorCheck)
+	if not panel.minProfit:HasFocus() then panel.minProfit:SetText(tostring(ns.db.settings.minProfit)) end
+	local on = ns.db.settings.vendorCheck
+	if on then panel.minProfit:Enable() else panel.minProfit:Disable() end
+	local shade = on and 1 or 0.5
+	panel.minProfit:SetTextColor(shade, shade, shade)
 end
 
 local function create()
 	panel = CreateFrame("Frame", "DontBeFooledSettings", DontBeFooledFrame, "BackdropTemplate")
-	panel:SetSize(250, 244)
+	panel:SetSize(250, 318)
 	panel:SetPoint("TOPLEFT", DontBeFooledFrame, "TOPRIGHT", -2, 0)
 	panel:SetBackdrop({
 		bgFile = "Interface/DialogFrame/UI-DialogBox-Background-Dark",
@@ -104,9 +110,41 @@ local function create()
 		sync()
 	end)
 
+	panel.vendor = checkbox(-202, L.SET_VENDOR_CHECK)
+	panel.vendor:SetScript("OnClick", function(self)
+		ns.db.settings.vendorCheck = self:GetChecked() and true or false
+		sync()
+	end)
+
+	local minProfitLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	minProfitLabel:SetPoint("TOPLEFT", 16, -232)
+	minProfitLabel:SetText(L.SET_MIN_PROFIT)
+	-- Digits only (SetNumeric): saved on Enter or when the field loses focus; anything else puts the old value back.
+	panel.minProfit = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
+	panel.minProfit:SetSize(48, 22)
+	panel.minProfit:SetPoint("TOPLEFT", 22, -248)
+	panel.minProfit:SetAutoFocus(false)
+	panel.minProfit:SetNumeric(true)
+	panel.minProfit:SetMaxLetters(3)
+	panel.minProfit:SetJustifyH("RIGHT")
+	local function save(self)
+		local value = ns.VendorCheck.ParseMinProfit(self:GetText())
+		if value then ns.db.settings.minProfit = value end
+		self:SetText(tostring(ns.db.settings.minProfit))
+	end
+	panel.minProfit:SetScript("OnEnterPressed", function(self) save(self); self:ClearFocus() end)
+	panel.minProfit:SetScript("OnEscapePressed", function(self)
+		self:SetText(tostring(ns.db.settings.minProfit))
+		self:ClearFocus()
+	end)
+	panel.minProfit:SetScript("OnEditFocusLost", save)
+	local percent = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	percent:SetPoint("LEFT", panel.minProfit, "RIGHT", 4, 0)
+	percent:SetText("%")
+
 	local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
 	reset:SetSize(200, 22)
-	reset:SetPoint("TOPLEFT", 16, -208)
+	reset:SetPoint("TOPLEFT", 16, -282)
 	reset:SetText(L.SET_RESET_WINDOW)
 	reset:SetScript("OnClick", function()
 		ns.db.window = nil

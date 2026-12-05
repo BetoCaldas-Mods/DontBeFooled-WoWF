@@ -28,6 +28,7 @@ Locales\koKR.lua
 Locales\zhCN.lua
 Locales\zhTW.lua
 Core\Money.lua
+Core\VendorCheck.lua
 Core\Search.lua
 Core\Catalog.lua
 Core\Cost.lua
@@ -69,4 +70,5 @@ UI\OrdersTab.lua
 Data\Orders.lua
 UI\MainWindow.lua
 UI\Settings.lua
+UI\VendorTooltip.lua
 UI\MinimapButton.lua

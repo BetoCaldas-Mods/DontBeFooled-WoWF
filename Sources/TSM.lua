@@ -26,3 +26,20 @@ ns.Sources.Register("inventory", {
 		return player + alts, player, alts
 	end,
 })
+
+-- Region sale data for the vendor check. TSM returns custom price values rounded to whole numbers, so a sale rate of
+-- 0.454 would come back as 0 (or nil). Its own tooltip asks for the value times 1000 and divides; so does this.
+local function decimal(source, item)
+	local v = TSM_API.GetCustomPriceValue(source .. " * 1000", item)
+	return type(v) == "number" and v / 1000 or nil
+end
+
+ns.Sources.Register("sales", {
+	name = "TSM",
+	priority = 100,
+	IsAvailable = available,
+	GetSales = function(itemID)
+		local item = "i:" .. itemID
+		return decimal("DBRegionSaleRate", item), decimal("DBRegionSoldPerDay", item)
+	end,
+})

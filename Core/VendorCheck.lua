@@ -1,0 +1,105 @@
+local ADDON, ns = ...
+
+-- Auction house or vendor? Expected auction house income per unit against the vendor price. Pure: no WoW API.
+--
+-- With sale data (TradeSkillMaster): the listing length comes from the region's sales per day, the deposit is a
+-- share of the vendor price for that length, and every failed listing loses its deposit. With a sale rate s the
+-- average number of failed listings before a sale is (1 - s) / s, so
+--   expected = price * (1 - AH_CUT) - deposit * (1 - s) / s
+-- Without sale data only the auction house cut counts. Rates follow Classic 1.12; confirm them in game.
+local VendorCheck = {}
+ns.VendorCheck = VendorCheck
+
+VendorCheck.AH_CUT = 0.05
+VendorCheck.MIN_DEPOSIT = 1
+VendorCheck.RATE = { [2] = 0.05, [8] = 0.20, [24] = 0.60 }
+
+-- Server times (minutes since midnight, end excluded) when 2 h listings sell well enough; outside them sales are slow.
+VendorCheck.SHORT_WINDOWS = { { 11 * 60, 13 * 60 }, { 17 * 60, 23 * 60 } }
+
+local function shortWindow(time)
+	if not time then return true end
+	for _, w in ipairs(VendorCheck.SHORT_WINDOWS) do
+		if time >= w[1] and time < w[2] then return true end
+	end
+	return false
+end
+
+-- Listing length in hours for an item that sells this many times a day in the region, at this server time
+-- (minutes since midnight; nil skips the time check).
+function VendorCheck.Duration(soldPerDay, time)
+	if soldPerDay >= 2 and shortWindow(time) then return 2 end
+	if soldPerDay >= 1 then return 8 end
+	return 24
+end
+
+function VendorCheck.Deposit(vendor, hours)
+	return math.max(VendorCheck.MIN_DEPOSIT, math.floor(vendor * VendorCheck.RATE[hours]))
+end
+
+-- o = { vendor, price, minProfit, saleRate?, soldPerDay?, time? }, copper per unit. Nil when either price is missing.
+function VendorCheck.Evaluate(o)
+	local vendor, price = o.vendor, o.price
+	if type(vendor) ~= "number" or vendor <= 0 or type(price) ~= "number" or price <= 0 then return nil end
+	local net = price * (1 - VendorCheck.AH_CUT)
+	local result = {}
+	local s, perDay = o.saleRate, o.soldPerDay
+	-- Data out of range (a rate above 1, negative sales) means a scale mistake: honest "unknown" beats a wrong verdict.
+	if type(s) == "number" and s >= 0 and s <= 1 and type(perDay) == "number" and perDay >= 0 then
+		result.hours, result.saleRate = VendorCheck.Duration(perDay, o.time), s
+		if s <= 0 then
+			result.expected = -math.huge
+		else
+			result.expected = net - VendorCheck.Deposit(vendor, result.hours) * (1 - s) / s
+		end
+	else
+		result.expected = net
+	end
+	result.vendor, result.minProfit = vendor, o.minProfit or 0
+	result.loss = result.expected <= 0
+	result.warn = result.expected < vendor * (1 + result.minProfit / 100)
+	return result
+end
+
+local VENDOR_COLOR, AUCTION_COLOR, DETAIL_COLOR = "|cffff8040", "|cff40ff40", "|cffd0d0d0"
+local NAME_COLOR = "|cff66ccff" -- the same blue as the addon name in chat messages
+
+-- "71% more" / "12% less": expected auction house income against the vendor price.
+local function margin(result)
+	local m = math.floor((result.expected / result.vendor - 1) * 100 + 0.5)
+	if m < 0 then return ns.L.MARGIN_LESS:format(-m), m end
+	return ns.L.MARGIN_MORE:format(m), m
+end
+
+-- Two tooltip lines: "Don't Be Fooled, <verdict>" (vendor in orange, auction house in green) and its detail; nil without a result.
+function VendorCheck.Message(result)
+	if not result then return nil end
+	local L, Money = ns.L, ns.Money
+	local function money(copper, color) return Money.FormatColored(copper) .. color end
+	local verdict, detail
+	if not result.warn then
+		verdict = result.hours and L.AH_VERDICT:format(result.hours) or L.AH_VERDICT_ANY
+		verdict = AUCTION_COLOR .. verdict .. "|r"
+		detail = L.AH_DETAIL:format(money(result.expected, DETAIL_COLOR), (margin(result)), money(result.vendor, DETAIL_COLOR))
+	else
+		verdict = VENDOR_COLOR .. L.VENDOR_VERDICT:format(money(result.vendor, VENDOR_COLOR)) .. "|r"
+		local percent = result.hours and math.floor(result.saleRate * 100 + 0.5)
+		if result.loss then
+			detail = L.LOSS_DETAIL:format(result.hours, percent)
+		else
+			local text, m = margin(result)
+			detail = L.VENDOR_DETAIL:format(money(result.expected, DETAIL_COLOR), text)
+			if m >= 0 then detail = detail .. ", " .. L.BELOW_MIN:format(result.minProfit) end
+			detail = detail .. "; " .. (result.hours and L.SELLS:format(result.hours, percent) or L.CHANCE_UNKNOWN)
+		end
+	end
+	return NAME_COLOR .. ns.NAME .. ",|r " .. verdict, DETAIL_COLOR .. detail .. "|r"
+end
+
+-- The minimum profit typed in the settings: whole numbers 0 to 999, else nil (the field keeps its old value).
+function VendorCheck.ParseMinProfit(text)
+	local digits = type(text) == "string" and text:match("^%s*(%d+)%s*$")
+	local n = digits and tonumber(digits)
+	if n and n <= 999 then return n end
+	return nil
+end
