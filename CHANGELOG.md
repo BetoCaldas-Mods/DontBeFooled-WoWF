@@ -1,9 +1,15 @@
 # Changelog
 
-## 1.3.0 (unreleased)
+## 1.3.0 (2026-12-04)
+
+Auction house or vendor? Hover an item and Don't Be Fooled tells you where to sell it.
 
 ### Added
-- Auction house or vendor? Item tooltips say where to sell, the vendor or the auction house, with the expected income and the margin over the vendor: with TradeSkillMaster the expected income counts the 5% cut, the deposit for a listing length picked from how fast the item sells (2, 8 or 24 hours; 2 hours only from 11:00 to 13:00 and 17:00 to 23:00 server time, when sales are busy) and the deposits lost on listings that don't sell; without it, only the cut. Settings: turn it off, and the minimum profit over the vendor (10% to start).
+- Item tooltips show where to sell: "Don't Be Fooled, better to sell at the auction house, 2 h listing" in green, or "better to sell to the vendor" in orange. A second line explains why: the expected auction house income, how much more or less it is than the vendor price, and how often listings sell.
+- With TradeSkillMaster, the expected income counts the 5% auction house cut, the deposit for the listing length (5%, 20% or 60% of the vendor price for 2, 8 or 24 hours) and the deposits lost on listings that don't sell. The listing length follows how often the item sells in the region: 2 or more a day, 2 hours; 1 or more, 8 hours; less, 24 hours. 2-hour listings are only suggested from 11:00 to 13:00 and 17:00 to 23:00 server time, when sales are busy; outside those hours fast sellers get 8 hours.
+- Without TradeSkillMaster, only the 5% cut counts and the tooltip says the sale chance is unknown.
+- The auction house only wins when it beats the vendor by your minimum profit. Type it in the settings (10% to start, digits only). The settings also turn the tooltip lines off.
+- No line for items that can't go to the auction house (bound, quest or account-bound), items without a vendor price or without an auction house price.
 
 ## 1.2.2 (2026-11-28)
 
