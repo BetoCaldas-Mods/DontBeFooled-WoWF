@@ -15,6 +15,9 @@ local QUEST_CLASS, BIND_QUEST = 12, 4
 
 local frame, current, showIgnored, pending
 local buttons = {}
+-- Bag items whose data was not loaded at the last scan: only their GET_ITEM_INFO_RECEIVED triggers a rescan (the event
+-- fires for every item the client loads, hundreds a second while the auction house is browsed).
+local waiting = {}
 
 -- The window the bar sits beside, whichever this client has.
 local function anchorFrame(dest)
@@ -68,6 +71,7 @@ end
 -- One entry per bag slot with an item that has a destination; nil-safe when item data is not loaded yet.
 local function scan()
 	local entries, cache = {}, {}
+	wipe(waiting)
 	if not C_Container or not C_Container.GetContainerNumSlots then return entries end
 	local settings = ns.db.settings
 	local hour, minute = GetGameTime()
@@ -97,7 +101,8 @@ local function scan()
 						})
 						choice = dest and { dest = dest, value = value } or false
 					else
-						choice = false -- not loaded yet: GET_ITEM_INFO_RECEIVED rescans
+						choice = false -- not loaded yet: its GET_ITEM_INFO_RECEIVED rescans
+						waiting[itemID] = true
 					end
 					cache[key] = choice
 				end
@@ -184,6 +189,7 @@ local function create()
 	frame.scroll:SetPoint("TOPLEFT", PAD, -HEADER)
 	frame.content = CreateFrame("Frame", nil, frame.scroll)
 	frame.scroll:SetScrollChild(frame.content)
+	frame.scroll.scrollBarHideable = true -- the template hides its bar only with this set
 
 	frame.empty = frame:CreateFontString(nil, "OVERLAY", "GameFontDisable")
 	frame.empty:SetPoint("TOPLEFT", PAD, -HEADER - 4)
@@ -239,6 +245,7 @@ function DestinationBar.Refresh()
 	local visible = math.min(rows, MAX_ROWS) * (SIZE + GAP) - GAP
 	frame.content:SetSize(gridW, rows * (SIZE + GAP) - GAP)
 	frame.scroll:SetSize(gridW, visible)
+	if frame.scroll.ScrollBar then frame.scroll.ScrollBar:SetShown(rows > MAX_ROWS) end
 	-- Room on the right for the scroll bar only when it is needed.
 	frame:SetSize(gridW + PAD * 2 + (rows > MAX_ROWS and 24 or 0), HEADER + visible + FOOTER + 8)
 end
@@ -276,7 +283,7 @@ for _, e in ipairs({ "MERCHANT_SHOW", "MERCHANT_CLOSED", "AUCTION_HOUSE_SHOW", "
 	"TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "TRADE_SKILL_LIST_UPDATE", "BAG_UPDATE_DELAYED", "GET_ITEM_INFO_RECEIVED" }) do
 	pcall(events.RegisterEvent, events, e)
 end
-events:SetScript("OnEvent", function(_, event)
+events:SetScript("OnEvent", function(_, event, arg1)
 	if not ns.db then return end
 	if event == "MERCHANT_SHOW" then
 		DestinationBar.Show("vendor")
@@ -295,6 +302,8 @@ events:SetScript("OnEvent", function(_, event)
 		end
 	elseif event == "TRADE_SKILL_CLOSE" then
 		hideIf("disenchant")
+	elseif event == "GET_ITEM_INFO_RECEIVED" then
+		if arg1 and waiting[arg1] then later() end
 	else
 		later()
 	end
