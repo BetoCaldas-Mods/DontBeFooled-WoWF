@@ -1,8 +1,11 @@
 local ADDON, ns = ...
 
 -- The destination bar: a window beside the vendor, the auction house or the Enchanting window that shows the bag
--- items whose best destination is that window (Core/Destination.lua), one icon per item (Core/Bars.lua). It only shows:
--- a plain click does nothing. Shift + right click adds the item to the ignore list or takes it out.
+-- items whose best destination is that window (Core/Destination.lua), one icon per item (Core/Bars.lua). On the vendor
+-- and auction bars a right click does what right clicking the bag item does (sell; open it in the auction house Sell
+-- tab, which fills in the lowest price): the icons are the game's secure buttons, so nothing of ours touches the
+-- auction house frames. Shift + right click adds the item to the ignore list or takes it out. Secure buttons can't
+-- change in combat: the bar catches up when combat ends.
 local DestinationBar = {}
 ns.DestinationBar = DestinationBar
 
@@ -14,6 +17,8 @@ local EMPTY = { vendor = "BAR_EMPTY_VENDOR", auction = "BAR_EMPTY_AUCTION", dise
 local QUEST_CLASS, BIND_QUEST = 12, 4
 
 local frame, current, showIgnored, pending
+-- Changes asked for in combat, applied at PLAYER_REGEN_ENABLED: a bar to show (dest), a hide, or a rebuild.
+local afterCombat
 local buttons = {}
 -- Bag items whose data was not loaded at the last scan: only their GET_ITEM_INFO_RECEIVED triggers a rescan (the event
 -- fires for every item the client loads, hundreds a second while the auction house is browsed).
@@ -122,8 +127,9 @@ local function onEnter(self)
 	GameTooltip:Show()
 end
 
+-- After the secure action (if any): Shift + right click toggles the ignore list. Clicks register on release only.
 local function onClick(self, mouse)
-	if mouse == "RightButton" and IsShiftKeyDown() and self.itemID then
+	if mouse == "RightButton" and IsShiftKeyDown() and self.itemID and not InCombatLockdown() then
 		ns.Bars.ToggleIgnored(ns.db.ignored, self.itemID)
 		DestinationBar.Refresh()
 	end
@@ -132,9 +138,12 @@ end
 local function button(i)
 	local b = buttons[i]
 	if b then return b end
-	b = CreateFrame("Button", nil, frame.content)
+	b = CreateFrame("Button", nil, frame.content, "SecureActionButtonTemplate")
 	b:SetSize(SIZE, SIZE)
 	b:RegisterForClicks("AnyUp")
+	b:SetAttribute("useOnKeyDown", false)
+	-- An action the template has no handler for: Shift + right click never uses the item, only PostClick ignores it.
+	b:SetAttribute("shift-type2", "ignore")
 	b.icon = b:CreateTexture(nil, "ARTWORK")
 	b.icon:SetAllPoints()
 	b.count = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
@@ -142,7 +151,7 @@ local function button(i)
 	b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 	b:SetScript("OnEnter", onEnter)
 	b:SetScript("OnLeave", GameTooltip_Hide)
-	b:SetScript("OnClick", onClick)
+	b:SetScript("PostClick", onClick)
 	buttons[i] = b
 	return b
 end
@@ -174,7 +183,7 @@ local function create()
 
 	local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", 2, 2)
-	close:SetScript("OnClick", function() frame:Hide() end)
+	close:SetScript("OnClick", function() DestinationBar.Hide() end)
 
 	frame.ignored = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
 	frame.ignored:SetSize(90, 20)
@@ -218,11 +227,15 @@ end
 
 function DestinationBar.Refresh()
 	if not frame or not frame:IsShown() or not current then return end
+	if InCombatLockdown() then
+		afterCombat = afterCombat or "refresh"
+		return
+	end
 	local L = ns.L
 	local list = ns.Bars.Build(scan(), current, ns.db.ignored, showIgnored)
 	frame.title:SetText(L.BAR_TITLE:format(L[NAMES[current]], #list))
-	frame.ignored:SetText(showIgnored and ("|cffffd100" .. L.BAR_IGNORED .. "|r") or L.BAR_IGNORED)
-	frame.hint:SetText(showIgnored and L.BAR_HINT_UNIGNORE or L.BAR_HINT_IGNORE)
+	frame.ignored:SetText(showIgnored and L.BAR_BACK or L.BAR_IGNORED)
+	frame.hint:SetText(L[ns.Bars.HintKey(current, showIgnored)])
 	frame.empty:SetText(#list == 0 and L[EMPTY[current]] or "")
 
 	for i, icon in ipairs(list) do
@@ -236,9 +249,17 @@ function DestinationBar.Refresh()
 		b:SetAlpha(icon.ignored and 0.5 or 1)
 		b.count:SetText(icon.count > 1 and icon.count or "")
 		b.itemID, b.bag, b.slot = icon.itemID, icon.bag, icon.slot
+		-- The same as /use on the bag slot: sells at the vendor, opens the auction house Sell tab.
+		local action = ns.Bars.ClickAction(current, icon.ignored)
+		b:SetAttribute("type2", action and "macro" or nil)
+		b:SetAttribute("macrotext", action and ("/use %d %d"):format(icon.bag, icon.slot) or nil)
 		b:Show()
 	end
-	for i = #list + 1, #buttons do buttons[i]:Hide() end
+	for i = #list + 1, #buttons do
+		buttons[i]:SetAttribute("type2", nil)
+		buttons[i]:SetAttribute("macrotext", nil)
+		buttons[i]:Hide()
+	end
 
 	local rows = math.max(1, math.ceil(#list / COLUMNS))
 	local gridW = COLUMNS * (SIZE + GAP) - GAP
@@ -252,6 +273,10 @@ end
 
 function DestinationBar.Show(dest)
 	if not ns.db or not ns.db.settings.destinationBars then return end
+	if InCombatLockdown() then
+		afterCombat = dest
+		return
+	end
 	if not frame then create() end
 	current, showIgnored = dest, false
 	place()
@@ -260,12 +285,17 @@ function DestinationBar.Show(dest)
 end
 
 function DestinationBar.Hide()
+	if InCombatLockdown() then
+		afterCombat = "hide" -- wins over a pending show or rebuild
+		return
+	end
 	if frame then frame:Hide() end
 	current = nil
 end
 
 local function hideIf(dest)
 	if current == dest then DestinationBar.Hide() end
+	if afterCombat == dest then afterCombat = nil end -- its window closed before combat ended
 end
 
 -- Bag changes and item data arriving come in bursts: one rebuild after they settle.
@@ -280,7 +310,8 @@ end
 
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "MERCHANT_SHOW", "MERCHANT_CLOSED", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED",
-	"TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "TRADE_SKILL_LIST_UPDATE", "BAG_UPDATE_DELAYED", "GET_ITEM_INFO_RECEIVED" }) do
+	"TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "TRADE_SKILL_LIST_UPDATE", "BAG_UPDATE_DELAYED", "GET_ITEM_INFO_RECEIVED",
+	"PLAYER_REGEN_ENABLED" }) do
 	pcall(events.RegisterEvent, events, e)
 end
 events:SetScript("OnEvent", function(_, event, arg1)
@@ -302,6 +333,16 @@ events:SetScript("OnEvent", function(_, event, arg1)
 		end
 	elseif event == "TRADE_SKILL_CLOSE" then
 		hideIf("disenchant")
+	elseif event == "PLAYER_REGEN_ENABLED" then
+		local todo = afterCombat
+		afterCombat = nil
+		if todo == "hide" then
+			DestinationBar.Hide()
+		elseif todo == "refresh" then
+			DestinationBar.Refresh()
+		elseif todo then
+			DestinationBar.Show(todo)
+		end
 	elseif event == "GET_ITEM_INFO_RECEIVED" then
 		if arg1 and waiting[arg1] then later() end
 	else
