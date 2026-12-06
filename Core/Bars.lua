@@ -41,3 +41,18 @@ function Bars.ToggleIgnored(ignored, itemID)
 	ignored[itemID] = true
 	return true
 end
+
+-- What a right click on an icon does: "item" (the same as right clicking the bag item: sell at the vendor, open it in
+-- the auction house Sell tab) on the vendor and auction bars; nothing on the disenchant bar or on an ignored item.
+local ACTS = { vendor = true, auction = true }
+function Bars.ClickAction(dest, ignored)
+	if ACTS[dest] and not ignored then return "item" end
+	return nil
+end
+
+-- The locale key of the footer hint for a bar and view.
+local HINTS = { vendor = "BAR_HINT_SELL", auction = "BAR_HINT_POST" }
+function Bars.HintKey(dest, showIgnored)
+	if showIgnored then return "BAR_HINT_UNIGNORE" end
+	return HINTS[dest] or "BAR_HINT_IGNORE"
+end
