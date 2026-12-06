@@ -36,7 +36,7 @@ for locale in pairs(LOCALES) do
 		for key, text in pairs(english) do
 			T.eq(type(L[key]), "string", locale .. "." .. key)
 			local same = SAME_AS_ENGLISH[LOCALES[locale]]
-			if key ~= "TOTAL" and key ~= "FORMULA" and key ~= "BUY_STEP" -- same in every language
+			if key ~= "TOTAL" and key ~= "FORMULA" and key ~= "BUY_STEP" and key ~= "BAR_TITLE" -- same in every language
 				and not (same and same[key]) then
 				T.eq(L[key] ~= text, true, locale .. "." .. key .. " still in English")
 			end

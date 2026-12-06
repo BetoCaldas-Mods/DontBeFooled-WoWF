@@ -60,6 +60,17 @@ local L = {
 	LOSS_DETAIL = "Auction house loses money: %d h listings sell %d%% of the time",
 	SET_VENDOR_CHECK = "Show in item tooltips where to sell",
 	SET_MIN_PROFIT = "Minimum profit over the vendor",
+	BAR_VENDOR = "Sell to the vendor",
+	BAR_AUCTION = "Sell at the auction house",
+	BAR_DISENCHANT = "Disenchant",
+	BAR_TITLE = "%s (%d)",
+	BAR_EMPTY_VENDOR = "No items to sell to the vendor",
+	BAR_EMPTY_AUCTION = "No items to sell at the auction house",
+	BAR_EMPTY_DISENCHANT = "No items to disenchant",
+	BAR_IGNORED = "Ignored",
+	BAR_HINT_IGNORE = "Shift + right click an item to ignore it",
+	BAR_HINT_UNIGNORE = "Shift + right click an item to stop ignoring it",
+	SET_DESTINATION_BARS = "Show what to sell or disenchant at the vendor, auction house and Enchanting",
 }
 ns.L = L
 
