@@ -104,6 +104,9 @@ if CreateFrame then
 		if type(db.settings.countAlts) ~= "boolean" then db.settings.countAlts = true end
 		if type(db.settings.vendorCheck) ~= "boolean" then db.settings.vendorCheck = true end
 		if type(db.settings.minProfit) ~= "number" or db.settings.minProfit < 0 then db.settings.minProfit = 10 end
+		if type(db.settings.destinationBars) ~= "boolean" then db.settings.destinationBars = true end
+		if type(db.ignored) ~= "table" then db.ignored = {} end
+		if type(db.barPos) ~= "table" then db.barPos = {} end
 		ns.Sources.SetPreferred("price", db.settings.priceSource)
 		ns.Sources.SetCountAlts(db.settings.countAlts)
 		ns.List.Migrate(db)
