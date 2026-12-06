@@ -39,6 +39,7 @@ Core\Crafts.lua
 Core\ListPlan.lua
 Core\Stock.lua
 Core\Known.lua
+Core\Disenchant.lua
 Core\Orders.lua
 Core\TableLayout.lua
 Data\Recipes\enchanting.lua

@@ -51,20 +51,44 @@ local function scanTradeSkill()
 	if any then changed() end
 end
 
+-- The Enchanting rank (skill line 333), for the disenchant bar: char.enchanting, nil without the profession.
+-- The Forever client has GetProfessions/GetProfessionInfo (name, icon, rank, maxRank, ..., skillLine), as
+-- Mastercraft and ForeverRecipes use them.
+local ENCHANTING_LINE = 333
+local function scanEnchanting()
+	local char = store()
+	if not char or not GetProfessions or not GetProfessionInfo then return end
+	local ok, first, second = pcall(GetProfessions)
+	if not ok then return end
+	local rank
+	for _, index in ipairs({ first or false, second or false }) do
+		if index then
+			local okInfo, _, _, skill, _, _, _, line = pcall(GetProfessionInfo, index)
+			if okInfo and line == ENCHANTING_LINE and type(skill) == "number" then rank = skill end
+		end
+	end
+	char.enchanting = rank
+end
+
 table.insert(ns.onLogin, function()
 	if type(ns.db.known) ~= "table" then ns.db.known = {} end
 	current, realm = UnitName("player"), GetRealmName()
 	scanSpells()
+	scanEnchanting()
 end)
 
 local f = CreateFrame("Frame")
-for _, e in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "LEARNED_SPELL_IN_TAB", "NEW_RECIPE_LEARNED" }) do
+for _, e in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "LEARNED_SPELL_IN_TAB", "NEW_RECIPE_LEARNED",
+	"SKILL_LINES_CHANGED" }) do
 	pcall(f.RegisterEvent, f, e)
 end
 f:SetScript("OnEvent", function(_, event)
 	if not ns.db or not realm then return end
-	if event == "TRADE_SKILL_SHOW" or event == "TRADE_SKILL_LIST_UPDATE" then
+	if event == "SKILL_LINES_CHANGED" then
+		scanEnchanting()
+	elseif event == "TRADE_SKILL_SHOW" or event == "TRADE_SKILL_LIST_UPDATE" then
 		scanTradeSkill()
+		if event == "TRADE_SKILL_SHOW" then scanEnchanting() end
 	else
 		scanSpells()
 		changed()
@@ -75,5 +99,12 @@ end)
 function ns.Known.CrafterOf(itemID)
 	if not ns.db or not realm then return nil end
 	return ns.Known.Crafter(ns.db.known[realm], current, UnitFactionGroup("player"), ns.Recipes.ForOutput(itemID),
+		ns.db.settings.countAlts ~= false)
+end
+
+-- "player"|"alt"|nil: who on the account can disenchant an item of this level (bound items: this character only).
+function ns.Known.EnchanterOf(itemLevel, bound)
+	if not ns.db or not realm then return nil end
+	return ns.Disenchant.WhoCan(ns.db.known[realm], current, UnitFactionGroup("player"), itemLevel, bound,
 		ns.db.settings.countAlts ~= false)
 end
