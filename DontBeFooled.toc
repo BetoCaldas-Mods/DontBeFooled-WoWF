@@ -74,4 +74,5 @@ Data\Orders.lua
 UI\MainWindow.lua
 UI\Settings.lua
 UI\VendorTooltip.lua
+UI\DestinationBar.lua
 UI\MinimapButton.lua
