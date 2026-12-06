@@ -29,6 +29,7 @@ Locales\zhCN.lua
 Locales\zhTW.lua
 Core\Money.lua
 Core\VendorCheck.lua
+Core\Destination.lua
 Core\Search.lua
 Core\Catalog.lua
 Core\Cost.lua

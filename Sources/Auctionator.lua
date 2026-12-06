@@ -15,3 +15,16 @@ ns.Sources.Register("price", {
 		return api().GetAuctionPriceByItemID(ADDON, itemID)
 	end,
 })
+
+-- Disenchant value for the destination bars, where the Auctionator build has it (AuctionatorForever does).
+ns.Sources.Register("disenchant", {
+	name = "Auctionator",
+	priority = 50,
+	IsAvailable = function()
+		local a = api()
+		return a ~= nil and type(a.GetDisenchantPriceByItemID) == "function"
+	end,
+	GetDisenchantValue = function(itemID)
+		return api().GetDisenchantPriceByItemID(ADDON, itemID)
+	end,
+})
