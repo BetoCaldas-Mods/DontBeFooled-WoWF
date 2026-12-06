@@ -21,6 +21,8 @@ E acrescenta um terceiro destino, **desencantar**, quando alguém da conta pode 
 ## Não-objetivos
 
 - Não vende, não posta, não desencanta: só mostra. Clique normal no ícone não faz nada (nada de vender por engano).
+  **Mudou em 2026-12-06:** clique direito vende / põe à venda nas barras do vendedor e do leilão — ver
+  `2026-12-06-destination-bars-actions-design.md`.
 - Não desenha nada dentro das janelas de outros addons de bolsa (EllesmereUIBags, Bagnon...).
 - Não muda o veredito do tooltip da 1.3.0: a lista de ignorados só afeta as barras.
 - Banco e outros personagens: só as bolsas do personagem atual entram nas barras.
