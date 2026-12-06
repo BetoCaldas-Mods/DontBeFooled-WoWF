@@ -93,5 +93,8 @@ ns.AddLocale({ "esES", "esMX" }, {
 	BAR_IGNORED = "Ignorados",
 	BAR_HINT_IGNORE = "Mayús + clic derecho en un objeto para ignorarlo",
 	BAR_HINT_UNIGNORE = "Mayús + clic derecho en un objeto para dejar de ignorarlo",
+	BAR_HINT_SELL = "Clic derecho: vender · Mayús + clic derecho: ignorar",
+	BAR_HINT_POST = "Clic derecho: poner a la venta · Mayús + clic derecho: ignorar",
+	BAR_BACK = "Volver",
 	SET_DESTINATION_BARS = "Mostrar qué vender o desencantar en el vendedor, la casa de subastas y Encantamiento",
 })

@@ -93,5 +93,8 @@ ns.AddLocale({ "frFR" }, {
 	BAR_IGNORED = "Ignorés",
 	BAR_HINT_IGNORE = "Maj + clic droit sur un objet pour l'ignorer",
 	BAR_HINT_UNIGNORE = "Maj + clic droit sur un objet pour ne plus l'ignorer",
+	BAR_HINT_SELL = "Clic droit : vendre · Maj + clic droit : ignorer",
+	BAR_HINT_POST = "Clic droit : mettre en vente · Maj + clic droit : ignorer",
+	BAR_BACK = "Retour",
 	SET_DESTINATION_BARS = "Montrer quoi vendre ou désenchanter chez le marchand, à l'hôtel des ventes et en Enchantement",
 })

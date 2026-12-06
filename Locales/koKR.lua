@@ -93,5 +93,8 @@ ns.AddLocale({ "koKR" }, {
 	BAR_IGNORED = "무시됨",
 	BAR_HINT_IGNORE = "Shift + 우클릭으로 아이템 무시",
 	BAR_HINT_UNIGNORE = "Shift + 우클릭으로 아이템 무시 해제",
+	BAR_HINT_SELL = "우클릭: 판매 · Shift + 우클릭: 무시",
+	BAR_HINT_POST = "우클릭: 판매 등록 · Shift + 우클릭: 무시",
+	BAR_BACK = "뒤로",
 	SET_DESTINATION_BARS = "상인, 경매장, 마법부여 창에서 판매하거나 마력 추출할 아이템 표시",
 })

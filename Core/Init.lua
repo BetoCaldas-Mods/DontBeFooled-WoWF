@@ -70,6 +70,9 @@ local L = {
 	BAR_IGNORED = "Ignored",
 	BAR_HINT_IGNORE = "Shift + right click an item to ignore it",
 	BAR_HINT_UNIGNORE = "Shift + right click an item to stop ignoring it",
+	BAR_HINT_SELL = "Right click: sell · Shift + right click: ignore",
+	BAR_HINT_POST = "Right click: put up for sale · Shift + right click: ignore",
+	BAR_BACK = "Back",
 	SET_DESTINATION_BARS = "Show what to sell or disenchant at the vendor, auction house and Enchanting",
 }
 ns.L = L

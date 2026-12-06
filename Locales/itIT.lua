@@ -93,5 +93,8 @@ ns.AddLocale({ "itIT" }, {
 	BAR_IGNORED = "Ignorati",
 	BAR_HINT_IGNORE = "Maiusc + clic destro su un oggetto per ignorarlo",
 	BAR_HINT_UNIGNORE = "Maiusc + clic destro su un oggetto per non ignorarlo più",
+	BAR_HINT_SELL = "Clic destro: vendi · Maiusc + clic destro: ignora",
+	BAR_HINT_POST = "Clic destro: metti in vendita · Maiusc + clic destro: ignora",
+	BAR_BACK = "Indietro",
 	SET_DESTINATION_BARS = "Mostra cosa vendere o disincantare al mercante, alla casa d'aste e in Incantamento",
 })

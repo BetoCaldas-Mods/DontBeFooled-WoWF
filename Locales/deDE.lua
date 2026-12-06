@@ -93,5 +93,8 @@ ns.AddLocale({ "deDE" }, {
 	BAR_IGNORED = "Ignoriert",
 	BAR_HINT_IGNORE = "Umschalt + Rechtsklick auf einen Gegenstand, um ihn zu ignorieren",
 	BAR_HINT_UNIGNORE = "Umschalt + Rechtsklick auf einen Gegenstand, um ihn nicht mehr zu ignorieren",
+	BAR_HINT_SELL = "Rechtsklick: verkaufen · Umschalt + Rechtsklick: ignorieren",
+	BAR_HINT_POST = "Rechtsklick: zum Verkauf anbieten · Umschalt + Rechtsklick: ignorieren",
+	BAR_BACK = "Zurück",
 	SET_DESTINATION_BARS = "Beim Händler, im Auktionshaus und bei Verzauberkunst zeigen, was verkauft oder entzaubert werden sollte",
 })

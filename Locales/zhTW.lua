@@ -93,5 +93,8 @@ ns.AddLocale({ "zhTW" }, {
 	BAR_IGNORED = "已忽略",
 	BAR_HINT_IGNORE = "Shift + 右鍵點擊物品以忽略",
 	BAR_HINT_UNIGNORE = "Shift + 右鍵點擊物品以取消忽略",
+	BAR_HINT_SELL = "右鍵點擊：出售 · Shift + 右鍵點擊：忽略",
+	BAR_HINT_POST = "右鍵點擊：上架出售 · Shift + 右鍵點擊：忽略",
+	BAR_BACK = "返回",
 	SET_DESTINATION_BARS = "在商人、拍賣場和附魔視窗顯示該出售或分解的物品",
 })

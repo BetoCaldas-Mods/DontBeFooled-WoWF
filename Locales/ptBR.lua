@@ -93,5 +93,8 @@ ns.AddLocale({ "ptBR" }, {
 	BAR_IGNORED = "Ignorados",
 	BAR_HINT_IGNORE = "Shift + clique direito num item para ignorá-lo",
 	BAR_HINT_UNIGNORE = "Shift + clique direito num item para deixar de ignorá-lo",
+	BAR_HINT_SELL = "Clique direito: vender · Shift + clique direito: ignorar",
+	BAR_HINT_POST = "Clique direito: pôr à venda · Shift + clique direito: ignorar",
+	BAR_BACK = "Voltar",
 	SET_DESTINATION_BARS = "Mostrar o que vender ou desencantar no vendedor, no leilão e no Encantamento",
 })
