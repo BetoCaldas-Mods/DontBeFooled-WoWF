@@ -6,7 +6,9 @@ local ADDON, ns = ...
 -- buttons running /use on the bag slot (never in combat). Auction house: the bag's own right click doesn't use the item,
 -- it calls AuctionHouseFrame:SetPostItem (Blizzard's ContainerFrame.lua), so the icon calls it too: the Sell tab opens
 -- with the item and fills in the lowest price. Shift + right click adds the item to the ignore list or takes it out.
--- Secure buttons can't change in combat: the bar catches up when combat ends.
+-- The bar closes when combat starts (PLAYER_REGEN_DISABLED comes just before the lockdown, so it still can) and comes
+-- back when combat ends if its window is still open. Secure buttons can't change in combat: whatever is asked during
+-- it waits for the end.
 local DestinationBar = {}
 ns.DestinationBar = DestinationBar
 
@@ -326,7 +328,7 @@ end
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "MERCHANT_SHOW", "MERCHANT_CLOSED", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED",
 	"TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "TRADE_SKILL_LIST_UPDATE", "BAG_UPDATE_DELAYED", "GET_ITEM_INFO_RECEIVED",
-	"PLAYER_REGEN_ENABLED" }) do
+	"PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
 	pcall(events.RegisterEvent, events, e)
 end
 events:SetScript("OnEvent", function(_, event, arg1)
@@ -348,6 +350,12 @@ events:SetScript("OnEvent", function(_, event, arg1)
 		end
 	elseif event == "TRADE_SKILL_CLOSE" then
 		hideIf("disenchant")
+	elseif event == "PLAYER_REGEN_DISABLED" then
+		if frame and frame:IsShown() and current then
+			local dest = current
+			DestinationBar.Hide()
+			afterCombat = dest -- back after combat if its window is still open
+		end
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		local todo = afterCombat
 		afterCombat = nil
@@ -356,7 +364,10 @@ events:SetScript("OnEvent", function(_, event, arg1)
 		elseif todo == "refresh" then
 			DestinationBar.Refresh()
 		elseif todo then
-			DestinationBar.Show(todo)
+			local anchor = anchorFrame(todo)
+			local open = anchor and anchor:IsShown()
+			if todo == "disenchant" then open = open and enchantingOpen() end
+			if open then DestinationBar.Show(todo) end
 		end
 	elseif event == "GET_ITEM_INFO_RECEIVED" then
 		if arg1 and waiting[arg1] then later() end
