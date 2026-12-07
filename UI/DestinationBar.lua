@@ -2,10 +2,11 @@ local ADDON, ns = ...
 
 -- The destination bar: a window beside the vendor, the auction house or the Enchanting window that shows the bag
 -- items whose best destination is that window (Core/Destination.lua), one icon per item (Core/Bars.lua). On the vendor
--- and auction bars a right click does what right clicking the bag item does (sell; open it in the auction house Sell
--- tab, which fills in the lowest price): the icons are the game's secure buttons, so nothing of ours touches the
--- auction house frames. Shift + right click adds the item to the ignore list or takes it out. Secure buttons can't
--- change in combat: the bar catches up when combat ends.
+-- and auction bars a right click does what right clicking the bag item does. Vendor: the icons are the game's secure
+-- buttons running /use on the bag slot (never in combat). Auction house: the bag's own right click doesn't use the item,
+-- it calls AuctionHouseFrame:SetPostItem (Blizzard's ContainerFrame.lua), so the icon calls it too: the Sell tab opens
+-- with the item and fills in the lowest price. Shift + right click adds the item to the ignore list or takes it out.
+-- Secure buttons can't change in combat: the bar catches up when combat ends.
 local DestinationBar = {}
 ns.DestinationBar = DestinationBar
 
@@ -127,11 +128,23 @@ local function onEnter(self)
 	GameTooltip:Show()
 end
 
--- After the secure action (if any): Shift + right click toggles the ignore list. Clicks register on release only.
+-- Opens the bag slot in the auction house Sell tab, as the bag's own right click does.
+local function post(bag, slot)
+	local ah = AuctionHouseFrame
+	if not (ah and ah:IsShown() and ah.SetPostItem and ItemLocation) then return end
+	local location = ItemLocation:CreateFromBagAndSlot(bag, slot)
+	if location:IsValid() then ah:SetPostItem(location) end
+end
+
+-- After the secure action (if any): Shift + right click toggles the ignore list; on the auction bar a plain right click
+-- opens the item in the Sell tab. Clicks register on release only.
 local function onClick(self, mouse)
-	if mouse == "RightButton" and IsShiftKeyDown() and self.itemID and not InCombatLockdown() then
+	if mouse ~= "RightButton" or not self.itemID or InCombatLockdown() then return end
+	if IsShiftKeyDown() then
 		ns.Bars.ToggleIgnored(ns.db.ignored, self.itemID)
 		DestinationBar.Refresh()
+	elseif self.action == "post" then
+		post(self.bag, self.slot)
 	end
 end
 
@@ -249,13 +262,15 @@ function DestinationBar.Refresh()
 		b:SetAlpha(icon.ignored and 0.5 or 1)
 		b.count:SetText(icon.count > 1 and icon.count or "")
 		b.itemID, b.bag, b.slot = icon.itemID, icon.bag, icon.slot
-		-- The same as /use on the bag slot: sells at the vendor, opens the auction house Sell tab.
 		local action = ns.Bars.ClickAction(current, icon.ignored)
-		b:SetAttribute("type2", action and "macro" or nil)
-		b:SetAttribute("macrotext", action and ("/use %d %d"):format(icon.bag, icon.slot) or nil)
+		b.action = action
+		local use = action == "use"
+		b:SetAttribute("type2", use and "macro" or nil)
+		b:SetAttribute("macrotext", use and ns.Bars.UseMacro(icon.bag, icon.slot) or nil)
 		b:Show()
 	end
 	for i = #list + 1, #buttons do
+		buttons[i].action = nil
 		buttons[i]:SetAttribute("type2", nil)
 		buttons[i]:SetAttribute("macrotext", nil)
 		buttons[i]:Hide()

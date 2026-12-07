@@ -42,12 +42,18 @@ function Bars.ToggleIgnored(ignored, itemID)
 	return true
 end
 
--- What a right click on an icon does: "item" (the same as right clicking the bag item: sell at the vendor, open it in
--- the auction house Sell tab) on the vendor and auction bars; nothing on the disenchant bar or on an ignored item.
-local ACTS = { vendor = true, auction = true }
+-- What a right click on an icon does, the same as right clicking the bag item: "use" on the vendor bar (sells it),
+-- "post" on the auction bar (opens it in the Sell tab); nothing on the disenchant bar or on an ignored item.
+local ACTS = { vendor = "use", auction = "post" }
 function Bars.ClickAction(dest, ignored)
-	if ACTS[dest] and not ignored then return "item" end
-	return nil
+	if ignored then return nil end
+	return ACTS[dest]
+end
+
+-- The secure macro behind a vendor icon. [nocombat]: the bar can't be updated or hidden in combat, so its icons may
+-- point at a closed vendor or a slot that changed; in combat they use nothing.
+function Bars.UseMacro(bag, slot)
+	return ("/use [nocombat] %d %d"):format(bag, slot)
 end
 
 -- The locale key of the footer hint for a bar and view.

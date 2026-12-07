@@ -43,6 +43,11 @@ postar no leilão a partir do ícone. O preço do leilão deve ser o menor que e
   atualiza ao sair do combate.
 - Textos novos nos 10 idiomas; changelog da 1.4.0 e o design original atualizados.
 
+**Corrigido na revisão (2026-12-06):** no leilão, o clique direito da bolsa não "usa" o item — o código do jogo
+(ContainerFrame.lua) chama `AuctionHouseFrame:SetPostItem`. Um `/use` pela barra do leilão usaria o item de verdade
+(beberia uma poção). Então a barra do leilão chama `SetPostItem` como a bolsa; só a do vendedor usa o botão protegido,
+com `/use [nocombat] bolsa espaço` para nunca usar nada em combate.
+
 ## Fora desta versão
 
 - Botão "vender tudo" no vendedor.
