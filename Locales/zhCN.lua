@@ -112,7 +112,7 @@ ns.AddLocale({ "zhCN" }, {
 	DARKMOON_PLAN_TO_LIST = "计划加入清单",
 	DARKMOON_PLAN_ADDED = "暗月马戏团计划已加入清单。",
 	DARKMOON_TIER = "第 %d 档 · 每次上交 %d 张奖券 · %s",
-	DARKMOON_LEFT = "最多再上交 %d 次（下面各档的上交也算）",
+	DARKMOON_LEFT = "最多再上交 %d 次",
 	DARKMOON_NO_LIMIT = "永不关闭",
 	DARKMOON_CLOSED_REP = "已因你的声望永久关闭",
 	DARKMOON_CLOSED_LEVEL = "需要 %d 级",
@@ -123,5 +123,5 @@ ns.AddLocale({ "zhCN" }, {
 	DARKMOON_MAX_REP = "声望上限 %d",
 	DARKMOON_MARK_TURNIN = "暗月马戏团：第 %d 档上交物品（每次 %d 个，%d 张奖券）",
 	DARKMOON_MARK_REAGENT = "暗月马戏团：制作 %s 的材料",
-	DARKMOON_PLAN_CAPPED = "还差 %d 张奖券（目标 %d，已有 %d）：该角色最多只能获得 %d 张（等级和声望限制），花费 %s",
+	DARKMOON_PLAN_CAPPED = "还差 %d 张奖券（目标 %d，已有 %d）：该角色最多只能获得 %d 张，花费 %s",
 })

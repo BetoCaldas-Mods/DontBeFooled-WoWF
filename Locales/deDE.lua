@@ -112,7 +112,7 @@ ns.AddLocale({ "deDE" }, {
 	DARKMOON_PLAN_TO_LIST = "Plan auf meine Liste",
 	DARKMOON_PLAN_ADDED = "Plan für den Dunkelmond-Jahrmarkt auf die Liste gesetzt.",
 	DARKMOON_TIER = "Rang %d · %d Lose pro Abgabe · %s",
-	DARKMOON_LEFT = "noch bis zu %d Abgaben (niedrigere Ränge zählen mit)",
+	DARKMOON_LEFT = "noch bis zu %d Abgaben",
 	DARKMOON_NO_LIMIT = "schließt nie",
 	DARKMOON_CLOSED_REP = "durch deinen Ruf für immer geschlossen",
 	DARKMOON_CLOSED_LEVEL = "benötigt Stufe %d",
@@ -123,5 +123,5 @@ ns.AddLocale({ "deDE" }, {
 	DARKMOON_MAX_REP = "max. Ruf %d",
 	DARKMOON_MARK_TURNIN = "Dunkelmond-Jahrmarkt: Abgabe Rang %d (%d pro Abgabe, %d Lose)",
 	DARKMOON_MARK_REAGENT = "Dunkelmond-Jahrmarkt: Material für %s",
-	DARKMOON_PLAN_CAPPED = "Es fehlen %d von %d Losen (du hast %d): dieser Charakter schafft nur %d (Stufe und Ruf), für %s",
+	DARKMOON_PLAN_CAPPED = "Es fehlen %d von %d Losen (du hast %d): dieser Charakter schafft nur %d, für %s",
 })

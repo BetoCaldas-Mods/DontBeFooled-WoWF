@@ -112,7 +112,7 @@ ns.AddLocale({ "frFR" }, {
 	DARKMOON_PLAN_TO_LIST = "Plan dans ma liste",
 	DARKMOON_PLAN_ADDED = "Plan de la Foire de Sombrelune ajouté à la liste.",
 	DARKMOON_TIER = "Palier %d · %d billets par remise · %s",
-	DARKMOON_LEFT = "jusqu'à %d remises de plus (les paliers inférieurs comptent aussi)",
+	DARKMOON_LEFT = "jusqu'à %d remises de plus",
 	DARKMOON_NO_LIMIT = "ne ferme jamais",
 	DARKMOON_CLOSED_REP = "fermé pour de bon par votre réputation",
 	DARKMOON_CLOSED_LEVEL = "niveau %d requis",
@@ -123,5 +123,5 @@ ns.AddLocale({ "frFR" }, {
 	DARKMOON_MAX_REP = "réputation max. %d",
 	DARKMOON_MARK_TURNIN = "Foire de Sombrelune : remise du palier %d (%d par remise, %d billets)",
 	DARKMOON_MARK_REAGENT = "Foire de Sombrelune : composant pour %s",
-	DARKMOON_PLAN_CAPPED = "Il manque %d billets sur %d (vous en avez %d) : ce personnage ne peut atteindre que %d (niveau et réputation), pour %s",
+	DARKMOON_PLAN_CAPPED = "Il manque %d billets sur %d (vous en avez %d) : ce personnage ne peut atteindre que %d, pour %s",
 })
