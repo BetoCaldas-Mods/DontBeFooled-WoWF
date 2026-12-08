@@ -1,18 +1,19 @@
 # Changelog
 
-## 1.4.0 (unreleased)
+## 1.4.0 (2026-12-07)
 
-Vendor, auction house or disenchant? Open the window and Don't Be Fooled shows which of your bag items belong there.
+Vendor, auction house or disenchant? Open the window and Don't Be Fooled shows which of your bag items belong there, and lets you sell them from the bar.
 
 ### Added
 - A bar of item icons opens beside the vendor ("Sell to the vendor"), the auction house ("Sell at the auction house") and the Enchanting window ("Disenchant"). Hover an icon for the usual tooltip and its verdict. Drag the bar anywhere; each bar remembers its place.
 - Right click an icon to do what right clicking the item in your bag does: at the vendor it sells it, at the auction house it opens it in the Sell tab with the lowest current price filled in, ready for you to post. A left click does nothing, and the Disenchant bar only shows.
-- The bar closes when combat starts and comes back when it ends, if the vendor, auction house or Enchanting window is still open.
 - Each item appears only in the bar of its best destination. The auction house and disenchanting only beat the vendor by your minimum profit; between them the higher value wins.
 - Disenchanting counts when someone can do it: this character, or another character of yours on the same realm and faction with enough Enchanting for the item's level (bound items: this character only). Other characters count after logging in once with this version. Without anyone to disenchant it, the item goes to the vendor or the auction house as before.
 - The disenchant value comes from TradeSkillMaster ("Destroy") or Auctionator, minus the 5% auction house cut the materials still pay.
 - Ignore list: Shift + right click an icon to keep that item out of every bar. The "Ignored" button shows ignored items in grey (it reads "Back" while they are shown); Shift + right click brings one back.
+- The bar closes when combat starts and comes back when it ends, if the vendor, auction house or Enchanting window is still open.
 - A setting turns the bars off.
+- New texts in all 10 languages.
 
 ## 1.3.0 (2026-12-04)
 
