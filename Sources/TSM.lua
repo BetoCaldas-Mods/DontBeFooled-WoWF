@@ -43,3 +43,13 @@ ns.Sources.Register("sales", {
 		return decimal("DBRegionSaleRate", item), decimal("DBRegionSoldPerDay", item)
 	end,
 })
+
+-- Disenchant value for the destination bars: TSM's "Destroy" source (the expected materials times their price).
+ns.Sources.Register("disenchant", {
+	name = "TSM",
+	priority = 100,
+	IsAvailable = available,
+	GetDisenchantValue = function(itemID)
+		return TSM_API.GetCustomPriceValue("Destroy", "i:" .. itemID)
+	end,
+})

@@ -48,6 +48,7 @@ local function sync()
 	panel.minimap:SetChecked(not (ns.db.minimap and ns.db.minimap.hide))
 	panel.source:SetText(PRICE_CHOICES[choiceIndex()].label())
 	panel.vendor:SetChecked(ns.db.settings.vendorCheck)
+	panel.bars:SetChecked(ns.db.settings.destinationBars)
 	if not panel.minProfit:HasFocus() then panel.minProfit:SetText(tostring(ns.db.settings.minProfit)) end
 	local on = ns.db.settings.vendorCheck
 	if on then panel.minProfit:Enable() else panel.minProfit:Disable() end
@@ -57,7 +58,7 @@ end
 
 local function create()
 	panel = CreateFrame("Frame", "DontBeFooledSettings", DontBeFooledFrame, "BackdropTemplate")
-	panel:SetSize(250, 318)
+	panel:SetSize(250, 366)
 	panel:SetPoint("TOPLEFT", DontBeFooledFrame, "TOPRIGHT", -2, 0)
 	panel:SetBackdrop({
 		bgFile = "Interface/DialogFrame/UI-DialogBox-Background-Dark",
@@ -142,9 +143,17 @@ local function create()
 	percent:SetPoint("LEFT", panel.minProfit, "RIGHT", 4, 0)
 	percent:SetText("%")
 
+	-- The label wraps to two or three lines: the checkbox sits lower and the reset button below its last line.
+	panel.bars = checkbox(-288, L.SET_DESTINATION_BARS)
+	panel.bars:SetScript("OnClick", function(self)
+		ns.db.settings.destinationBars = self:GetChecked() and true or false
+		if not ns.db.settings.destinationBars and ns.DestinationBar then ns.DestinationBar.Hide() end
+		sync()
+	end)
+
 	local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
 	reset:SetSize(200, 22)
-	reset:SetPoint("TOPLEFT", 16, -282)
+	reset:SetPoint("TOPLEFT", 16, -330)
 	reset:SetText(L.SET_RESET_WINDOW)
 	reset:SetScript("OnClick", function()
 		ns.db.window = nil

@@ -87,3 +87,22 @@ T.test("sources: sale data needs both numbers, and an erroring source is skipped
 	local rate, perDay = sales.Sales(1)
 	T.eq(rate, 0.144); T.eq(perDay, 2.376)
 end)
+
+-- Disenchant value, for the destination bars. Fresh namespace.
+local de = T.ns({ "Sources/Sources.lua" }).Sources
+
+T.test("sources: no disenchant source means no value", function()
+	T.eq(de.DisenchantValue(1), nil)
+end)
+
+T.test("sources: disenchant value from the highest available source that knows it", function()
+	de.Register("disenchant", { name = "Off", priority = 90, IsAvailable = function() return false end,
+		GetDisenchantValue = function() return 999 end })
+	de.Register("disenchant", { name = "Broken", priority = 80, IsAvailable = function() return true end,
+		GetDisenchantValue = function() error("boom") end })
+	de.Register("disenchant", { name = "Zero", priority = 70, IsAvailable = function() return true end,
+		GetDisenchantValue = function() return 0 end })
+	de.Register("disenchant", { name = "Low", priority = 10, IsAvailable = function() return true end,
+		GetDisenchantValue = function() return 321 end })
+	T.eq(de.DisenchantValue(1), 321)
+end)

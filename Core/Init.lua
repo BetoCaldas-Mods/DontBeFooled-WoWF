@@ -60,6 +60,20 @@ local L = {
 	LOSS_DETAIL = "Auction house loses money: %d h listings sell %d%% of the time",
 	SET_VENDOR_CHECK = "Show in item tooltips where to sell",
 	SET_MIN_PROFIT = "Minimum profit over the vendor",
+	BAR_VENDOR = "Sell to the vendor",
+	BAR_AUCTION = "Sell at the auction house",
+	BAR_DISENCHANT = "Disenchant",
+	BAR_TITLE = "%s (%d)",
+	BAR_EMPTY_VENDOR = "No items to sell to the vendor",
+	BAR_EMPTY_AUCTION = "No items to sell at the auction house",
+	BAR_EMPTY_DISENCHANT = "No items to disenchant",
+	BAR_IGNORED = "Ignored",
+	BAR_HINT_IGNORE = "Shift + right click an item to ignore it",
+	BAR_HINT_UNIGNORE = "Shift + right click an item to stop ignoring it",
+	BAR_HINT_SELL = "Right click: sell · Shift + right click: ignore",
+	BAR_HINT_POST = "Right click: put up for sale · Shift + right click: ignore",
+	BAR_BACK = "Back",
+	SET_DESTINATION_BARS = "Show what to sell or disenchant at the vendor, auction house and Enchanting",
 }
 ns.L = L
 
@@ -104,6 +118,9 @@ if CreateFrame then
 		if type(db.settings.countAlts) ~= "boolean" then db.settings.countAlts = true end
 		if type(db.settings.vendorCheck) ~= "boolean" then db.settings.vendorCheck = true end
 		if type(db.settings.minProfit) ~= "number" or db.settings.minProfit < 0 then db.settings.minProfit = 10 end
+		if type(db.settings.destinationBars) ~= "boolean" then db.settings.destinationBars = true end
+		if type(db.ignored) ~= "table" then db.ignored = {} end
+		if type(db.barPos) ~= "table" then db.barPos = {} end
 		ns.Sources.SetPreferred("price", db.settings.priceSource)
 		ns.Sources.SetCountAlts(db.settings.countAlts)
 		ns.List.Migrate(db)

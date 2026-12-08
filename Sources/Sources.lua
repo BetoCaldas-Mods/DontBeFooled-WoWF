@@ -11,11 +11,13 @@ local ADDON, ns = ...
 --       GetOwned = function(itemID) return total, onThisCharacter, onOtherCharacters end })
 --   ns.Sources.Register("sales", { name = "...", priority = 50, IsAvailable = ...,
 --       GetSales = function(itemID) return saleRate, soldPerDay end })  -- region data, for the vendor check
+--   ns.Sources.Register("disenchant", { name = "...", priority = 50, IsAvailable = ...,
+--       GetDisenchantValue = function(itemID) return <copper or nil> end })  -- materials' value, for the bars
 -- The available source with the highest priority is used. Nothing else in the addon changes.
 local Sources = {}
 ns.Sources = Sources
 
-local registry = { price = {}, inventory = {}, sales = {} }
+local registry = { price = {}, inventory = {}, sales = {}, disenchant = {} }
 local preferred = {}
 local countAlts = true
 
@@ -97,6 +99,19 @@ function Sources.Sales(itemID)
 		if ok and available then
 			local ok2, rate, perDay = pcall(s.GetSales, itemID)
 			if ok2 and type(rate) == "number" and type(perDay) == "number" then return rate, perDay end
+		end
+	end
+	return nil
+end
+
+-- Expected value of the materials from disenchanting one item (copper, before the auction house cut), or nil when
+-- no available source knows it. Sources are asked in priority order until one gives a value above 0.
+function Sources.DisenchantValue(itemID)
+	for _, s in ipairs(ordered("disenchant")) do
+		local ok, available = pcall(s.IsAvailable)
+		if ok and available then
+			local ok2, value = pcall(s.GetDisenchantValue, itemID)
+			if ok2 and type(value) == "number" and value > 0 then return value end
 		end
 	end
 	return nil

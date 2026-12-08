@@ -37,24 +37,30 @@ function VendorCheck.Deposit(vendor, hours)
 	return math.max(VendorCheck.MIN_DEPOSIT, math.floor(vendor * VendorCheck.RATE[hours]))
 end
 
+-- Expected auction house income per unit, and the listing length in hours (nil without sale data).
+-- o as in Evaluate, but vendor may be 0 or nil (the deposit is then the minimum). Nil when the price is missing.
+function VendorCheck.Expected(o)
+	local price = o.price
+	if type(price) ~= "number" or price <= 0 then return nil end
+	local vendor = type(o.vendor) == "number" and o.vendor > 0 and o.vendor or 0
+	local net = price * (1 - VendorCheck.AH_CUT)
+	local s, perDay = o.saleRate, o.soldPerDay
+	-- Data out of range (a rate above 1, negative sales) means a scale mistake: honest "unknown" beats a wrong verdict.
+	if type(s) == "number" and s >= 0 and s <= 1 and type(perDay) == "number" and perDay >= 0 then
+		local hours = VendorCheck.Duration(perDay, o.time)
+		if s <= 0 then return -math.huge, hours end
+		return net - VendorCheck.Deposit(vendor, hours) * (1 - s) / s, hours
+	end
+	return net, nil
+end
+
 -- o = { vendor, price, minProfit, saleRate?, soldPerDay?, time? }, copper per unit. Nil when either price is missing.
 function VendorCheck.Evaluate(o)
 	local vendor, price = o.vendor, o.price
 	if type(vendor) ~= "number" or vendor <= 0 or type(price) ~= "number" or price <= 0 then return nil end
-	local net = price * (1 - VendorCheck.AH_CUT)
 	local result = {}
-	local s, perDay = o.saleRate, o.soldPerDay
-	-- Data out of range (a rate above 1, negative sales) means a scale mistake: honest "unknown" beats a wrong verdict.
-	if type(s) == "number" and s >= 0 and s <= 1 and type(perDay) == "number" and perDay >= 0 then
-		result.hours, result.saleRate = VendorCheck.Duration(perDay, o.time), s
-		if s <= 0 then
-			result.expected = -math.huge
-		else
-			result.expected = net - VendorCheck.Deposit(vendor, result.hours) * (1 - s) / s
-		end
-	else
-		result.expected = net
-	end
+	result.expected, result.hours = VendorCheck.Expected(o)
+	if result.hours then result.saleRate = o.saleRate end
 	result.vendor, result.minProfit = vendor, o.minProfit or 0
 	result.loss = result.expected <= 0
 	result.warn = result.expected < vendor * (1 + result.minProfit / 100)

@@ -29,6 +29,8 @@ Locales\zhCN.lua
 Locales\zhTW.lua
 Core\Money.lua
 Core\VendorCheck.lua
+Core\Destination.lua
+Core\Bars.lua
 Core\Search.lua
 Core\Catalog.lua
 Core\Cost.lua
@@ -39,6 +41,7 @@ Core\Crafts.lua
 Core\ListPlan.lua
 Core\Stock.lua
 Core\Known.lua
+Core\Disenchant.lua
 Core\Orders.lua
 Core\TableLayout.lua
 Data\Recipes\enchanting.lua
@@ -71,4 +74,5 @@ Data\Orders.lua
 UI\MainWindow.lua
 UI\Settings.lua
 UI\VendorTooltip.lua
+UI\DestinationBar.lua
 UI\MinimapButton.lua
