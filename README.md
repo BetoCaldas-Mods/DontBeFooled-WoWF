@@ -8,6 +8,16 @@ Names? Names cost extra. Twenty years I've worked the docks of Booty Bay, and I'
 
 So I'm letting you in on my little secret. Free of charge. (Don't tell my cousin.)
 
+## New: the Darkmoon Faire, priced to the copper
+
+The Faire's in town and everybody wants that 1200-ticket amulet. Know what I see from my stall? A crowd of folks paying double for their tickets. Not you, friend. Open the menu, pick **Darkmoon Faire** under **Events**, and let a goblin do the math.
+
+- **Tell me your goal, I'll tell you the bill.** Type how many Darkmoon Prize Tickets you want (1200 to start) and I build the **cheapest plan** to get there: which hand-ins, how many of each, how many items to buy and the **grand total**. The tickets you already have come off the top, and the page updates by itself after every hand-in.
+- **I read the Faire's fine print so you don't have to.** Every hand-in gives 100 Darkmoon Faire reputation, and the four lower tiers close for good once your reputation reaches their limit. Those last few hand-ins are shared between the tiers, so one that looks cheap per ticket can cost you more than it saves. I try every split, fill the rest with the top tier (it never closes), and list the plan in the order to hand it in: lowest tier first.
+- **Every tier at a glance**: tickets per hand-in, the reputation where it closes, how many hand-ins it still takes, and its **3 cheapest hand-ins** right now. Closed by your level or reputation? I say so.
+- **Buy it or make it?** Each hand-in is priced ready-made or crafted by you or one of your alts, whichever is cheaper, even down to **smelting the ore yourself** when that beats buying the bars. A **Craft** button puts the materials on your list, and **Plan to my list** puts the whole plan there, ready to search and buy in a single run.
+- **Hover any item** and I'll tell you if it's a Darkmoon hand-in, or a material for one. That ore in your bank? It makes a Thorium Widget.
+
 ## What this beauty does
 
 - **Every profession in the game, right there in your pocket.** Enchanting, Alchemy, Blacksmithing, Leatherworking, Tailoring, Engineering, Cooking, First Aid, Poisons and Smelting. Pick the ones you want from the menu and each gets its own tab, tidy and sorted. And no, you don't need to know any of them. You think I learned them? I *buy* things, friend.
@@ -34,6 +44,7 @@ So I'm letting you in on my little secret. Free of charge. (Don't tell my cousin
 3. Walk to the auction house and hit the search button on the recipe, or **Search list** on your list.
 4. Now go talk to that crafter, and **don't be fooled**.
 5. Bags full of loot? Hover each piece and I'll tell you whether it goes to the auction house or the vendor.
+6. Darkmoon Faire in town? Pick **Darkmoon Faire** under **Events**, set your ticket goal, hit **Plan to my list** and search your list at the auction house.
 
 ## Commands
 
