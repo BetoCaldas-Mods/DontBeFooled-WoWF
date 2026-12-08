@@ -77,24 +77,30 @@ function Tab.Create(parent)
 	Tab.list.scroll:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -24, 0)
 end
 
--- One writ or crate of the orders block: name, quantity (crates), Materials | Ready (writs someone can craft), remove.
+-- One writ, crate or Darkmoon turn-in of the orders block: name, quantity (crates, turn-ins),
+-- Materials | Ready (when someone can craft it), remove.
 local function orderRow(it, indent)
 	local lists = ns.db.lists
 	local kind, id = it.kind, it.id
-	local data = kind == "writ" and ns.OrderData.writs[id] or ns.OrderData.crates[id]
-	local label
+	local label, craftable
 	if kind == "writ" then
+		local data = ns.OrderData.writs[id]
 		label = (data.n > 1 and (data.n .. "x ") or "") .. (ns.Recipes.ItemName(data.i) or "...")
+		craftable = ns.Known.CrafterOf(data.i) ~= nil
+	elseif kind == "darkmoon" then
+		-- one turn-in's worth in the label; the quantity box counts turn-ins
+		label = L.EVENT_DARKMOON .. ": " .. UI.DarkmoonLabel(id, ns.DarkmoonData.turnins[id])
+		craftable = ns.Known.CrafterOf(id) ~= nil
 	else
+		local data = ns.OrderData.crates[id]
 		local name = ns.Recipes.ItemName(id) or data.en
 		label = name:match("^[^:]+:%s*(.+)$") or name
 	end
-	local craftable = kind == "writ" and ns.Known.CrafterOf(data.i) ~= nil
 	return {
 		indent = indent, height = 18, left = label,
 		tooltip = function(tip) tip:SetItemByID(id) end,
-		qty = kind == "crate" and {
-			key = "crate" .. id, value = it.qty,
+		qty = (kind == "crate" or kind == "darkmoon") and {
+			key = kind .. id, value = it.qty,
 			onInput = function(v) ns.List.SetOrderQty(lists, kind, id, v) end,
 			onChange = function(v) ns.List.SetOrderQty(lists, kind, id, v); Tab.Render() end,
 		} or nil,

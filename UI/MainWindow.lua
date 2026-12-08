@@ -5,8 +5,8 @@ local UI, L = ns.UI, ns.L
 local frame, tabs, current, menu, profButton
 local MIN_W, MIN_H, DEFAULT_H = UI.WIDTH, 300, 500
 
--- The orders pages chosen from the same menu as the professions (ns.UI.OrdersTab).
-local ORDER_LABELS = { writs = "ORDERS_WRITS", crates = "ORDERS_CRATES" }
+-- The orders and event pages chosen from the same menu as the professions (ns.UI.OrdersTab).
+local ORDER_LABELS = { writs = "ORDERS_WRITS", crates = "ORDERS_CRATES", darkmoon = "EVENT_DARKMOON" }
 
 local function profLabel(key)
 	if ORDER_LABELS[key] then return L[ORDER_LABELS[key]] end
@@ -205,8 +205,10 @@ local function createGrip()
 	end)
 end
 
--- The profession menu: one button per ns.PROFESSIONS entry, in that order.
+-- The menu: PROFESSIONS (one button per ns.PROFESSIONS entry, in that order), ORDERS (with the faction's name
+-- under it) and EVENTS. Headings never wrap: the menu grows to fit them, so each one keeps its own row.
 local MENU_ROW = 18
+local HEADING_GAP = 3 -- between a heading and its first entry
 local function createMenu()
 	menu = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 	menu:SetFrameStrata("DIALOG")
@@ -243,35 +245,44 @@ local function createMenu()
 		menu.buttons[#menu.buttons + 1] = b
 		y = y - MENU_ROW
 	end
+	-- a gray line between sections
+	local function separator()
+		local line = menu:CreateTexture(nil, "ARTWORK")
+		line:SetColorTexture(0.5, 0.5, 0.5, 0.6)
+		line:SetHeight(1)
+		line:SetPoint("TOPLEFT", 12, y - 4)
+		line:SetPoint("TOPRIGHT", -12, y - 4)
+		y = y - 9
+	end
+	-- one line of heading text, aligned with the entries' text; last = the heading's last line
+	local function heading(text, font, last)
+		local fs = menu:CreateFontString(nil, "OVERLAY", font or "GameFontNormalSmall")
+		fs:SetPoint("TOPLEFT", 24, y - 2)
+		fs:SetJustifyH("LEFT")
+		fs:SetWordWrap(false)
+		fs:SetText(text)
+		textW = math.max(textW, fs:GetStringWidth() or 0)
+		y = y - math.ceil(fs:GetStringHeight() or 12) - 2 - (last == false and 0 or HEADING_GAP)
+	end
+
+	heading(L.MENU_PROFESSIONS)
 	for _, p in ipairs(ns.PROFESSIONS) do entry(p.key) end
 
-	-- ENCOMENDAS · <faction>: a separator, the heading (may wrap) and the two orders pages
-	local line = menu:CreateTexture(nil, "ARTWORK")
-	line:SetColorTexture(0.5, 0.5, 0.5, 0.6)
-	line:SetHeight(1)
-	line:SetPoint("TOPLEFT", 12, y - 4)
-	line:SetPoint("TOPRIGHT", -12, y - 4)
-	y = y - 9
-	local heading = menu:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-	heading:SetPoint("TOPLEFT", 24, y)
-	heading:SetPoint("TOPRIGHT", -8, y)
-	heading:SetJustifyH("LEFT")
-	heading:SetWordWrap(true)
-	menu.heading = heading
+	separator()
 	local factionID = UnitFactionGroup("player") == "Horde" and 2587 or 2586
 	local ok, factionName = pcall(GetFactionInfoByID, factionID)
 	if not ok or not factionName then
 		factionName = factionID == 2587 and L.FACTION_HORDE or L.FACTION_ALLIANCE
 	end
-	heading:SetText(string.format(L.ORDERS_HEADER, factionName))
-
-	local fixedW = math.max(textW + 40, 130)
-	menu:SetWidth(fixedW)
-	local headH = math.ceil(heading:GetStringHeight() or 12) + 4
-	y = y - headH
+	heading(L.ORDERS_HEADER, nil, false)
+	heading(factionName, "GameFontDisableSmall")
 	entry("writs")
 	entry("crates")
-	menu:SetSize(math.max(textW + 40, fixedW), -y + 6)
+
+	separator()
+	heading(L.MENU_EVENTS)
+	entry("darkmoon")
+	menu:SetSize(math.max(textW + 40, 130), -y + 6)
 	menu:SetScript("OnShow", function(self)
 		local key = currentProfession()
 		for _, b in ipairs(self.buttons) do b.check:SetShown(b.key == key) end
