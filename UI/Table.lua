@@ -20,7 +20,8 @@ end
 -- columns = { {key, label, align = "LEFT"|"RIGHT", min, elastic = bool} }
 -- rows = { {group = text} | {cells = {[key] = cell}, tooltip = fn(GameTooltip)|nil} }, cell one of:
 --   {text, color = {r,g,b}}   {money = copper, craft = onClick|nil, dash = bool}   {qty = n, onChange = fn(n)}
---   {icons = {{icon, tip, onClick, dim}...}}
+--   {icons = {{icon, tip, onClick, dim}...}}   {craft = onClick|nil, dash = bool} with no money: the Craft button
+--   (or "---") alone, for a column of its own
 function UI.CreateTable(parent)
 	local tbl = { natural = 0 }
 	local header = CreateFrame("Frame", nil, parent)
@@ -47,6 +48,7 @@ function UI.CreateTable(parent)
 		if cell.money then return measure(UI.Money(cell.money)) + ((cell.craft or cell.dash) and (CRAFT_W + 6) or 0) end
 		if cell.qty then return QTY_W end
 		if cell.icons then return #cell.icons * ICON_W end
+		if cell.craft or cell.dash then return CRAFT_W end
 		return 0
 	end
 
@@ -175,6 +177,15 @@ function UI.CreateTable(parent)
 			c.text:SetText(UI.Money(cell.money))
 			c.text:SetTextColor(1, 1, 1)
 			c.text:Show()
+		elseif cell.craft then
+			c.craft:ClearAllPoints()
+			c.craft:SetPoint("RIGHT", row, "LEFT", right, 0)
+			c.craft:SetScript("OnClick", cell.craft)
+			c.craft:Show()
+		elseif cell.dash then
+			c.dash:ClearAllPoints()
+			c.dash:SetPoint("RIGHT", row, "LEFT", right, 0)
+			c.dash:Show()
 		elseif cell.qty then
 			local box = qtyBox(row, c)
 			box.spec = cell

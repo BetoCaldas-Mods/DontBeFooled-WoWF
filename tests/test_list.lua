@@ -240,3 +240,17 @@ T.test("list orders: sanitize keeps only known, distinct orders", function()
 	T.eq(clean.orders.items[2].id, 264011); T.eq(clean.orders.items[2].qty, 1); T.eq(clean.orders.items[2].mode, "ready")
 	T.eq(List.Sanitize({ orders = { items = {} } }).orders, nil)
 end)
+
+ns.DarkmoonData = { turnins = { [5134] = { n = 5, t = 1 } } }
+
+T.test("list orders: a Darkmoon turn-in has a count of turn-ins and a mode", function()
+	local l = {}
+	List.AddOrder(l, "darkmoon", 5134, 2, "mat")
+	T.eq(l.orders.items[1].qty, 2); T.eq(l.orders.items[1].mode, "mat")
+	List.SetOrderQty(l, "darkmoon", 5134, 4)
+	List.SetOrderMode(l, "darkmoon", 5134, "ready")
+	T.eq(l.orders.items[1].qty, 4); T.eq(l.orders.items[1].mode, "ready")
+	local clean = List.Sanitize({ orders = { items = { { kind = "darkmoon", id = 5134, qty = 3, mode = "x" },
+		{ kind = "darkmoon", id = 1, qty = 1 } } } })
+	T.eq(#clean.orders.items, 1); T.eq(clean.orders.items[1].qty, 3); T.eq(clean.orders.items[1].mode, "ready")
+end)

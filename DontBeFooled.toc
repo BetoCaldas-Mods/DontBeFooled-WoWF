@@ -71,8 +71,10 @@ UI\ProfessionTab.lua
 UI\ListTab.lua
 UI\OrdersTab.lua
 Data\Orders.lua
+Data\Darkmoon.lua
 UI\MainWindow.lua
 UI\Settings.lua
 UI\VendorTooltip.lua
+UI\DarkmoonTooltip.lua
 UI\DestinationBar.lua
 UI\MinimapButton.lua

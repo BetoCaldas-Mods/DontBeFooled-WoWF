@@ -3,6 +3,8 @@ local ADDON, ns = ...
 -- The orders pages: Craftsman's Writs (reputation, grouped by hand-in zone) and Waylaid Crates (Merchant's Favor,
 -- grouped by tier), as tables sized by their content. Only what can be bought or made shows (ns.Orders); a writ's
 -- item is the cheaper of ready-made and materials, and "Craft" puts it on my list as materials.
+-- The Darkmoon Faire page (an event, same machinery): the 5 turn-ins with the lowest cost per prize ticket among
+-- those the character can still hand in (level and reputation).
 local UI, L = ns.UI, ns.L
 local Tab = {}
 UI.OrdersTab = Tab
@@ -19,17 +21,26 @@ local query = ""
 local crateQty = {} -- crate quantity typed this session (crate ID -> n)
 
 -- The live dependencies of ns.Orders: prices (searched listings or the source's estimate), stock, known recipes.
+-- Making qty of an item at its cheapest (ns.Orders.CheapestMake): a reagent someone can make (a bar from ore) is made
+-- when that is cheaper. Returns the total and what to buy ({itemID, qty}), or nil.
 local function cheapestRecipe(itemID, qty, live)
-	local best, bestTotal
-	for _, spellID in ipairs(ns.Recipes.ForOutput(itemID)) do
-		local r = ns.Recipes.Get(spellID)
-		if r then
-			local reagents = ns.Crafts.Scale(r.reagents, ns.Crafts.Times(qty, r.yield))
-			local priced = ns.Pricing.Reagents(reagents, live)
-			if priced.complete and (not bestTotal or priced.total < bestTotal) then best, bestTotal = reagents, priced.total end
-		end
-	end
-	return bestTotal, best
+	local made = ns.Orders.CheapestMake(itemID, qty, {
+		recipes = function(id)
+			local list = {}
+			for _, spellID in ipairs(ns.Recipes.ForOutput(id)) do
+				local r = ns.Recipes.Get(spellID)
+				if r then list[#list + 1] = r end
+			end
+			return list
+		end,
+		price = function(list)
+			local priced = ns.Pricing.Reagents(list, live)
+			return priced.complete and priced.total or nil
+		end,
+		canMake = function(id) return ns.Known.CrafterOf(id) ~= nil end,
+	})
+	if not made then return nil end
+	return made.total, made.reagents
 end
 
 function Tab.Deps()
@@ -90,6 +101,16 @@ function UI.OrderParts(it, deps)
 		else
 			parts.ready[2] = { itemID = data.i, qty = data.n }
 		end
+		return parts
+	end
+	if it.kind == "darkmoon" then
+		local data = ns.DarkmoonData.turnins[it.id]
+		if not data then return nil end
+		local n = data.n * (it.qty or 1)
+		local reagents = it.mode == "mat" and select(2, cheapestRecipe(it.id, n, deps.live)) or nil
+		if not reagents then return { ready = { { itemID = it.id, qty = n } }, reagents = {} } end
+		local parts = { ready = {}, reagents = {} }
+		for _, r in ipairs(reagents) do parts.reagents[r.itemID] = (parts.reagents[r.itemID] or 0) + r.qty end
 		return parts
 	end
 	local data = ns.OrderData.crates[it.id]
@@ -153,7 +174,8 @@ local function renderWrits(deps, english)
 					prof = { text = professionOf(r.itemID), color = MUTED },
 					rep = { text = tostring(r.rep) },
 					writ = { money = r.writCost },
-					item = { money = r.item.total, dash = not r.item.craft, craft = r.item.craft and function()
+					item = { money = r.item.total },
+					craft = { dash = not r.item.craft, craft = r.item.craft and function()
 						if ns.List.HasOrder(lists, "writ", id) then
 							ns.List.SetOrderMode(lists, "writ", id, "mat")
 						else
@@ -185,6 +207,7 @@ local function renderWrits(deps, english)
 		{ key = "rep", label = L.COL_REP, align = "RIGHT" },
 		{ key = "writ", label = L.COL_WRIT_PRICE, align = "RIGHT" },
 		{ key = "item", label = L.COL_ITEM, align = "RIGHT" },
+		{ key = "craft", label = L.COL_CRAFT, align = "RIGHT" },
 		{ key = "total", label = L.COL_TOTAL, align = "RIGHT" },
 		{ key = "per", label = SORTED .. L.COL_PER_REP, align = "RIGHT" },
 		{ key = "icons", label = "", min = 36 },
@@ -192,6 +215,239 @@ local function renderWrits(deps, english)
 	local hidden = 0
 	if query == "" then hidden = total - shown end
 	return columns, out, string.format(L.WRITS_SUMMARY, shown, total, hidden)
+end
+
+-- Darkmoon Faire: how many turn-ins each tier shows (the cheapest per ticket).
+local DARKMOON_PER_TIER = 3
+
+-- The character's Darkmoon Faire reputation, counted from Neutral 0 (0 when the game does not say).
+local function darkmoonRep()
+	local id = ns.DarkmoonData.faction
+	if GetFactionInfoByID then
+		local ok, name, _, _, _, _, value = pcall(GetFactionInfoByID, id)
+		if ok and name and tonumber(value) then return tonumber(value) end
+	end
+	if C_Reputation and C_Reputation.GetFactionDataByID then
+		local ok, data = pcall(C_Reputation.GetFactionDataByID, id)
+		if ok and type(data) == "table" and tonumber(data.currentStanding) then return tonumber(data.currentStanding) end
+	end
+	return 0
+end
+
+-- Darkmoon Prize Tickets the character has (a currency on Forever: 515); 0 when the game does not say.
+local TICKET_CURRENCY = 515
+local function darkmoonTickets()
+	if C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo then
+		local ok, info = pcall(C_CurrencyInfo.GetCurrencyInfo, TICKET_CURRENCY)
+		if ok and type(info) == "table" and tonumber(info.quantity) then return tonumber(info.quantity) end
+	end
+	if GetCurrencyInfo then
+		local ok, name, amount = pcall(GetCurrencyInfo, TICKET_CURRENCY)
+		if ok and name and tonumber(amount) then return tonumber(amount) end
+	end
+	return 0
+end
+
+local function turninLabel(itemID, data, times)
+	local n = data.n * (times or 1)
+	return (n > 1 and (n .. "x ") or "") .. (ns.Recipes.ItemName(itemID) or "...")
+end
+UI.DarkmoonLabel = turninLabel
+
+-- The ticket goal of the plan (db.darkmoonGoal; 1200 buys one of the two big prizes).
+local DEFAULT_GOAL, MAX_GOAL = 1200, 99999
+local function darkmoonGoal()
+	local g = tonumber(ns.db.darkmoonGoal)
+	if not g or g < 1 then return DEFAULT_GOAL end
+	return math.min(math.floor(g), MAX_GOAL)
+end
+
+local lastPlan -- the plan last shown, for the "put the plan on my list" button
+
+-- One table row for `count` turn-ins of an item (count = 1 for the cheapest-per-ticket list).
+local function darkmoonRow(deps, id, data, count, tickets, total, via, tier, crafter)
+	local lists = ns.db.lists
+	local name = turninLabel(id, data, count)
+	local craft = via == "mat"
+	return {
+		cells = {
+			name = { text = ns.Recipes.ItemName(id) or "...", color = itemColor(id) },
+			prof = { text = ns.Recipes.ProfessionOf(id) and professionOf(id) or L.DARKMOON_DROP, color = MUTED },
+			items = { text = tostring(data.n * count) },
+			turnins = { text = tostring(count) },
+			tickets = { text = tostring(tickets) },
+			item = { money = total },
+			craft = { dash = not craft, craft = craft and function()
+				-- already on the list: only the mode changes, its number of turn-ins stays
+				if ns.List.HasOrder(lists, "darkmoon", id) then
+					ns.List.SetOrderMode(lists, "darkmoon", id, "mat")
+				else
+					ns.List.AddOrder(lists, "darkmoon", id, count, "mat")
+				end
+				ns.Print(string.format(L.CRAFT_ADDED, name))
+				UI.Refresh()
+			end or nil },
+			per = { money = math.floor(total / tickets + 0.5) },
+			icons = icons("darkmoon", id, ns.List.HasOrder(lists, "darkmoon", id),
+				function()
+					local parts = UI.OrderParts({ kind = "darkmoon", id = id, qty = count, mode = via }, deps)
+					UI.SearchItems(ns.BuyQueue.FromBlocks({ parts }))
+				end,
+				function() toggleOrder("darkmoon", id, count, via) end),
+		},
+		tooltip = function(tip)
+			tip:SetItemByID(id)
+			tip:AddLine(string.format(L.DARKMOON_TIP, tier, ns.DarkmoonData.tiers[tier].tickets, data.npc), 1, 0.82, 0, true)
+			if crafter == "alt" then tip:AddLine(L.CRAFTED_BY_ALT, 0.6, 0.6, 0.6) end
+			tip:Show()
+		end,
+	}
+end
+
+local function renderDarkmoon(deps)
+	local dmf = ns.DarkmoonData
+	local level, rep = UnitLevel("player") or 0, darkmoonRep()
+	local rows, candidates = {}, {}
+	for id, data in pairs(dmf.turnins) do
+		if ns.Orders.DarkmoonOpen(data, dmf.tiers, level, rep) then
+			local row = ns.Orders.DarkmoonRow(id, data, dmf.tiers, deps)
+			if row then rows[#rows + 1] = row end
+			local crafter = deps.crafter(id)
+			candidates[#candidates + 1] = {
+				id = id, tier = data.t, tickets = dmf.tiers[data.t].tickets,
+				cost = function(k)
+					local n = data.n * k
+					return ns.Orders.ItemCost(deps.ready(id, n), crafter and deps.materials(id, n) or nil, crafter)
+				end,
+			}
+		end
+	end
+	table.sort(candidates, function(a, b) return a.id < b.id end) -- same plan on every render
+
+	-- first the plan for the tickets still missing (every row of it together), right under the column names;
+	-- then each tier
+	local out = {}
+	local goal, owned = darkmoonGoal(), darkmoonTickets()
+	local missing = math.max(0, goal - owned)
+	local plan = ns.Orders.DarkmoonPlan(missing, candidates, ns.Orders.DarkmoonCaps(dmf.tiers, rep))
+	lastPlan = plan
+	if missing == 0 then
+		out[#out + 1] = { group = string.format(L.DARKMOON_GOAL_DONE, owned, goal) }
+	elseif plan.short then
+		out[#out + 1] = { group = string.format(L.DARKMOON_PLAN_SHORT, missing, goal, owned, plan.tickets,
+			UI.Money(plan.total)) }
+	else
+		out[#out + 1] = { group = string.format(L.DARKMOON_PLAN, missing, goal, owned, UI.Money(plan.total),
+			plan.tickets) }
+	end
+	for _, p in ipairs(plan.rows) do
+		local data = dmf.turnins[p.id]
+		out[#out + 1] = darkmoonRow(deps, p.id, data, p.count, p.tickets, p.total, p.via, p.tier, deps.crafter(p.id))
+	end
+	if plan.tickets > 0 then
+		out[#out + 1] = { cells = {
+			name = { text = L.TOTAL, color = { 1, 0.82, 0 } },
+			tickets = { text = tostring(plan.tickets), color = { 1, 0.82, 0 } },
+			item = { money = plan.total },
+			per = { money = math.floor(plan.total / plan.tickets + 0.5) },
+		} }
+	end
+
+	-- one group per tier: what limits it, and its cheapest turn-ins for one hand-in
+	local caps = ns.Orders.DarkmoonCaps(dmf.tiers, rep)
+	local byTier = {}
+	for _, r in ipairs(rows) do
+		byTier[r.tier] = byTier[r.tier] or {}
+		table.insert(byTier[r.tier], r)
+	end
+	for t, tier in ipairs(dmf.tiers) do
+		local state, open = nil, false
+		if level < tier.level then
+			state = string.format(L.DARKMOON_CLOSED_LEVEL, tier.level)
+		elseif tier.cutoff and rep >= tier.cutoff then
+			state = L.DARKMOON_CLOSED_REP
+		else
+			open = true
+			state = tier.cutoff and string.format(L.DARKMOON_LEFT, caps[t]) or L.DARKMOON_NO_LIMIT
+		end
+		-- the reputation at which the tier closes, counted like the help text's (from Neutral 0)
+		if tier.cutoff then state = string.format(L.DARKMOON_MAX_REP, tier.cutoff) .. " · " .. state end
+		out[#out + 1] = { group = string.format(L.DARKMOON_TIER, t, tier.tickets, state) }
+		if open then
+			local top = ns.Orders.Cheapest(byTier[t] or {}, DARKMOON_PER_TIER)
+			for _, r in ipairs(top) do
+				out[#out + 1] = darkmoonRow(deps, r.id, dmf.turnins[r.id], 1, r.tickets, r.total, r.item.via, r.tier, r.crafter)
+			end
+			if #top == 0 then out[#out + 1] = { cells = { name = { text = L.DARKMOON_NONE, color = MUTED } } } end
+		end
+	end
+
+	local columns = {
+		{ key = "name", label = L.COL_ITEM, elastic = true, min = 80 },
+		{ key = "prof", label = L.COL_PROFESSION },
+		{ key = "items", label = L.COL_QTY, align = "RIGHT" },
+		{ key = "turnins", label = L.COL_TURNINS, align = "RIGHT" },
+		{ key = "tickets", label = L.COL_TICKETS, align = "RIGHT" },
+		{ key = "item", label = L.COL_COST, align = "RIGHT" },
+		{ key = "craft", label = L.COL_CRAFT, align = "RIGHT" },
+		{ key = "per", label = SORTED .. L.COL_PER_TICKET, align = "RIGHT" },
+		{ key = "icons", label = "", min = 36 },
+	}
+	return columns, out, string.format(L.DARKMOON_HELP, rep)
+end
+
+-- Puts every row of the plan on my list with its number of turn-ins and its mode.
+local function planToList()
+	if not lastPlan then return end
+	local lists = ns.db.lists
+	for _, p in ipairs(lastPlan.rows) do
+		ns.List.AddOrder(lists, "darkmoon", p.id, p.count, p.via)
+		ns.List.SetOrderMode(lists, "darkmoon", p.id, p.via)
+	end
+	ns.Print(L.DARKMOON_PLAN_ADDED)
+	UI.Refresh()
+end
+
+-- The goal box and the "plan to my list" button, at the top right of the Darkmoon page.
+local function createGoal(parent)
+	local bar = CreateFrame("Frame", nil, parent)
+	bar:SetSize(1, 22)
+	bar:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -4, 0)
+	local add = CreateFrame("Button", nil, bar, "UIPanelButtonTemplate")
+	add:SetHeight(22)
+	add:SetText(L.DARKMOON_PLAN_TO_LIST)
+	add:SetWidth(add:GetTextWidth() + 24)
+	add:SetPoint("RIGHT", bar, "RIGHT", 0, 0)
+	add:SetScript("OnClick", planToList)
+	local box = CreateFrame("EditBox", nil, bar, "InputBoxTemplate")
+	box:SetSize(52, 20)
+	box:SetPoint("RIGHT", add, "LEFT", -10, 0)
+	box:SetAutoFocus(false)
+	box:SetNumeric(true)
+	box:SetMaxLetters(5)
+	box:SetJustifyH("RIGHT")
+	local function save(self)
+		local v = tonumber(self:GetText())
+		if v and v >= 1 then ns.db.darkmoonGoal = math.min(math.floor(v), MAX_GOAL) end
+		self:SetText(tostring(darkmoonGoal()))
+		self:ClearFocus()
+		Tab.Render()
+	end
+	box:SetScript("OnEnterPressed", save)
+	box:SetScript("OnEditFocusLost", function(self)
+		local v = tonumber(self:GetText())
+		if v ~= darkmoonGoal() then save(self) end
+	end)
+	box:SetScript("OnEscapePressed", function(self)
+		self:SetText(tostring(darkmoonGoal()))
+		self:ClearFocus()
+	end)
+	local label = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	label:SetPoint("RIGHT", box, "LEFT", -8, 0)
+	label:SetText(L.DARKMOON_GOAL)
+	bar.box = box
+	bar:Hide()
+	return bar
 end
 
 local function renderCrates(deps, english)
@@ -267,6 +523,13 @@ function Tab.Create(parent)
 		Tab.Render()
 	end)
 	Tab.box = box
+	Tab.goal = createGoal(parent)
+	-- a hand-in changes the tickets and the reputation: redraw the Darkmoon page if it is on screen
+	local watch = CreateFrame("Frame", nil, parent)
+	for _, event in ipairs({ "CURRENCY_DISPLAY_UPDATE", "UPDATE_FACTION" }) do pcall(watch.RegisterEvent, watch, event) end
+	watch:SetScript("OnEvent", function()
+		if kind == "darkmoon" and parent:IsVisible() then Tab.Render() end
+	end)
 	Tab.summary = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	Tab.summary:SetPoint("TOPLEFT", parent, "TOPLEFT", 4, -26)
 	Tab.summary:SetJustifyH("LEFT")
@@ -275,9 +538,9 @@ function Tab.Create(parent)
 	Tab.parent = parent
 end
 
--- kind: "writs" | "crates"
+-- kind: "writs" | "crates" | "darkmoon"
 function Tab.Show(k)
-	kind = k == "crates" and "crates" or "writs"
+	kind = (k == "crates" or k == "darkmoon") and k or "writs"
 	Tab.Render()
 end
 
@@ -286,14 +549,34 @@ function Tab.Render()
 	local deps = Tab.Deps()
 	local english = ns.db.searchEnglish
 	local columns, rows, summary
-	if kind == "crates" then
+	-- the Darkmoon page shows only its few cheapest turn-ins: nothing to search
+	Tab.box:SetShown(kind ~= "darkmoon")
+	Tab.goal:SetShown(kind == "darkmoon")
+	if kind == "darkmoon" then
+		if not Tab.goal.box:HasFocus() then Tab.goal.box:SetText(tostring(darkmoonGoal())) end
+		columns, rows, summary = renderDarkmoon(deps)
+	elseif kind == "crates" then
 		columns, rows, summary = renderCrates(deps, english)
 	else
 		columns, rows, summary = renderWrits(deps, english)
 	end
+	-- the Darkmoon page's text explains its limits over a few lines: the table starts below it
+	local help = kind == "darkmoon"
+	Tab.summary:SetWordWrap(help)
+	Tab.summary:SetFontObject(help and "GameFontHighlightSmall" or "GameFontDisableSmall")
 	Tab.summary:SetText(summary)
+	local function place()
+		Tab.summary:SetWidth(math.max(Tab.parent:GetWidth() - 8, 1))
+		local top = -42
+		if help then top = -26 - math.ceil(Tab.summary:GetStringHeight() or 12) - 6 end
+		local moved = Tab.table.offset ~= top
+		Tab.table:SetTop(Tab.parent, top)
+		return moved
+	end
+	place()
 	local manual = type(ns.db.window) == "table" and ns.db.window.manual
 	Tab.table:Render(columns, rows, manual and Tab.parent:GetWidth() or nil)
-	Tab.summary:SetWidth(math.max(Tab.parent:GetWidth() - 8, 1))
 	if not manual and UI.FitWidth then UI.FitWidth(Tab.table:NaturalWidth()) end
+	-- fitting the window can change how many lines the text takes
+	if place() then Tab.table:Render(columns, rows, manual and Tab.parent:GetWidth() or nil) end
 end
