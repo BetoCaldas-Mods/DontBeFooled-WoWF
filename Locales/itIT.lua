@@ -123,4 +123,5 @@ ns.AddLocale({ "itIT" }, {
 	DARKMOON_MAX_REP = "reputazione max %d",
 	DARKMOON_MARK_TURNIN = "Fiera di Lunacupa: consegna della fascia %d (%d per consegna, %d biglietti)",
 	DARKMOON_MARK_REAGENT = "Fiera di Lunacupa: materiale per %s",
+	DARKMOON_PLAN_CAPPED = "Mancano %d biglietti su %d (ne hai %d): questo personaggio arriva solo a %d (livello e reputazione), per %s",
 })

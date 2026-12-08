@@ -123,4 +123,5 @@ ns.AddLocale({ "ptBR" }, {
 	DARKMOON_MAX_REP = "reputação máxima %d",
 	DARKMOON_MARK_TURNIN = "Feira de Negraluna: entrega da faixa %d (%d por entrega, %d bilhetes)",
 	DARKMOON_MARK_REAGENT = "Feira de Negraluna: material para fazer %s",
+	DARKMOON_PLAN_CAPPED = "Faltam %d bilhetes para %d (você tem %d): este personagem só alcança %d (nível e reputação), por %s",
 })

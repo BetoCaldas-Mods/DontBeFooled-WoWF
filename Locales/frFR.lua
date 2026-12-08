@@ -123,4 +123,5 @@ ns.AddLocale({ "frFR" }, {
 	DARKMOON_MAX_REP = "réputation max. %d",
 	DARKMOON_MARK_TURNIN = "Foire de Sombrelune : remise du palier %d (%d par remise, %d billets)",
 	DARKMOON_MARK_REAGENT = "Foire de Sombrelune : composant pour %s",
+	DARKMOON_PLAN_CAPPED = "Il manque %d billets sur %d (vous en avez %d) : ce personnage ne peut atteindre que %d (niveau et réputation), pour %s",
 })

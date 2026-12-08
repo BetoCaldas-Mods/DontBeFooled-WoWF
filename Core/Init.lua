@@ -52,6 +52,7 @@ local L = {
 	COL_TURNINS = "HAND-INS",
 	DARKMOON_PLAN = "%d tickets missing for %d (you have %d), all rows together: %s (gives %d)",
 	DARKMOON_PLAN_SHORT = "%d tickets missing for %d (you have %d): only %d with what is on sale, for %s",
+	DARKMOON_PLAN_CAPPED = "%d tickets missing for %d (you have %d): this character can only reach %d (level and reputation), for %s",
 	DARKMOON_GOAL_DONE = "Goal reached: you have %d of %d tickets",
 	DARKMOON_GOAL = "Ticket goal:",
 	DARKMOON_PLAN_TO_LIST = "Plan to my list",

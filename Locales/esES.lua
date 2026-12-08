@@ -123,4 +123,5 @@ ns.AddLocale({ "esES", "esMX" }, {
 	DARKMOON_MAX_REP = "reputación máx. %d",
 	DARKMOON_MARK_TURNIN = "Feria de la Luna Negra: entrega de grado %d (%d por entrega, %d boletos)",
 	DARKMOON_MARK_REAGENT = "Feria de la Luna Negra: material para %s",
+	DARKMOON_PLAN_CAPPED = "Faltan %d boletos para %d (tienes %d): este personaje solo llega a %d (nivel y reputación), por %s",
 })

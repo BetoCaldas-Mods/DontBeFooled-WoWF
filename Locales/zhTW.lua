@@ -123,4 +123,5 @@ ns.AddLocale({ "zhTW" }, {
 	DARKMOON_MAX_REP = "聲望上限 %d",
 	DARKMOON_MARK_TURNIN = "暗月馬戲團：第 %d 檔上交物品（每次 %d 個，%d 張獎券）",
 	DARKMOON_MARK_REAGENT = "暗月馬戲團：製作 %s 的材料",
+	DARKMOON_PLAN_CAPPED = "還差 %d 張獎券（目標 %d，已有 %d）：該角色最多只能獲得 %d 張（等級和聲望限制），花費 %s",
 })

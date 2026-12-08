@@ -123,4 +123,5 @@ ns.AddLocale({ "koKR" }, {
 	DARKMOON_MAX_REP = "최대 평판 %d",
 	DARKMOON_MARK_TURNIN = "다크문 축제: %d단계 납품 (납품당 %d개, 표 %d장)",
 	DARKMOON_MARK_REAGENT = "다크문 축제: %s 제작 재료",
+	DARKMOON_PLAN_CAPPED = "부족한 표 %d장 / 목표 %d장 (보유 %d장): 이 캐릭터는 %d장까지만 가능 (레벨과 평판), 비용 %s",
 })

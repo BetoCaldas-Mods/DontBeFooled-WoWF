@@ -123,4 +123,5 @@ ns.AddLocale({ "deDE" }, {
 	DARKMOON_MAX_REP = "max. Ruf %d",
 	DARKMOON_MARK_TURNIN = "Dunkelmond-Jahrmarkt: Abgabe Rang %d (%d pro Abgabe, %d Lose)",
 	DARKMOON_MARK_REAGENT = "Dunkelmond-Jahrmarkt: Material für %s",
+	DARKMOON_PLAN_CAPPED = "Es fehlen %d von %d Losen (du hast %d): dieser Charakter schafft nur %d (Stufe und Ruf), für %s",
 })
