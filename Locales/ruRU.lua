@@ -112,7 +112,7 @@ ns.AddLocale({ "ruRU" }, {
 	DARKMOON_PLAN_TO_LIST = "План в мой список",
 	DARKMOON_PLAN_ADDED = "План Ярмарки Новолуния добавлен в список.",
 	DARKMOON_TIER = "Ступень %d · билетов за сдачу: %d · %s",
-	DARKMOON_LEFT = "ещё до %d сдач (нижние ступени тоже считаются)",
+	DARKMOON_LEFT = "ещё до %d сдач",
 	DARKMOON_NO_LIMIT = "никогда не закрывается",
 	DARKMOON_CLOSED_REP = "закрыта навсегда вашей репутацией",
 	DARKMOON_CLOSED_LEVEL = "нужен уровень %d",
@@ -123,4 +123,5 @@ ns.AddLocale({ "ruRU" }, {
 	DARKMOON_MAX_REP = "макс. репутация %d",
 	DARKMOON_MARK_TURNIN = "Ярмарка Новолуния: сдача ступени %d (%d за сдачу, билетов: %d)",
 	DARKMOON_MARK_REAGENT = "Ярмарка Новолуния: материал для %s",
+	DARKMOON_PLAN_CAPPED = "Не хватает %d из %d билетов (у вас %d): этот персонаж получит только %d, за %s",
 })

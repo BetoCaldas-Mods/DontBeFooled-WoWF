@@ -112,7 +112,7 @@ ns.AddLocale({ "koKR" }, {
 	DARKMOON_PLAN_TO_LIST = "계획을 목록에",
 	DARKMOON_PLAN_ADDED = "다크문 축제 계획을 목록에 추가했습니다.",
 	DARKMOON_TIER = "%d단계 · 납품당 표 %d장 · %s",
-	DARKMOON_LEFT = "최대 %d회 더 (아래 단계 납품도 포함)",
+	DARKMOON_LEFT = "최대 %d회 더",
 	DARKMOON_NO_LIMIT = "닫히지 않음",
 	DARKMOON_CLOSED_REP = "평판 때문에 영구히 닫힘",
 	DARKMOON_CLOSED_LEVEL = "%d레벨 필요",
@@ -123,4 +123,5 @@ ns.AddLocale({ "koKR" }, {
 	DARKMOON_MAX_REP = "최대 평판 %d",
 	DARKMOON_MARK_TURNIN = "다크문 축제: %d단계 납품 (납품당 %d개, 표 %d장)",
 	DARKMOON_MARK_REAGENT = "다크문 축제: %s 제작 재료",
+	DARKMOON_PLAN_CAPPED = "부족한 표 %d장 / 목표 %d장 (보유 %d장): 이 캐릭터는 %d장까지만 가능, 비용 %s",
 })

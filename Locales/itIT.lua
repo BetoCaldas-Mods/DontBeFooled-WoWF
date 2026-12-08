@@ -112,7 +112,7 @@ ns.AddLocale({ "itIT" }, {
 	DARKMOON_PLAN_TO_LIST = "Piano nella lista",
 	DARKMOON_PLAN_ADDED = "Piano della Fiera di Lunacupa aggiunto alla lista.",
 	DARKMOON_TIER = "Fascia %d · %d biglietti per consegna · %s",
-	DARKMOON_LEFT = "fino a %d consegne in più (contano anche le fasce inferiori)",
+	DARKMOON_LEFT = "fino a %d consegne in più",
 	DARKMOON_NO_LIMIT = "non chiude mai",
 	DARKMOON_CLOSED_REP = "chiusa per sempre dalla tua reputazione",
 	DARKMOON_CLOSED_LEVEL = "richiede livello %d",
@@ -123,4 +123,5 @@ ns.AddLocale({ "itIT" }, {
 	DARKMOON_MAX_REP = "reputazione max %d",
 	DARKMOON_MARK_TURNIN = "Fiera di Lunacupa: consegna della fascia %d (%d per consegna, %d biglietti)",
 	DARKMOON_MARK_REAGENT = "Fiera di Lunacupa: materiale per %s",
+	DARKMOON_PLAN_CAPPED = "Mancano %d biglietti su %d (ne hai %d): questo personaggio arriva solo a %d, per %s",
 })

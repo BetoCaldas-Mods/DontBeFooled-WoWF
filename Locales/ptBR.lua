@@ -112,7 +112,7 @@ ns.AddLocale({ "ptBR" }, {
 	DARKMOON_PLAN_TO_LIST = "Plano na lista",
 	DARKMOON_PLAN_ADDED = "Plano da Feira de Negraluna posto na lista.",
 	DARKMOON_TIER = "Faixa %d · %d bilhetes por entrega · %s",
-	DARKMOON_LEFT = "até mais %d entregas (as faixas de baixo também contam)",
+	DARKMOON_LEFT = "até mais %d entregas",
 	DARKMOON_NO_LIMIT = "nunca fecha",
 	DARKMOON_CLOSED_REP = "fechada para sempre pela sua reputação",
 	DARKMOON_CLOSED_LEVEL = "precisa de nível %d",
@@ -123,4 +123,5 @@ ns.AddLocale({ "ptBR" }, {
 	DARKMOON_MAX_REP = "reputação máxima %d",
 	DARKMOON_MARK_TURNIN = "Feira de Negraluna: entrega da faixa %d (%d por entrega, %d bilhetes)",
 	DARKMOON_MARK_REAGENT = "Feira de Negraluna: material para fazer %s",
+	DARKMOON_PLAN_CAPPED = "Faltam %d bilhetes para %d (você tem %d): este personagem só alcança %d, por %s",
 })

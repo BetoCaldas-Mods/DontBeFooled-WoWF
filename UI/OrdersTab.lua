@@ -334,8 +334,13 @@ local function renderDarkmoon(deps)
 	if missing == 0 then
 		out[#out + 1] = { group = string.format(L.DARKMOON_GOAL_DONE, owned, goal) }
 	elseif plan.short then
-		out[#out + 1] = { group = string.format(L.DARKMOON_PLAN_SHORT, missing, goal, owned, plan.tickets,
-			UI.Money(plan.total)) }
+		-- with no open tier that never closes (tier 5 needs level 40), the limit is the character, not the sale
+		local unlimited = false
+		for _, tier in ipairs(dmf.tiers) do
+			if not tier.cutoff and level >= tier.level then unlimited = true end
+		end
+		local text = unlimited and L.DARKMOON_PLAN_SHORT or L.DARKMOON_PLAN_CAPPED
+		out[#out + 1] = { group = string.format(text, missing, goal, owned, plan.tickets, UI.Money(plan.total)) }
 	else
 		out[#out + 1] = { group = string.format(L.DARKMOON_PLAN, missing, goal, owned, UI.Money(plan.total),
 			plan.tickets) }
