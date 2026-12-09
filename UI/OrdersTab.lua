@@ -58,6 +58,7 @@ function Tab.Deps()
 		end,
 		materials = function(id, qty) return (cheapestRecipe(id, qty, live)) end,
 		crafter = function(id) return (ns.Known.CrafterOf(id)) end,
+		owned = function(id) return (live.owned(id)) end,
 		live = live,
 	}
 end
@@ -106,7 +107,9 @@ function UI.OrderParts(it, deps)
 	if it.kind == "darkmoon" then
 		local data = ns.DarkmoonData.turnins[it.id]
 		if not data then return nil end
-		local n = data.n * (it.qty or 1)
+		-- the items already owned are handed in first: only the rest is bought or made
+		local n = math.max(0, data.n * (it.qty or 1) - (deps.owned(it.id) or 0))
+		if n == 0 then return { ready = {}, reagents = {} } end
 		local reagents = it.mode == "mat" and select(2, cheapestRecipe(it.id, n, deps.live)) or nil
 		if not reagents then return { ready = { { itemID = it.id, qty = n } }, reagents = {} } end
 		local parts = { ready = {}, reagents = {} }
@@ -312,13 +315,9 @@ local function renderDarkmoon(deps)
 		if ns.Orders.DarkmoonOpen(data, dmf.tiers, level, rep) then
 			local row = ns.Orders.DarkmoonRow(id, data, dmf.tiers, deps)
 			if row then rows[#rows + 1] = row end
-			local crafter = deps.crafter(id)
 			candidates[#candidates + 1] = {
 				id = id, tier = data.t, tickets = dmf.tiers[data.t].tickets,
-				cost = function(k)
-					local n = data.n * k
-					return ns.Orders.ItemCost(deps.ready(id, n), crafter and deps.materials(id, n) or nil, crafter)
-				end,
+				cost = function(k) return ns.Orders.DarkmoonCost(id, data.n * k, deps) end,
 			}
 		end
 	end

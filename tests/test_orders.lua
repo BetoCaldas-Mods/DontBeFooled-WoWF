@@ -127,6 +127,31 @@ T.test("darkmoon: a row is the item's cheaper cost for one turn-in, per ticket r
 	T.eq(O.DarkmoonRow(1, { n = 1, t = 1 }, TIERS, deps({})), nil)
 end)
 
+T.test("darkmoon: items already owned are handed in first, only the rest is bought or made", function()
+	-- 8 per turn-in, 6 owned: 2 to get, made from materials (20 each) or bought (50 each)
+	local d = deps({ [15564] = 50 }, { [15564] = "player" }, { [15564] = 20 })
+	d.owned = function(id) return id == 15564 and 6 or 0 end
+	local c = O.DarkmoonCost(15564, 8, d)
+	T.eq(c.total, 40); T.eq(c.via, "mat"); T.eq(c.get, 2)
+	c = O.DarkmoonCost(15564, 16, d)
+	T.eq(c.total, 200); T.eq(c.get, 10)
+	-- owning enough costs nothing, even without any price
+	d = deps({})
+	d.owned = function() return 9 end
+	c = O.DarkmoonCost(1, 8, d)
+	T.eq(c.total, 0); T.eq(c.via, "stock"); T.eq(c.get, 0); T.eq(c.craft, false)
+	-- without deps.owned nothing is owned
+	T.eq(O.DarkmoonCost(15564, 8, deps({ [15564] = 50 })).total, 400)
+	T.eq(O.DarkmoonCost(1, 1, deps({})), nil)
+end)
+
+T.test("darkmoon: a row counts the items already owned", function()
+	local d = deps({ [5134] = 3 })
+	d.owned = function() return 4 end
+	local row = O.DarkmoonRow(5134, { n = 5, t = 2 }, TIERS, d)
+	T.eq(row.total, 3); T.eq(row.qty, 5); T.eq(row.item.via, "ready")
+end)
+
 T.test("darkmoon: the cheapest n rows by price per ticket", function()
 	local rows = { { id = 1, per = 30 }, { id = 2, per = 10 }, { id = 3, per = 20 }, { id = 4, per = 10 } }
 	local top = O.Cheapest(rows, 3)

@@ -237,13 +237,27 @@ function Orders.DarkmoonPlan(goal, candidates, caps)
 	return { rows = rows, tickets = best.tickets, total = best.total, short = best.tickets < goal }
 end
 
--- One turn-in: its items at the cheaper of ready-made and materials; nil when they have no cost.
+-- n items to hand in: the ones already owned (deps.owned, optional) go first, the rest (get) at the cheaper of
+-- ready-made and materials. { total, via ("ready" | "mat" | "stock" when nothing is missing), craft, get }, or nil
+-- when what is missing has no cost.
+function Orders.DarkmoonCost(itemID, n, deps)
+	local owned = deps.owned and tonumber((deps.owned(itemID))) or 0
+	local get = math.max(0, n - owned)
+	if get == 0 then return { total = 0, via = "stock", craft = false, get = 0 } end
+	local crafter = deps.crafter(itemID)
+	local c = Orders.ItemCost(deps.ready(itemID, get), crafter and deps.materials(itemID, get) or nil, crafter)
+	if c then c.get = get end
+	return c
+end
+
+-- One turn-in: its items (minus the ones owned) at the cheaper of ready-made and materials; nil when they have no
+-- cost.
 function Orders.DarkmoonRow(itemID, data, tiers, deps)
 	local tier = tiers[data.t]
 	if not tier then return nil end
 	local qty = data.n or 1
 	local crafter = deps.crafter(itemID)
-	local item = Orders.ItemCost(deps.ready(itemID, qty), crafter and deps.materials(itemID, qty) or nil, crafter)
+	local item = Orders.DarkmoonCost(itemID, qty, deps)
 	if not item then return nil end
 	return {
 		kind = "darkmoon", id = itemID, itemID = itemID, qty = qty, tier = data.t, tickets = tier.tickets,
