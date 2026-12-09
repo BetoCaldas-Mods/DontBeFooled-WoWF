@@ -8,7 +8,7 @@
     "item": 10592,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Scout Raroul",
    "map": 1444,
    "faction": null
@@ -21,7 +21,7 @@
     "item": 246948,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Bor'dorc",
    "map": 1452,
    "faction": null
@@ -34,7 +34,7 @@
     "item": 9233,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Hastings",
    "map": 1430,
    "faction": null
@@ -47,7 +47,7 @@
     "item": 5996,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Kixxle",
    "map": 1437,
    "faction": null
@@ -60,7 +60,7 @@
     "item": 12190,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Kum'isha the Collector",
    "map": 1419,
    "faction": null
@@ -73,7 +73,7 @@
     "item": 8949,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Juo",
    "map": 1425,
    "faction": null
@@ -86,7 +86,7 @@
     "item": 8951,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Rizzle Brassbolts",
    "map": 1441,
    "faction": "Horde"
@@ -99,7 +99,7 @@
     "item": 3390,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Ziz Fizziks",
    "map": 1442,
    "faction": null
@@ -112,7 +112,7 @@
     "item": 3391,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Sos'mol",
    "map": 1416,
    "faction": null
@@ -125,7 +125,7 @@
     "item": 3383,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Muggol Breezebeard",
    "map": 1417,
    "faction": null
@@ -138,7 +138,7 @@
     "item": 6049,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Durganon",
    "map": 1427,
    "faction": null
@@ -151,7 +151,7 @@
     "item": 13513,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -164,7 +164,7 @@
     "item": 5634,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Webbed Mudsnout Gnoll",
    "map": 1424,
    "faction": null
@@ -177,7 +177,7 @@
     "item": 6050,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Lotwil Veriatus",
    "map": 1418,
    "faction": null
@@ -190,7 +190,7 @@
     "item": 9088,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Adon",
    "map": 1423,
    "faction": null
@@ -203,7 +203,7 @@
     "item": 9061,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Alchemist Pestlezugg",
    "map": 1446,
    "faction": null
@@ -216,7 +216,7 @@
     "item": 5633,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Dendrite Starblaze",
    "map": 1450,
    "faction": null
@@ -229,7 +229,7 @@
     "item": 13457,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Gorzeeki Wildeyes",
    "map": 1428,
    "faction": null
@@ -242,7 +242,7 @@
     "item": 3823,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Centaur Pariah",
    "map": 1443,
    "faction": null
@@ -255,7 +255,7 @@
     "item": 3385,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Ash'alari",
    "map": 1440,
    "faction": null
@@ -268,7 +268,7 @@
     "item": 4623,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Mudcrush Durtfeet",
    "map": 1445,
    "faction": null
@@ -281,7 +281,7 @@
     "item": 3388,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Short John Mithril",
    "map": 1434,
    "faction": null
@@ -294,7 +294,7 @@
     "item": 3387,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Jarund Stoutstrider",
    "map": 1451,
    "faction": null
@@ -307,7 +307,7 @@
     "item": 18253,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Kirala Fairgrass",
    "map": 1422,
    "faction": null
@@ -320,7 +320,7 @@
     "item": 3827,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Spek",
    "map": 2548,
    "faction": null
@@ -333,7 +333,7 @@
     "item": 6052,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Greta Mosshoof",
    "map": 1448,
    "faction": null
@@ -346,7 +346,7 @@
     "item": 9224,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Archmage Xylem",
    "map": 1447,
    "faction": null
@@ -359,7 +359,7 @@
     "item": 3824,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Mukomonji",
    "map": 1435,
    "faction": null
@@ -372,7 +372,7 @@
     "item": 6048,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Kzixx",
    "map": 1431,
    "faction": null
@@ -385,7 +385,7 @@
     "item": 9144,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Spark Nilminer",
    "map": 1449,
    "faction": null
@@ -398,7 +398,7 @@
     "item": 15872,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -411,7 +411,7 @@
     "item": 3848,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "\"Plucky\" Johnson",
    "map": 1441,
    "faction": null
@@ -424,7 +424,7 @@
     "item": 7942,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Scout Raroul",
    "map": 1444,
    "faction": null
@@ -437,7 +437,7 @@
     "item": 20549,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -450,7 +450,7 @@
     "item": 7947,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -463,7 +463,7 @@
     "item": 11128,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Muggol Breezebeard",
    "map": 1417,
    "faction": null
@@ -476,7 +476,7 @@
     "item": 3837,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Spek",
    "map": 2548,
    "faction": null
@@ -489,7 +489,7 @@
     "item": 9366,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Gilveradin Sunchaser",
    "map": 1425,
    "faction": null
@@ -502,7 +502,7 @@
     "item": 3484,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Kixxle",
    "map": 1437,
    "faction": null
@@ -515,7 +515,7 @@
     "item": 3485,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "\"Sea Wolf\" MacKinley",
    "map": 1434,
    "faction": null
@@ -528,7 +528,7 @@
     "item": 3491,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Gorgrash",
    "map": 1424,
    "faction": null
@@ -541,7 +541,7 @@
     "item": 7941,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Torwa Pathfinder",
    "map": 1449,
    "faction": null
@@ -554,7 +554,7 @@
     "item": 12775,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -567,7 +567,7 @@
     "item": 12422,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -580,7 +580,7 @@
     "item": 9060,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Bibbly F'utzbuckle",
    "map": 1443,
    "faction": null
@@ -593,7 +593,7 @@
     "item": 5541,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Cowardly Peon",
    "map": 1440,
    "faction": null
@@ -606,7 +606,7 @@
     "item": 7969,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Calliard",
    "map": 1430,
    "faction": null
@@ -619,7 +619,7 @@
     "item": 3853,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Meliri",
    "map": 1450,
    "faction": null
@@ -632,7 +632,7 @@
     "item": 7929,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Ugkragg",
    "map": 1428,
    "faction": null
@@ -645,7 +645,7 @@
     "item": 7928,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Taronn Redfeather",
    "map": 1448,
    "faction": null
@@ -658,7 +658,7 @@
     "item": 5540,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Alan Sneeks",
    "map": 1416,
    "faction": "Horde"
@@ -671,7 +671,7 @@
     "item": 12416,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Kum'isha the Collector",
    "map": 1419,
    "faction": null
@@ -684,7 +684,7 @@
     "item": 12417,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -697,7 +697,7 @@
     "item": 2865,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Ziz Fizziks",
    "map": 1442,
    "faction": null
@@ -710,7 +710,7 @@
     "item": 15869,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "",
    "map": 1431,
    "faction": null
@@ -723,7 +723,7 @@
     "item": 7964,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Master Smith Burninate",
    "map": 1427,
    "faction": null
@@ -736,7 +736,7 @@
     "item": 7922,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Furious Shadowforge Digger",
    "map": 1418,
    "faction": null
@@ -749,7 +749,7 @@
     "item": 6041,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Ugbert",
    "map": 1445,
    "faction": null
@@ -762,7 +762,7 @@
     "item": 11144,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Spigot Operator Luglunket",
    "map": 1446,
    "faction": null
@@ -775,7 +775,7 @@
     "item": 7943,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Mukomonji",
    "map": 1435,
    "faction": null
@@ -788,7 +788,7 @@
     "item": 4392,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Bibbly F'utzbuckle",
    "map": 1443,
    "faction": null
@@ -801,7 +801,7 @@
     "item": 4380,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Razzeric",
    "map": 1441,
    "faction": null
@@ -814,7 +814,7 @@
     "item": 10501,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Scout Raroul",
    "map": 1444,
    "faction": null
@@ -827,7 +827,7 @@
     "item": 8069,
     "qty": 200
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Kixxle",
    "map": 1437,
    "faction": null
@@ -840,7 +840,7 @@
     "item": 4393,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "The Ravenous",
    "map": 1445,
    "faction": null
@@ -853,7 +853,7 @@
     "item": 16005,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "",
    "map": null,
    "faction": null
@@ -866,7 +866,7 @@
     "item": 4384,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Alyce",
    "map": 1417,
    "faction": null
@@ -879,7 +879,7 @@
     "item": 18232,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -892,7 +892,7 @@
     "item": 10500,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Durganon",
    "map": 1427,
    "faction": null
@@ -905,7 +905,7 @@
     "item": 4852,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Spek",
    "map": 2548,
    "faction": null
@@ -918,7 +918,7 @@
     "item": 18645,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -931,7 +931,7 @@
     "item": 7506,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Scooty",
    "map": 1434,
    "faction": null
@@ -944,7 +944,7 @@
     "item": 18587,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -957,7 +957,7 @@
     "item": 4395,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Jessir Moonbow",
    "map": 1448,
    "faction": null
@@ -970,7 +970,7 @@
     "item": 10504,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Kum'isha the Collector",
    "map": 1419,
    "faction": null
@@ -983,7 +983,7 @@
     "item": 10498,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Jhordy Lapforge",
    "map": 1446,
    "faction": null
@@ -996,7 +996,7 @@
     "item": 15996,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -1009,7 +1009,7 @@
     "item": 16023,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Rayan Dawnrisen",
    "map": 1447,
    "faction": null
@@ -1022,7 +1022,7 @@
     "item": 4396,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Garyanne Fleezlebop",
    "map": 1418,
    "faction": null
@@ -1035,7 +1035,7 @@
     "item": 11590,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Rhapsody Shindigger",
    "map": 1425,
    "faction": null
@@ -1048,7 +1048,7 @@
     "item": 4381,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Kzixx",
    "map": 1431,
    "faction": null
@@ -1061,7 +1061,7 @@
     "item": 10514,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Bullets Bigblast",
    "map": 1435,
    "faction": null
@@ -1074,7 +1074,7 @@
     "item": 4383,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Grembly",
    "map": 1440,
    "faction": null
@@ -1087,7 +1087,7 @@
     "item": 5507,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Alan Sneeks",
    "map": 1416,
    "faction": null
@@ -1100,7 +1100,7 @@
     "item": 6712,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Gorgrash",
    "map": 1424,
    "faction": null
@@ -1113,7 +1113,7 @@
     "item": 4373,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Ziz Fizziks",
    "map": 1442,
    "faction": null
@@ -1126,7 +1126,7 @@
     "item": 10548,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Suspicious Adventurer",
    "map": 1422,
    "faction": null
@@ -1139,7 +1139,7 @@
     "item": 21277,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -1152,7 +1152,7 @@
     "item": 18631,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Khur Hornstriker",
    "map": 1451,
    "faction": null
@@ -1165,7 +1165,7 @@
     "item": 10560,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Narianna",
    "map": 1450,
    "faction": null
@@ -1178,7 +1178,7 @@
     "item": 4254,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Goblin Pit Boss",
    "map": 1441,
    "faction": null
@@ -1191,7 +1191,7 @@
     "item": 8201,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Mukomonji",
    "map": 1435,
    "faction": null
@@ -1204,7 +1204,7 @@
     "item": 8200,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Yeh'kinya",
    "map": 1446,
    "faction": null
@@ -1217,7 +1217,7 @@
     "item": 15075,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -1230,7 +1230,7 @@
     "item": 8174,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Garek",
    "map": 1418,
    "faction": null
@@ -1243,7 +1243,7 @@
     "item": 4252,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Narkk",
    "map": 1434,
    "faction": null
@@ -1256,7 +1256,7 @@
     "item": 2317,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Kzixx",
    "map": 1431,
    "faction": null
@@ -1269,7 +1269,7 @@
     "item": 7378,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "The Ravenous",
    "map": 1445,
    "faction": null
@@ -1282,7 +1282,7 @@
     "item": 5958,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Alyce",
    "map": 1417,
    "faction": null
@@ -1295,7 +1295,7 @@
     "item": 15071,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -1308,7 +1308,7 @@
     "item": 5965,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Azore Aldamort",
    "map": 1443,
    "faction": null
@@ -1321,7 +1321,7 @@
     "item": 18662,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Sos'mol",
    "map": 1416,
    "faction": null
@@ -1334,7 +1334,7 @@
     "item": 7371,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Ziz Fizziks",
    "map": 1442,
    "faction": null
@@ -1347,7 +1347,7 @@
     "item": 15080,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -1360,7 +1360,7 @@
     "item": 7349,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Murache",
    "map": 1440,
    "faction": null
@@ -1373,7 +1373,7 @@
     "item": 8192,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Evonice Sootsmoker",
    "map": 1427,
    "faction": null
@@ -1386,7 +1386,7 @@
     "item": 7358,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Kris Legace",
    "map": 1424,
    "faction": null
@@ -1399,7 +1399,7 @@
     "item": 8217,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Narianna",
    "map": 1450,
    "faction": null
@@ -1412,7 +1412,7 @@
     "item": 7284,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Kixxle",
    "map": 1437,
    "faction": null
@@ -1425,7 +1425,7 @@
     "item": 15092,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Fallen Adventurer",
    "map": 1422,
    "faction": null
@@ -1438,7 +1438,7 @@
     "item": 15094,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Hastings",
    "map": 1430,
    "faction": null
@@ -1451,7 +1451,7 @@
     "item": 7391,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Spek",
    "map": 2548,
    "faction": null
@@ -1464,7 +1464,7 @@
     "item": 8218,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Nergal",
    "map": 1449,
    "faction": null
@@ -1477,7 +1477,7 @@
     "item": 8189,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Juo",
    "map": 1425,
    "faction": null
@@ -1490,7 +1490,7 @@
     "item": 15053,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -1503,7 +1503,7 @@
     "item": 15084,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Quartermaster Miranda Breechlock",
    "map": 1423,
    "faction": null
@@ -1516,7 +1516,7 @@
     "item": 15087,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -1529,7 +1529,7 @@
     "item": 8214,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Ivy Leafrunner",
    "map": 1448,
    "faction": null
@@ -1542,7 +1542,7 @@
     "item": 8210,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Scout Raroul",
    "map": 1444,
    "faction": null
@@ -1555,7 +1555,7 @@
     "item": 7048,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Cowardly Peon",
    "map": 1440,
    "faction": null
@@ -1568,7 +1568,7 @@
     "item": 9998,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Spek",
    "map": 2548,
    "faction": null
@@ -1581,7 +1581,7 @@
     "item": 6263,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Alyce",
    "map": 1417,
    "faction": null
@@ -1594,7 +1594,7 @@
     "item": 22251,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -1607,7 +1607,7 @@
     "item": 10042,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Atal'ai Exile",
    "map": 1425,
    "faction": null
@@ -1620,7 +1620,7 @@
     "item": 10048,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Hekshi",
    "map": 1434,
    "faction": "Horde"
@@ -1633,7 +1633,7 @@
     "item": 7063,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Tabetha",
    "map": 1445,
    "faction": null
@@ -1646,7 +1646,7 @@
     "item": 7061,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Petra Grossen",
    "map": 1449,
    "faction": null
@@ -1659,7 +1659,7 @@
     "item": 22246,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Impsy",
    "map": 1448,
    "faction": null
@@ -1672,7 +1672,7 @@
     "item": 14108,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Egan",
    "map": 1423,
    "faction": null
@@ -1685,7 +1685,7 @@
     "item": 14141,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -1698,7 +1698,7 @@
     "item": 18258,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "",
    "map": null,
    "faction": null
@@ -1711,7 +1711,7 @@
     "item": 6264,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Magus Tirth",
    "map": 1441,
    "faction": null
@@ -1724,7 +1724,7 @@
     "item": 5766,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Alan Sneeks",
    "map": 1416,
    "faction": null
@@ -1737,7 +1737,7 @@
     "item": 10050,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Rigglefuzz",
    "map": 1418,
    "faction": null
@@ -1750,7 +1750,7 @@
     "item": 10052,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Bullets Bigblast",
    "map": 1435,
    "faction": null
@@ -1763,7 +1763,7 @@
     "item": 4317,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Bath'rah the Windwatcher",
    "map": 1416,
    "faction": "Horde"
@@ -1776,7 +1776,7 @@
     "item": 10009,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Lookout Captain Lolo Longstriker",
    "map": 1427,
    "faction": null
@@ -1789,7 +1789,7 @@
     "item": 4313,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Ziz Fizziks",
    "map": 1442,
    "faction": "Alliance"
@@ -1802,7 +1802,7 @@
     "item": 14046,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Kum'isha the Collector",
    "map": 1419,
    "faction": null
@@ -1815,7 +1815,7 @@
     "item": 13864,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Gorzeeki Wildeyes",
    "map": 1428,
    "faction": null
@@ -1828,7 +1828,7 @@
     "item": 10023,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Willow",
    "map": 1443,
    "faction": null
@@ -1841,7 +1841,7 @@
     "item": 10025,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Hermit Ortell",
    "map": 1451,
    "faction": null
@@ -1854,7 +1854,7 @@
     "item": 10004,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Eridan Bluewind",
    "map": 1448,
    "faction": null
@@ -1867,7 +1867,7 @@
     "item": 4245,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Kzixx",
    "map": 1431,
    "faction": null
@@ -1880,7 +1880,7 @@
     "item": 21340,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Zelizax",
    "map": 1452,
    "faction": null
@@ -1893,7 +1893,7 @@
     "item": 4321,
     "qty": 1
    },
-   "rep": 75,
+   "rep": 175,
    "npc": "Kixxle",
    "map": 1437,
    "faction": "Horde"
@@ -1906,7 +1906,7 @@
     "item": 4329,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Mylentha Riverbend",
    "map": 1450,
    "faction": null
@@ -1919,7 +1919,7 @@
     "item": 10036,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Hastings",
    "map": 1430,
    "faction": null
@@ -1932,7 +1932,7 @@
     "item": 10008,
     "qty": 1
    },
-   "rep": 125,
+   "rep": 225,
    "npc": "Vizzklick",
    "map": 1446,
    "faction": null
@@ -1945,7 +1945,7 @@
     "item": 14130,
     "qty": 1
    },
-   "rep": 200,
+   "rep": 300,
    "npc": "Joy Ar'nareth",
    "map": 1447,
    "faction": null

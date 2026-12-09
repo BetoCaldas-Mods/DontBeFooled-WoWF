@@ -6,7 +6,8 @@
 const fs = require("fs");
 const path = require("path");
 
-const REP_BY_TIER = { Journeyman: 75, Expert: 125, Artisan: 200 };
+// Reputation per writ since the WoW: Forever hotfixes of 2026-12-08 (was 75, 125, 200).
+const REP_BY_TIER = { Journeyman: 175, Expert: 225, Artisan: 300 };
 const TIERS = { Apprentice: 1, Journeyman: 2, Expert: 3, Artisan: 4 };
 const FAVOR = { 1: [5, 10], 2: [10, 20], 3: [15, 30], 4: [20, 40] };
 // Crates filled with crafted goods (green) pay double; the rest (herbs, ore, cloth, dust) are white.
