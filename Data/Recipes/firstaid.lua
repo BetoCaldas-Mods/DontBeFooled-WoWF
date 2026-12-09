@@ -17,7 +17,6 @@ ns.RecipeData.firstaid = {
 	[18629] = { f = false, o = 14529, y = 1, c = 2530, en = "Runecloth Bandage" },
 	[18630] = { f = false, o = 14530, y = 1, c = 2530, en = "Heavy Runecloth Bandage" },
 	[23787] = { f = 19442, o = 19440, y = 3, c = 2533, en = "Powerful Anti-Venom" },
-	[30021] = { f = false, o = 23684, y = 4, c = 2530, en = "Crystal Infused Bandage" },
 	[1230117] = { f = false, o = 279968, y = 1, c = 2535, en = "First Aid Kit" },
 	[1244431] = { f = false, o = 118, y = 1, c = 2531, en = "Minor Healing Potion" },
 	[1244432] = { f = false, o = 858, y = 1, c = 2531, en = "Lesser Healing Potion" },
