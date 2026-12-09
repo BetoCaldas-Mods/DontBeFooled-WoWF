@@ -75,7 +75,7 @@ ns.AddLocale({ "koKR" }, {
 	VENDOR_VERDICT = "상인에게 파는 게 낫습니다: %s",
 	AH_DETAIL = "약 %s, 상인보다 %s (%s)",
 	VENDOR_DETAIL = "경매장: 약 %s, %s",
-	QUEST_ITEM_MARK = "Don't Be Fooled: 퀘스트 아이템입니다. 진행 중인 퀘스트에 아직 필요한지 확인하세요",
+	QUEST_ITEM_MARK = "퀘스트 아이템입니다. 진행 중인 퀘스트에 아직 필요한지 확인하세요",
 	MARGIN_MORE = "%d%% 더 많음",
 	MARGIN_LESS = "%d%% 더 적음",
 	BELOW_MIN = "최소 %d%% 미만",
