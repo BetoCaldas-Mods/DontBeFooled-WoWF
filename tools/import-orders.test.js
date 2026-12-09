@@ -56,7 +56,7 @@ test("map constants become uiMapIDs by name", () => {
 test("a writ carries its item, quantity, rep by tier, NPC and hand-in map", () => {
   const [w] = parseWrits(WRITS, parseMaps(MAPS));
   assert.deepStrictEqual(w, {
-    item: 264060, quest: 94260, en: "Craftsman's Writ: Catseye Draught", req: { item: 10592, qty: 1 }, rep: 125,
+    item: 264060, quest: 94260, en: "Craftsman's Writ: Catseye Draught", req: { item: 10592, qty: 1 }, rep: 225,
     npc: "Scout Raroul", map: 1444, faction: null,
   });
 });
@@ -64,7 +64,7 @@ test("a writ carries its item, quantity, rep by tier, NPC and hand-in map", () =
 test("the NPC's title is dropped and a one-faction writ keeps its faction", () => {
   const w = parseWrits(WRITS, parseMaps(MAPS))[1];
   assert.strictEqual(w.npc, "Muggol Breezebeard");
-  assert.strictEqual(w.rep, 75);
+  assert.strictEqual(w.rep, 175);
   assert.strictEqual(w.faction, "Horde");
 });
 
@@ -72,7 +72,7 @@ test("a writ without a known customer has no NPC and no map", () => {
   const w = parseWrits(WRITS, parseMaps(MAPS))[2];
   assert.strictEqual(w.npc, "");
   assert.strictEqual(w.map, null);
-  assert.strictEqual(w.rep, 200);
+  assert.strictEqual(w.rep, 300);
 });
 
 test("a writ handed in at an object takes the first spot's map, and its quantity", () => {

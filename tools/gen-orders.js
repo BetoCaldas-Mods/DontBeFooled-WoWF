@@ -5,7 +5,7 @@
 // Usage: node tools/gen-orders.js tools/data/orders.json Data/Orders.lua
 const fs = require("fs");
 
-const REPS = [75, 125, 200];
+const REPS = [175, 225, 300]; // Journeyman, Expert, Artisan (hotfixes of 2026-12-08)
 // Favor per crate, by tier (1 Apprentice .. 4 Artisan) and quality (1 white, 2 green); from the "A sealed crate" quests.
 const FAVOR = { 1: [5, 10], 2: [10, 20], 3: [15, 30], 4: [20, 40] };
 

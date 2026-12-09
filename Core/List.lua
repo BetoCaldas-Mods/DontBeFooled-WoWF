@@ -74,7 +74,8 @@ function List.HasOrder(lists, kind, id)
 	return findOrder(lists, kind, id) ~= nil
 end
 
--- Writs are daily: always one, priced ready-made or as materials (mode, "ready" by default).
+-- A writ is done once (it was daily before the 2026-12-08 hotfixes): always one, priced ready-made or as materials
+-- (mode, "ready" by default).
 -- Crates: qty of them, filled with reagents (mode "mat"). Darkmoon turn-ins: qty turn-ins, with a mode.
 function List.AddOrder(lists, kind, id, qty, mode)
 	local block, i = findOrder(lists, kind, id)
