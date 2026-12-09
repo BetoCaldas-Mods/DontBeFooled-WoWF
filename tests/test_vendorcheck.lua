@@ -100,3 +100,10 @@ T.test("vendorcheck: minimum profit typed in the settings", function()
 	T.eq(VC.ParseMinProfit(""), nil); T.eq(VC.ParseMinProfit("abc"), nil); T.eq(VC.ParseMinProfit("-5"), nil)
 	T.eq(VC.ParseMinProfit("1000"), nil); T.eq(VC.ParseMinProfit("2.5"), nil); T.eq(VC.ParseMinProfit(nil), nil)
 end)
+
+T.test("vendorcheck: a quest-class item that is not bound to a quest can still be sold", function()
+	T.eq(VC.IsQuestItem(12, 0), true)   -- quest class, no binding: sold like anything else, marked
+	T.eq(VC.IsQuestItem(12, 4), false)  -- bound to the quest: never sold, so never marked
+	T.eq(VC.IsQuestItem(7, 0), false)   -- trade goods
+	T.eq(VC.IsQuestItem(nil, nil), false)
+end)

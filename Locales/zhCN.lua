@@ -75,6 +75,7 @@ ns.AddLocale({ "zhCN" }, {
 	VENDOR_VERDICT = "最好卖给商人：%s",
 	AH_DETAIL = "约 %s，比商人%s（%s）",
 	VENDOR_DETAIL = "拍卖行：约 %s，%s",
+	QUEST_ITEM_MARK = "Don't Be Fooled：任务物品，请确认你的任务不再需要它",
 	MARGIN_MORE = "多 %d%%",
 	MARGIN_LESS = "少 %d%%",
 	BELOW_MIN = "低于你的最低 %d%%",

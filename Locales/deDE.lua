@@ -75,6 +75,7 @@ ns.AddLocale({ "deDE" }, {
 	VENDOR_VERDICT = "besser an den Händler verkaufen: %s",
 	AH_DETAIL = "Bringt ~%s, %s als beim Händler (%s)",
 	VENDOR_DETAIL = "Auktionshaus: ~%s, %s",
+	QUEST_ITEM_MARK = "Don't Be Fooled: Questgegenstand, prüfe, ob keine deiner Quests ihn noch braucht",
 	MARGIN_MORE = "%d%% mehr",
 	MARGIN_LESS = "%d%% weniger",
 	BELOW_MIN = "unter deinem Minimum von %d%%",

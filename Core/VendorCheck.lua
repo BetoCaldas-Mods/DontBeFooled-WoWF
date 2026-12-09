@@ -14,6 +14,13 @@ VendorCheck.AH_CUT = 0.05
 VendorCheck.MIN_DEPOSIT = 1
 VendorCheck.RATE = { [2] = 0.05, [8] = 0.20, [24] = 0.60 }
 
+-- An item of the Quest class (12) that is not bound to its quest (bind type 4) sells like any other item, but some
+-- quest may still need it: the bars show it at its best destination and the tooltip warns.
+local QUEST_CLASS, BIND_QUEST = 12, 4
+function VendorCheck.IsQuestItem(classID, bindType)
+	return classID == QUEST_CLASS and bindType ~= BIND_QUEST
+end
+
 -- Server times (minutes since midnight, end excluded) when 2 h listings sell well enough; outside them sales are slow.
 VendorCheck.SHORT_WINDOWS = { { 11 * 60, 13 * 60 }, { 17 * 60, 23 * 60 } }
 

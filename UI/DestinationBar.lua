@@ -17,7 +17,7 @@ local HEADER, FOOTER = 34, 26
 local ENCHANTING_LINE = 333
 local NAMES = { vendor = "BAR_VENDOR", auction = "BAR_AUCTION", disenchant = "BAR_DISENCHANT" }
 local EMPTY = { vendor = "BAR_EMPTY_VENDOR", auction = "BAR_EMPTY_AUCTION", disenchant = "BAR_EMPTY_DISENCHANT" }
-local QUEST_CLASS, BIND_QUEST = 12, 4
+local BIND_QUEST = 4
 
 local frame, current, showIgnored, pending
 -- Changes asked for in combat, applied at PLAYER_REGEN_ENABLED: a bar to show (dest), a hide, or a rebuild.
@@ -96,7 +96,9 @@ local function scan()
 				if choice == nil then
 					local _, _, quality, itemLevel, _, _, _, _, _, _, vendor, classID, _, bindType = ns.Compat.GetItemInfo(itemID)
 					if itemLevel then
-						local quest = classID == QUEST_CLASS or bindType == BIND_QUEST
+						-- bound to its quest: never sold. Other quest-class items go to their best destination; their
+						-- tooltip warns that a quest may still need them (VendorTooltip).
+						local quest = bindType == BIND_QUEST
 						local disenchant
 						if ns.Disenchant.IsDisenchantable(classID, quality) and ns.Known.EnchanterOf(itemLevel, bound) then
 							disenchant = ns.Sources.DisenchantValue(itemID)

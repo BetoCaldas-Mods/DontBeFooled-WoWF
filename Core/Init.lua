@@ -73,6 +73,7 @@ local L = {
 	VENDOR_VERDICT = "better to sell to the vendor: %s",
 	AH_DETAIL = "Expect ~%s, %s than the vendor (%s)",
 	VENDOR_DETAIL = "Auction house: ~%s, %s",
+	QUEST_ITEM_MARK = "Don't Be Fooled: quest item, make sure no quest of yours still needs it",
 	MARGIN_MORE = "%d%% more",
 	MARGIN_LESS = "%d%% less",
 	BELOW_MIN = "below your %d%% minimum",

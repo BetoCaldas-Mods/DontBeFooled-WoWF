@@ -75,6 +75,7 @@ ns.AddLocale({ "itIT" }, {
 	VENDOR_VERDICT = "meglio vendere al mercante: %s",
 	AH_DETAIL = "Rende ~%s, %s rispetto al mercante (%s)",
 	VENDOR_DETAIL = "Casa d’aste: ~%s, %s",
+	QUEST_ITEM_MARK = "Don't Be Fooled: oggetto di missione, controlla che nessuna tua missione ne abbia ancora bisogno",
 	MARGIN_MORE = "%d%% in più",
 	MARGIN_LESS = "%d%% in meno",
 	BELOW_MIN = "sotto il tuo minimo del %d%%",

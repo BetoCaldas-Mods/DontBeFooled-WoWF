@@ -75,6 +75,7 @@ ns.AddLocale({ "frFR" }, {
 	VENDOR_VERDICT = "mieux vaut vendre au marchand : %s",
 	AH_DETAIL = "Rapporte ~%s, %s qu’au marchand (%s)",
 	VENDOR_DETAIL = "Hôtel des ventes : ~%s, %s",
+	QUEST_ITEM_MARK = "Don't Be Fooled : objet de quête, vérifiez qu’aucune de vos quêtes n’en a encore besoin",
 	MARGIN_MORE = "%d%% de plus",
 	MARGIN_LESS = "%d%% de moins",
 	BELOW_MIN = "sous votre minimum de %d%%",

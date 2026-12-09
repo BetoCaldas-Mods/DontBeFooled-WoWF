@@ -75,6 +75,7 @@ ns.AddLocale({ "ruRU" }, {
 	VENDOR_VERDICT = "лучше продать торговцу: %s",
 	AH_DETAIL = "Выручка ~%s, на %s, чем у торговца (%s)",
 	VENDOR_DETAIL = "Аукцион: ~%s, %s",
+	QUEST_ITEM_MARK = "Don't Be Fooled: предмет для задания, убедитесь, что он больше не нужен ни одному вашему заданию",
 	MARGIN_MORE = "%d%% больше",
 	MARGIN_LESS = "%d%% меньше",
 	BELOW_MIN = "ниже вашего минимума %d%%",
