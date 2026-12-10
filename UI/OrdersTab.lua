@@ -141,22 +141,15 @@ local function icons(k, id, inList, onSearch, onList)
 	} }
 end
 
--- Whether a quest is done for good (a one-time writ already fulfilled); false when the game does not say.
-local function questDone(questID)
-	local fn = C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted or IsQuestFlaggedCompleted
-	if not fn then return false end
-	local ok, done = pcall(fn, questID)
-	return ok and done == true
-end
-
 local function writRows(deps, english)
 	local rows, shown, total, closed = {}, 0, 0, 0
-	local faction, level = UnitFactionGroup("player"), UnitLevel("player") or 0
+	local faction = UnitFactionGroup("player")
 	for id, data in pairs(ns.OrderData.writs) do
-		-- A writ only the other faction gets is left out, and not counted as hidden. One already fulfilled or above
-		-- this character's level is left out and counted apart.
+		-- A writ only the other faction gets is left out, and not counted as hidden. One that none of your characters
+		-- can still take (fulfilled, one time only, or above their level) is left out and counted apart.
 		local ours = not data.f or data.f == faction
-		if ours and not ns.Orders.WritOpen(data, level, questDone) then
+		local takers = ours and ns.Known.WritTakers(data)
+		if takers and not takers.me and #takers.alts == 0 then
 			ours = false
 			closed = closed + 1
 		end
@@ -166,6 +159,7 @@ local function writRows(deps, english)
 		if ours and ns.Orders.Matches(query, { writName, itemName, english and data.en or nil }) then
 			local row = ns.Orders.WritRow(id, data, deps)
 			if row then
+				row.takers = takers
 				shown = shown + 1
 				row.itemName = (data.n > 1 and (data.n .. "x ") or "") .. itemName
 				rows[#rows + 1] = row
@@ -186,7 +180,7 @@ local function renderWrits(deps, english)
 			local mode = r.item.via
 			out[#out + 1] = {
 				cells = {
-					name = { text = r.itemName, color = itemColor(r.itemID) },
+					name = { text = r.itemName, color = r.takers.me and itemColor(r.itemID) or MUTED },
 					prof = { text = professionOf(r.itemID), color = MUTED },
 					rep = { text = tostring(r.rep) },
 					writ = { money = r.writCost },
@@ -213,6 +207,10 @@ local function renderWrits(deps, english)
 					tip:SetText(ns.Recipes.ItemName(id) or data.en, 1, 1, 1)
 					tip:AddLine(string.format(L.HAND_IN, data.npc ~= "" and data.npc or "?", zoneName(data.z)), nil, nil, nil, true)
 					if r.crafter == "alt" then tip:AddLine(L.CRAFTED_BY_ALT, 0.6, 0.6, 0.6) end
+					if not r.takers.me then tip:AddLine(L.WRIT_NOT_YOU, 1, 0.5, 0.25, true) end
+					if #r.takers.alts > 0 then
+						tip:AddLine(string.format(L.WRIT_ALTS, table.concat(r.takers.alts, ", ")), 0.6, 0.8, 1, true)
+					end
 				end,
 			}
 		end

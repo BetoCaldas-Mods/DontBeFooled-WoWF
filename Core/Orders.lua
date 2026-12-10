@@ -32,6 +32,24 @@ function Orders.WritOpen(data, level, isDone)
 	return true
 end
 
+-- Who can still take a writ: this character (live: isDone(questID), level) and, when countAlts, the other characters
+-- of the same faction (or recorded without one) as Sources/Known.lua recorded them: chars = { [name] = { faction,
+-- level, writsDone = { [questID] = true } } }. A character whose level was never recorded counts as high enough.
+-- Returns { me = bool, alts = { names, sorted } }.
+function Orders.WritTakers(data, chars, current, faction, isDone, level, countAlts)
+	local out = { me = Orders.WritOpen(data, level, isDone), alts = {} }
+	if not countAlts or type(chars) ~= "table" then return out end
+	for name, char in pairs(chars) do
+		if name ~= current and type(char) == "table" and (char.faction == nil or char.faction == faction) then
+			local done = type(char.writsDone) == "table" and char.writsDone
+			local open = Orders.WritOpen(data, char.level or math.huge, function(q) return done and done[q] == true end)
+			if open then out.alts[#out.alts + 1] = name end
+		end
+	end
+	table.sort(out.alts)
+	return out
+end
+
 -- One writ (data = ns.OrderData.writs[writID]); nil when the writ or its item has no cost.
 function Orders.WritRow(writID, data, deps)
 	local writCost = deps.ready(writID, 1)

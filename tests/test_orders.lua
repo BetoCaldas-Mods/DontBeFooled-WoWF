@@ -328,3 +328,27 @@ T.test("orders: a writ is open once, and only from its tier's level (hotfixes of
 	T.eq(O.WritOpen({ r = 175, q = 8 }, 60, done), true)
 	T.eq(O.WritOpen({ r = 175 }, 60, done), true)             -- no quest ID: can't tell, stays
 end)
+
+T.test("orders: which of your characters can still take a writ", function()
+	local none = function() return false end
+	local chars = {
+		Me = { faction = "Horde", level = 60 },
+		Alt = { faction = "Horde", level = 40, writsDone = { [7] = true } },
+		Low = { faction = "Horde", level = 15 },
+		Old = { faction = "Horde" },                       -- recorded before levels were: level unknown
+		Ally = { faction = "Alliance", level = 60 },       -- other faction: can't get it by mail
+	}
+	-- this character: live answers (isDone, level), not the record
+	local w = O.WritTakers({ r = 175, q = 7 }, chars, "Me", "Horde", function(q) return q == 7 end, 60, true)
+	T.eq(w.me, false)
+	T.eq(table.concat(w.alts, ","), "Low,Old")         -- Alt did it; sorted by name
+	w = O.WritTakers({ r = 225, q = 8 }, chars, "Me", "Horde", none, 60, true)
+	T.eq(w.me, true)
+	T.eq(table.concat(w.alts, ","), "Alt,Old")         -- Low is under 20; Old's level unknown: kept
+	-- alts off: only this character
+	w = O.WritTakers({ r = 225, q = 8 }, chars, "Me", "Horde", none, 60, false)
+	T.eq(w.me, true); T.eq(#w.alts, 0)
+	-- no records at all
+	w = O.WritTakers({ r = 175, q = 9 }, nil, "Me", "Horde", none, 10, true)
+	T.eq(w.me, true); T.eq(#w.alts, 0)
+end)
