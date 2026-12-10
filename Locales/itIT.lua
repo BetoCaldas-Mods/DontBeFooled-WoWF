@@ -65,6 +65,7 @@ ns.AddLocale({ "itIT" }, {
 	TIER_3 = "Specialista",
 	TIER_4 = "Artigiano",
 	WRITS_SUMMARY = "%d di %d ordini in vendita · %d nascosti: manca l'ordine o il suo oggetto alla casa d'aste",
+	WRITS_CLOSED = "%d esclusi: già fatti (gli incarichi sono una tantum) o sopra il tuo livello",
 	CRATES_SUMMARY = "%d di %d casse in vendita",
 	HAND_IN = "Consegna a %s · %s",
 	SEARCH_ORDER = "Cerca alla casa d'aste",

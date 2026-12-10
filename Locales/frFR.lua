@@ -65,6 +65,7 @@ ns.AddLocale({ "frFR" }, {
 	TIER_3 = "Expert",
 	TIER_4 = "Artisan",
 	WRITS_SUMMARY = "%d bons sur %d en vente · %d masqués : le bon ou son objet manque à l'hôtel des ventes",
+	WRITS_CLOSED = "%d écartés : déjà faits (les commandes sont uniques) ou au-dessus de votre niveau",
 	CRATES_SUMMARY = "%d caisses sur %d en vente",
 	HAND_IN = "À remettre à %s · %s",
 	SEARCH_ORDER = "Chercher à l'hôtel des ventes",

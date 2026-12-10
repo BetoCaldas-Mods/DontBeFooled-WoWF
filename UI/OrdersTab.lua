@@ -141,12 +141,25 @@ local function icons(k, id, inList, onSearch, onList)
 	} }
 end
 
+-- Whether a quest is done for good (a one-time writ already fulfilled); false when the game does not say.
+local function questDone(questID)
+	local fn = C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted or IsQuestFlaggedCompleted
+	if not fn then return false end
+	local ok, done = pcall(fn, questID)
+	return ok and done == true
+end
+
 local function writRows(deps, english)
-	local rows, shown, total = {}, 0, 0
-	local faction = UnitFactionGroup("player")
+	local rows, shown, total, closed = {}, 0, 0, 0
+	local faction, level = UnitFactionGroup("player"), UnitLevel("player") or 0
 	for id, data in pairs(ns.OrderData.writs) do
-		-- A writ only the other faction gets is left out, and not counted as hidden.
+		-- A writ only the other faction gets is left out, and not counted as hidden. One already fulfilled or above
+		-- this character's level is left out and counted apart.
 		local ours = not data.f or data.f == faction
+		if ours and not ns.Orders.WritOpen(data, level, questDone) then
+			ours = false
+			closed = closed + 1
+		end
 		if ours then total = total + 1 end
 		local writName = ours and (ns.Recipes.ItemName(id) or data.en)
 		local itemName = ours and (ns.Recipes.ItemName(data.i) or "...")
@@ -159,11 +172,11 @@ local function writRows(deps, english)
 			end
 		end
 	end
-	return rows, shown, total
+	return rows, shown, total, closed
 end
 
 local function renderWrits(deps, english)
-	local rows, shown, total = writRows(deps, english)
+	local rows, shown, total, closed = writRows(deps, english)
 	local lists = ns.db.lists
 	local out = {}
 	for _, g in ipairs(ns.Orders.Group(rows, function(r) return r.zone end, zoneName)) do
@@ -217,7 +230,9 @@ local function renderWrits(deps, english)
 	}
 	local hidden = 0
 	if query == "" then hidden = total - shown end
-	return columns, out, string.format(L.WRITS_SUMMARY, shown, total, hidden)
+	local summary = string.format(L.WRITS_SUMMARY, shown, total, hidden)
+	if closed > 0 then summary = summary .. " · " .. string.format(L.WRITS_CLOSED, closed) end
+	return columns, out, summary
 end
 
 -- Darkmoon Faire: how many turn-ins each tier shows (the cheapest per ticket).

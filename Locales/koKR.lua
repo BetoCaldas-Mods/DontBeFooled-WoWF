@@ -65,6 +65,7 @@ ns.AddLocale({ "koKR" }, {
 	TIER_3 = "전문",
 	TIER_4 = "장인",
 	WRITS_SUMMARY = "%d/%d 주문서 판매 중 · %d개 숨김: 경매장에 주문서나 아이템이 없음",
+	WRITS_CLOSED = "%d개 제외: 이미 완료함(주문서는 한 번만 가능) 또는 레벨 부족",
 	CRATES_SUMMARY = "%d/%d 상자 판매 중",
 	HAND_IN = "제출: %s · %s",
 	SEARCH_ORDER = "경매장에서 검색",

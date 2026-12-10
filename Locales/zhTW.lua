@@ -65,6 +65,7 @@ ns.AddLocale({ "zhTW" }, {
 	TIER_3 = "專家",
 	TIER_4 = "工匠",
 	WRITS_SUMMARY = "%d/%d 份委託書在售 · 隱藏 %d 份：拍賣場缺少委託書或物品",
+	WRITS_CLOSED = "%d 個未列出：已完成（訂單只能做一次）或高於你的等級",
 	CRATES_SUMMARY = "%d/%d 個貨箱在售",
 	HAND_IN = "交給 %s · %s",
 	SEARCH_ORDER = "在拍賣場搜尋",

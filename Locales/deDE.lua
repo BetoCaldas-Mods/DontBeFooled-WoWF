@@ -65,6 +65,7 @@ ns.AddLocale({ "deDE" }, {
 	TIER_3 = "Experte",
 	TIER_4 = "Fachmann",
 	WRITS_SUMMARY = "%d von %d Aufträgen im Angebot · %d ausgeblendet: Auftrag oder Gegenstand fehlt im Auktionshaus",
+	WRITS_CLOSED = "%d ausgeblendet: schon erledigt (Aufträge gibt es nur einmal) oder über deiner Stufe",
 	CRATES_SUMMARY = "%d von %d Kisten im Angebot",
 	HAND_IN = "Abgabe bei %s · %s",
 	SEARCH_ORDER = "Im Auktionshaus suchen",

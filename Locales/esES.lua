@@ -65,6 +65,7 @@ ns.AddLocale({ "esES", "esMX" }, {
 	TIER_3 = "Experto",
 	TIER_4 = "Artesano",
 	WRITS_SUMMARY = "%d de %d órdenes en venta · %d ocultas: falta la orden o su objeto en la casa de subastas",
+	WRITS_CLOSED = "%d fuera: ya hechas (los encargos son de una sola vez) o por encima de tu nivel",
 	CRATES_SUMMARY = "%d de %d cajas en venta",
 	HAND_IN = "Entregar a %s · %s",
 	SEARCH_ORDER = "Buscar en la casa de subastas",

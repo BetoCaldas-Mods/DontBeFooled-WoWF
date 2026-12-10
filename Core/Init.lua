@@ -44,6 +44,7 @@ local L = {
 	CRAFT_ADDED = "%s: added to my list as materials.", UNKNOWN_PLACE = "Unknown place",
 	TIER_1 = "Apprentice", TIER_2 = "Journeyman", TIER_3 = "Expert", TIER_4 = "Artisan",
 	WRITS_SUMMARY = "%d of %d writs on sale · %d hidden: the writ or its item is not at the auction house",
+	WRITS_CLOSED = "%d left out: already done (writs are one-time) or above your level",
 	CRATES_SUMMARY = "%d of %d crates on sale", HAND_IN = "Hand in to %s · %s",
 	SEARCH_ORDER = "Search at the auction house", CRAFTED_BY_ALT = "An alt knows the recipe",
 	MENU_PROFESSIONS = "PROFESSIONS", MENU_EVENTS = "EVENTS", EVENT_DARKMOON = "Darkmoon Faire",

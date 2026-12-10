@@ -12,12 +12,12 @@ test("the file defines ns.OrderData", () => {
 });
 
 test("a writ carries its item, quantity, rep, hand-in map, NPC and English name", () => {
-  assert.match(generate(sample), /\[264011\] = \{ i = 3391, n = 1, r = 175, z = 1444, npc = "Piq'tiko", en = "[^"]+" \},/);
+  assert.match(generate(sample), /\[264011\] = \{ i = 3391, n = 1, r = 175, q = 94004, z = 1444, npc = "Piq'tiko", en = "[^"]+" \},/);
 });
 
 test("a writ without a known map gets z = false, a one-faction writ gets f, and quotes are escaped", () => {
   const lua = generate(sample);
-  assert.match(lua, /\[264099\] = \{ i = 12345, n = 5, r = 300, z = false, npc = "Someone", en = "Craftsman's Writ: \\"Quoted\\" Item", f = "Horde" \},/);
+  assert.match(lua, /\[264099\] = \{ i = 12345, n = 5, r = 300, q = 94099, z = false, npc = "Someone", en = "Craftsman's Writ: \\"Quoted\\" Item", f = "Horde" \},/);
 });
 
 test("validate rejects an unknown faction", () => {

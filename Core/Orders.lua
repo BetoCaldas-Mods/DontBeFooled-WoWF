@@ -20,6 +20,18 @@ function Orders.ItemCost(readyTotal, matTotal, crafter)
 	return { total = readyTotal, via = "ready", craft = false }
 end
 
+-- Since the hotfixes of 2026-12-08 a writ is a one-time quest, and Expert and Artisan writs need a level. The tier
+-- is known by its reputation (175 Journeyman, 225 Expert, 300 Artisan).
+local WRIT_LEVEL = { [225] = 20, [300] = 35 }
+
+-- Whether this character can still take the writ: its level is high enough and the writ's quest (data.q) is not
+-- done yet. isDone(questID) -> bool. A writ without a quest ID stays.
+function Orders.WritOpen(data, level, isDone)
+	if (level or 0) < (WRIT_LEVEL[data.r] or 0) then return false end
+	if data.q and isDone(data.q) then return false end
+	return true
+end
+
 -- One writ (data = ns.OrderData.writs[writID]); nil when the writ or its item has no cost.
 function Orders.WritRow(writID, data, deps)
 	local writCost = deps.ready(writID, 1)

@@ -65,6 +65,7 @@ ns.AddLocale({ "zhCN" }, {
 	TIER_3 = "专家",
 	TIER_4 = "工匠",
 	WRITS_SUMMARY = "%d/%d 份委托书在售 · 隐藏 %d 份：拍卖行缺少委托书或物品",
+	WRITS_CLOSED = "%d 个未列出：已完成（订单只能做一次）或高于你的等级",
 	CRATES_SUMMARY = "%d/%d 个货箱在售",
 	HAND_IN = "交给 %s · %s",
 	SEARCH_ORDER = "在拍卖行搜索",

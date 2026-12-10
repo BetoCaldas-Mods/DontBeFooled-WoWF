@@ -65,6 +65,7 @@ ns.AddLocale({ "ptBR" }, {
 	TIER_3 = "Especialista",
 	TIER_4 = "Artífice",
 	WRITS_SUMMARY = "%d de %d escrituras à venda · %d ocultas: falta a escritura ou o item na AH",
+	WRITS_CLOSED = "%d fora: já feitas (encomendas são de uma vez só) ou acima do seu nível",
 	CRATES_SUMMARY = "%d de %d caixotes à venda",
 	HAND_IN = "Entregar a %s · %s",
 	SEARCH_ORDER = "Pesquisar na Casa de Leilões",

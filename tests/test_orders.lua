@@ -315,3 +315,16 @@ T.test("cheapest make: yield and loops", function()
 	local m = O.CheapestMake(1, 6, makeDeps(recipes, { [2] = 10 }, { [1] = true, [2] = true }))
 	T.eq(m.total, 20) -- 6 wanted, 5 per craft: 2 crafts
 end)
+
+T.test("orders: a writ is open once, and only from its tier's level (hotfixes of 2026-12-08)", function()
+	local none = function() return false end
+	T.eq(O.WritOpen({ r = 175, q = 1 }, 1, none), true)       -- Journeyman: any level
+	T.eq(O.WritOpen({ r = 225, q = 1 }, 19, none), false)     -- Expert: level 20
+	T.eq(O.WritOpen({ r = 225, q = 1 }, 20, none), true)
+	T.eq(O.WritOpen({ r = 300, q = 1 }, 34, none), false)     -- Artisan: level 35
+	T.eq(O.WritOpen({ r = 300, q = 1 }, 35, none), true)
+	local done = function(q) return q == 7 end
+	T.eq(O.WritOpen({ r = 175, q = 7 }, 60, done), false)     -- already fulfilled: one time only
+	T.eq(O.WritOpen({ r = 175, q = 8 }, 60, done), true)
+	T.eq(O.WritOpen({ r = 175 }, 60, done), true)             -- no quest ID: can't tell, stays
+end)
