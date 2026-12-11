@@ -10,11 +10,12 @@ local items = {
 	[10061] = { sell = 7661, bind = 2 }, -- turban, bind on equip
 	[20] = { sell = 7661, bind = 1 },    -- bind on pickup
 	[30] = { sell = 0, bind = 0 },       -- no vendor price
+	[10450] = { sell = 396, bind = 0, class = 12 }, -- quest class, not bound: Undamaged Hippogryph Feather
 }
 ns.Compat = { GetItemInfo = function(id)
 	local it = items[id]
 	if not it then return nil end
-	return "name", "link", 2, 46, 46, "Armor", "Cloth", 1, "INVTYPE_HEAD", 133134, it.sell, 4, 1, it.bind
+	return "name", "link", 2, 46, 46, "Armor", "Cloth", 1, "INVTYPE_HEAD", 133134, it.sell, it.class or 4, 1, it.bind
 end }
 ns.Sources = {
 	UnitPrice = function() return 9493 end,
@@ -26,52 +27,43 @@ local VT = ns.VendorTooltip
 
 -- A tooltip named "TT" with the given left lines (line 1 is the item name).
 local function tooltip(itemID, lines)
-	local tt = { added = {} }
+	local tt = {}
 	lines = lines or { "Turban" }
 	for i, text in ipairs(lines) do _G["TTTextLeft" .. i] = { GetText = function() return text end } end
 	function tt:GetName() return "TT" end
 	function tt:NumLines() return #lines end
 	function tt:GetItem() return "Turban", itemID and ("|cff1eff00|Hitem:" .. itemID .. "::::|h[Turban]|h|r") end
-	function tt:AddLine(text) self.added[#self.added + 1] = text end
 	return tt
 end
 
+local function count(lines) return lines and #lines or 0 end
+
 T.test("vendortooltip: slow bind-on-equip item gets the verdict and its detail", function()
-	local tt = tooltip(10061)
-	T.eq(VT.OnItem(tt), true)
-	T.eq(#tt.added, 2)
-	T.eq(tt.added[1]:find("to the vendor", 1, true) ~= nil, true)
-	T.eq(tt.added[2]:find("2 h listings sell 14%", 1, true) ~= nil, true)
+	local lines = VT.Lines(tooltip(10061))
+	T.eq(#lines, 2)
+	T.eq(lines[1].text:find("to the vendor", 1, true) ~= nil, true)
+	T.eq(lines[1].text:find("Don't Be Fooled", 1, true), nil) -- the section header names the addon
+	T.eq(lines[2].text:find("2 h listings sell 14%", 1, true) ~= nil, true)
 end)
 
 T.test("vendortooltip: bound items get nothing", function()
-	local tt = tooltip(20)
-	VT.OnItem(tt); T.eq(#tt.added, 0)
-	tt = tooltip(10061, { "Turban", "Soulbound", "Head" })
-	VT.OnItem(tt); T.eq(#tt.added, 0)
+	T.eq(count(VT.Lines(tooltip(20))), 0)
+	T.eq(count(VT.Lines(tooltip(10061, { "Turban", "Soulbound", "Head" }))), 0)
 end)
 
 T.test("vendortooltip: no vendor price, no item or setting off gets nothing", function()
-	local tt = tooltip(30); VT.OnItem(tt); T.eq(#tt.added, 0)
-	tt = tooltip(nil); VT.OnItem(tt); T.eq(#tt.added, 0)
+	T.eq(count(VT.Lines(tooltip(30))), 0)
+	T.eq(count(VT.Lines(tooltip(nil))), 0)
 	ns.db.settings.vendorCheck = false
-	tt = tooltip(10061); VT.OnItem(tt); T.eq(#tt.added, 0)
+	T.eq(count(VT.Lines(tooltip(10061))), 0)
 	ns.db.settings.vendorCheck = true
 end)
 
-T.test("vendortooltip: an error inside never breaks the tooltip", function()
-	local saved = ns.Sources.UnitPrice
-	ns.Sources.UnitPrice = function() error("boom") end
-	local tt = tooltip(10061)
-	T.eq(VT.OnItem(tt), false); T.eq(#tt.added, 0)
-	ns.Sources.UnitPrice = saved
-end)
-
-T.test("vendortooltip: one line per tooltip build, even when the hook fires twice", function()
-	local tt = tooltip(10061)
-	VT.OnItem(tt); VT.OnItem(tt)
-	T.eq(#tt.added, 2)
-	VT.Clear(tt) -- the tooltip was cleared for a new build
-	VT.OnItem(tt)
-	T.eq(#tt.added, 4)
+T.test("vendortooltip: a quest item that can be sold gets the verdict and a yellow quest warning", function()
+	local lines = VT.Lines(tooltip(10450))
+	T.eq(#lines, 3)
+	T.eq(lines[1].text:find("auction house", 1, true) ~= nil, true) -- the verdict still follows the prices
+	T.eq(lines[3].text, ns.L.QUEST_ITEM_MARK)
+	T.eq(lines[3].r, 1); T.eq(lines[3].g, 1); T.eq(lines[3].b, 0)
+	T.eq(#VT.Lines(tooltip(10061)), 2) -- not a quest item: no warning
 end)

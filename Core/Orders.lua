@@ -20,6 +20,36 @@ function Orders.ItemCost(readyTotal, matTotal, crafter)
 	return { total = readyTotal, via = "ready", craft = false }
 end
 
+-- Since the hotfixes of 2026-12-08 a writ is a one-time quest, and Expert and Artisan writs need a level. The tier
+-- is known by its reputation (175 Journeyman, 225 Expert, 300 Artisan).
+local WRIT_LEVEL = { [225] = 20, [300] = 35 }
+
+-- Whether this character can still take the writ: its level is high enough and the writ's quest (data.q) is not
+-- done yet. isDone(questID) -> bool. A writ without a quest ID stays.
+function Orders.WritOpen(data, level, isDone)
+	if (level or 0) < (WRIT_LEVEL[data.r] or 0) then return false end
+	if data.q and isDone(data.q) then return false end
+	return true
+end
+
+-- Who can still take a writ: this character (live: isDone(questID), level) and, when countAlts, the other characters
+-- of the same faction (or recorded without one) as Sources/Known.lua recorded them: chars = { [name] = { faction,
+-- level, writsDone = { [questID] = true } } }. A character whose level was never recorded counts as high enough.
+-- Returns { me = bool, alts = { names, sorted } }.
+function Orders.WritTakers(data, chars, current, faction, isDone, level, countAlts)
+	local out = { me = Orders.WritOpen(data, level, isDone), alts = {} }
+	if not countAlts or type(chars) ~= "table" then return out end
+	for name, char in pairs(chars) do
+		if name ~= current and type(char) == "table" and (char.faction == nil or char.faction == faction) then
+			local done = type(char.writsDone) == "table" and char.writsDone
+			local open = Orders.WritOpen(data, char.level or math.huge, function(q) return done and done[q] == true end)
+			if open then out.alts[#out.alts + 1] = name end
+		end
+	end
+	table.sort(out.alts)
+	return out
+end
+
 -- One writ (data = ns.OrderData.writs[writID]); nil when the writ or its item has no cost.
 function Orders.WritRow(writID, data, deps)
 	local writCost = deps.ready(writID, 1)
@@ -237,13 +267,27 @@ function Orders.DarkmoonPlan(goal, candidates, caps)
 	return { rows = rows, tickets = best.tickets, total = best.total, short = best.tickets < goal }
 end
 
--- One turn-in: its items at the cheaper of ready-made and materials; nil when they have no cost.
+-- n items to hand in: the ones already owned (deps.owned, optional) go first, the rest (get) at the cheaper of
+-- ready-made and materials. { total, via ("ready" | "mat" | "stock" when nothing is missing), craft, get }, or nil
+-- when what is missing has no cost.
+function Orders.DarkmoonCost(itemID, n, deps)
+	local owned = deps.owned and tonumber((deps.owned(itemID))) or 0
+	local get = math.max(0, n - owned)
+	if get == 0 then return { total = 0, via = "stock", craft = false, get = 0 } end
+	local crafter = deps.crafter(itemID)
+	local c = Orders.ItemCost(deps.ready(itemID, get), crafter and deps.materials(itemID, get) or nil, crafter)
+	if c then c.get = get end
+	return c
+end
+
+-- One turn-in: its items (minus the ones owned) at the cheaper of ready-made and materials; nil when they have no
+-- cost.
 function Orders.DarkmoonRow(itemID, data, tiers, deps)
 	local tier = tiers[data.t]
 	if not tier then return nil end
 	local qty = data.n or 1
 	local crafter = deps.crafter(itemID)
-	local item = Orders.ItemCost(deps.ready(itemID, qty), crafter and deps.materials(itemID, qty) or nil, crafter)
+	local item = Orders.DarkmoonCost(itemID, qty, deps)
 	if not item then return nil end
 	return {
 		kind = "darkmoon", id = itemID, itemID = itemID, qty = qty, tier = data.t, tickets = tier.tickets,

@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 
--- Marks item tooltips (bags, bank, links, auction house) for the Darkmoon Faire: an item handed in for prize
+-- Marks for the Darkmoon Faire in the Don't Be Fooled section of item tooltips (UI/Tooltip.lua): an item handed in for prize
 -- tickets, or a reagent of one that is crafted (ns.Orders.DarkmoonUses).
 local DarkmoonTooltip = {}
 ns.DarkmoonTooltip = DarkmoonTooltip
@@ -41,33 +41,11 @@ local function lines(tooltip)
 	return out
 end
 
--- Adds the marks; true when lines were added. Never raises, so a tooltip cannot break; the flag keeps one mark
--- per item until the tooltip clears (some items fire the hook twice).
-function DarkmoonTooltip.OnItem(tooltip)
-	if tooltip.dbfDarkmoonLine or not ns.DarkmoonData then return false end
-	local ok, out = pcall(lines, tooltip)
-	if not ok or not out or #out == 0 then return false end
-	for _, text in ipairs(out) do tooltip:AddLine(text, COLOR[1], COLOR[2], COLOR[3], true) end
-	tooltip.dbfDarkmoonLine = true
-	return true
-end
-
-function DarkmoonTooltip.Clear(tooltip)
-	tooltip.dbfDarkmoonLine = nil
-end
-
-for _, tooltip in ipairs({ GameTooltip, ItemRefTooltip }) do
-	if tooltip and tooltip.HookScript then tooltip:HookScript("OnTooltipCleared", DarkmoonTooltip.Clear) end
-end
-
-if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
-	TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip)
-		if tooltip == GameTooltip or tooltip == ItemRefTooltip then DarkmoonTooltip.OnItem(tooltip) end
-	end)
-elseif GameTooltip then
-	for _, tooltip in ipairs({ GameTooltip, ItemRefTooltip }) do
-		tooltip:HookScript("OnTooltipSetItem", function(self)
-			if DarkmoonTooltip.OnItem(self) then self:Show() end
-		end)
-	end
+-- The marks as { {text, r, g, b} } for the Don't Be Fooled section (UI/Tooltip.lua); nil when there are none.
+function DarkmoonTooltip.Lines(tooltip)
+	if not ns.DarkmoonData then return nil end
+	local out = lines(tooltip)
+	if not out then return nil end
+	for i, text in ipairs(out) do out[i] = { text = text, r = COLOR[1], g = COLOR[2], b = COLOR[3] } end
+	return out
 end

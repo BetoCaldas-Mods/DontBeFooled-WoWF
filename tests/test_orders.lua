@@ -127,6 +127,31 @@ T.test("darkmoon: a row is the item's cheaper cost for one turn-in, per ticket r
 	T.eq(O.DarkmoonRow(1, { n = 1, t = 1 }, TIERS, deps({})), nil)
 end)
 
+T.test("darkmoon: items already owned are handed in first, only the rest is bought or made", function()
+	-- 8 per turn-in, 6 owned: 2 to get, made from materials (20 each) or bought (50 each)
+	local d = deps({ [15564] = 50 }, { [15564] = "player" }, { [15564] = 20 })
+	d.owned = function(id) return id == 15564 and 6 or 0 end
+	local c = O.DarkmoonCost(15564, 8, d)
+	T.eq(c.total, 40); T.eq(c.via, "mat"); T.eq(c.get, 2)
+	c = O.DarkmoonCost(15564, 16, d)
+	T.eq(c.total, 200); T.eq(c.get, 10)
+	-- owning enough costs nothing, even without any price
+	d = deps({})
+	d.owned = function() return 9 end
+	c = O.DarkmoonCost(1, 8, d)
+	T.eq(c.total, 0); T.eq(c.via, "stock"); T.eq(c.get, 0); T.eq(c.craft, false)
+	-- without deps.owned nothing is owned
+	T.eq(O.DarkmoonCost(15564, 8, deps({ [15564] = 50 })).total, 400)
+	T.eq(O.DarkmoonCost(1, 1, deps({})), nil)
+end)
+
+T.test("darkmoon: a row counts the items already owned", function()
+	local d = deps({ [5134] = 3 })
+	d.owned = function() return 4 end
+	local row = O.DarkmoonRow(5134, { n = 5, t = 2 }, TIERS, d)
+	T.eq(row.total, 3); T.eq(row.qty, 5); T.eq(row.item.via, "ready")
+end)
+
 T.test("darkmoon: the cheapest n rows by price per ticket", function()
 	local rows = { { id = 1, per = 30 }, { id = 2, per = 10 }, { id = 3, per = 20 }, { id = 4, per = 10 } }
 	local top = O.Cheapest(rows, 3)
@@ -289,4 +314,41 @@ T.test("cheapest make: yield and loops", function()
 		[2] = { { reagents = { { itemID = 1, qty = 1 } }, yield = 1 } } }
 	local m = O.CheapestMake(1, 6, makeDeps(recipes, { [2] = 10 }, { [1] = true, [2] = true }))
 	T.eq(m.total, 20) -- 6 wanted, 5 per craft: 2 crafts
+end)
+
+T.test("orders: a writ is open once, and only from its tier's level (hotfixes of 2026-12-08)", function()
+	local none = function() return false end
+	T.eq(O.WritOpen({ r = 175, q = 1 }, 1, none), true)       -- Journeyman: any level
+	T.eq(O.WritOpen({ r = 225, q = 1 }, 19, none), false)     -- Expert: level 20
+	T.eq(O.WritOpen({ r = 225, q = 1 }, 20, none), true)
+	T.eq(O.WritOpen({ r = 300, q = 1 }, 34, none), false)     -- Artisan: level 35
+	T.eq(O.WritOpen({ r = 300, q = 1 }, 35, none), true)
+	local done = function(q) return q == 7 end
+	T.eq(O.WritOpen({ r = 175, q = 7 }, 60, done), false)     -- already fulfilled: one time only
+	T.eq(O.WritOpen({ r = 175, q = 8 }, 60, done), true)
+	T.eq(O.WritOpen({ r = 175 }, 60, done), true)             -- no quest ID: can't tell, stays
+end)
+
+T.test("orders: which of your characters can still take a writ", function()
+	local none = function() return false end
+	local chars = {
+		Me = { faction = "Horde", level = 60 },
+		Alt = { faction = "Horde", level = 40, writsDone = { [7] = true } },
+		Low = { faction = "Horde", level = 15 },
+		Old = { faction = "Horde" },                       -- recorded before levels were: level unknown
+		Ally = { faction = "Alliance", level = 60 },       -- other faction: can't get it by mail
+	}
+	-- this character: live answers (isDone, level), not the record
+	local w = O.WritTakers({ r = 175, q = 7 }, chars, "Me", "Horde", function(q) return q == 7 end, 60, true)
+	T.eq(w.me, false)
+	T.eq(table.concat(w.alts, ","), "Low,Old")         -- Alt did it; sorted by name
+	w = O.WritTakers({ r = 225, q = 8 }, chars, "Me", "Horde", none, 60, true)
+	T.eq(w.me, true)
+	T.eq(table.concat(w.alts, ","), "Alt,Old")         -- Low is under 20; Old's level unknown: kept
+	-- alts off: only this character
+	w = O.WritTakers({ r = 225, q = 8 }, chars, "Me", "Horde", none, 60, false)
+	T.eq(w.me, true); T.eq(#w.alts, 0)
+	-- no records at all
+	w = O.WritTakers({ r = 175, q = 9 }, nil, "Me", "Horde", none, 10, true)
+	T.eq(w.me, true); T.eq(#w.alts, 0)
 end)

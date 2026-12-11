@@ -58,6 +58,7 @@ function Tab.Deps()
 		end,
 		materials = function(id, qty) return (cheapestRecipe(id, qty, live)) end,
 		crafter = function(id) return (ns.Known.CrafterOf(id)) end,
+		owned = function(id) return (live.owned(id)) end,
 		live = live,
 	}
 end
@@ -106,7 +107,9 @@ function UI.OrderParts(it, deps)
 	if it.kind == "darkmoon" then
 		local data = ns.DarkmoonData.turnins[it.id]
 		if not data then return nil end
-		local n = data.n * (it.qty or 1)
+		-- the items already owned are handed in first: only the rest is bought or made
+		local n = math.max(0, data.n * (it.qty or 1) - (deps.owned(it.id) or 0))
+		if n == 0 then return { ready = {}, reagents = {} } end
 		local reagents = it.mode == "mat" and select(2, cheapestRecipe(it.id, n, deps.live)) or nil
 		if not reagents then return { ready = { { itemID = it.id, qty = n } }, reagents = {} } end
 		local parts = { ready = {}, reagents = {} }
@@ -139,28 +142,35 @@ local function icons(k, id, inList, onSearch, onList)
 end
 
 local function writRows(deps, english)
-	local rows, shown, total = {}, 0, 0
+	local rows, shown, total, closed = {}, 0, 0, 0
 	local faction = UnitFactionGroup("player")
 	for id, data in pairs(ns.OrderData.writs) do
-		-- A writ only the other faction gets is left out, and not counted as hidden.
+		-- A writ only the other faction gets is left out, and not counted as hidden. One that none of your characters
+		-- can still take (fulfilled, one time only, or above their level) is left out and counted apart.
 		local ours = not data.f or data.f == faction
+		local takers = ours and ns.Known.WritTakers(data)
+		if takers and not takers.me and #takers.alts == 0 then
+			ours = false
+			closed = closed + 1
+		end
 		if ours then total = total + 1 end
 		local writName = ours and (ns.Recipes.ItemName(id) or data.en)
 		local itemName = ours and (ns.Recipes.ItemName(data.i) or "...")
 		if ours and ns.Orders.Matches(query, { writName, itemName, english and data.en or nil }) then
 			local row = ns.Orders.WritRow(id, data, deps)
 			if row then
+				row.takers = takers
 				shown = shown + 1
 				row.itemName = (data.n > 1 and (data.n .. "x ") or "") .. itemName
 				rows[#rows + 1] = row
 			end
 		end
 	end
-	return rows, shown, total
+	return rows, shown, total, closed
 end
 
 local function renderWrits(deps, english)
-	local rows, shown, total = writRows(deps, english)
+	local rows, shown, total, closed = writRows(deps, english)
 	local lists = ns.db.lists
 	local out = {}
 	for _, g in ipairs(ns.Orders.Group(rows, function(r) return r.zone end, zoneName)) do
@@ -170,7 +180,7 @@ local function renderWrits(deps, english)
 			local mode = r.item.via
 			out[#out + 1] = {
 				cells = {
-					name = { text = r.itemName, color = itemColor(r.itemID) },
+					name = { text = r.itemName, color = r.takers.me and itemColor(r.itemID) or MUTED },
 					prof = { text = professionOf(r.itemID), color = MUTED },
 					rep = { text = tostring(r.rep) },
 					writ = { money = r.writCost },
@@ -197,6 +207,10 @@ local function renderWrits(deps, english)
 					tip:SetText(ns.Recipes.ItemName(id) or data.en, 1, 1, 1)
 					tip:AddLine(string.format(L.HAND_IN, data.npc ~= "" and data.npc or "?", zoneName(data.z)), nil, nil, nil, true)
 					if r.crafter == "alt" then tip:AddLine(L.CRAFTED_BY_ALT, 0.6, 0.6, 0.6) end
+					if not r.takers.me then tip:AddLine(L.WRIT_NOT_YOU, 1, 0.5, 0.25, true) end
+					if #r.takers.alts > 0 then
+						tip:AddLine(string.format(L.WRIT_ALTS, table.concat(r.takers.alts, ", ")), 0.6, 0.8, 1, true)
+					end
 				end,
 			}
 		end
@@ -214,7 +228,9 @@ local function renderWrits(deps, english)
 	}
 	local hidden = 0
 	if query == "" then hidden = total - shown end
-	return columns, out, string.format(L.WRITS_SUMMARY, shown, total, hidden)
+	local summary = string.format(L.WRITS_SUMMARY, shown, total, hidden)
+	if closed > 0 then summary = summary .. " · " .. string.format(L.WRITS_CLOSED, closed) end
+	return columns, out, summary
 end
 
 -- Darkmoon Faire: how many turn-ins each tier shows (the cheapest per ticket).
@@ -312,13 +328,9 @@ local function renderDarkmoon(deps)
 		if ns.Orders.DarkmoonOpen(data, dmf.tiers, level, rep) then
 			local row = ns.Orders.DarkmoonRow(id, data, dmf.tiers, deps)
 			if row then rows[#rows + 1] = row end
-			local crafter = deps.crafter(id)
 			candidates[#candidates + 1] = {
 				id = id, tier = data.t, tickets = dmf.tiers[data.t].tickets,
-				cost = function(k)
-					local n = data.n * k
-					return ns.Orders.ItemCost(deps.ready(id, n), crafter and deps.materials(id, n) or nil, crafter)
-				end,
+				cost = function(k) return ns.Orders.DarkmoonCost(id, data.n * k, deps) end,
 			}
 		end
 	end
