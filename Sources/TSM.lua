@@ -44,14 +44,16 @@ ns.Sources.Register("sales", {
 	end,
 })
 
--- Min buyout and market value for the vendor check and price baiting (Core/VendorCheck.lua).
+-- Min buyout and market value for the vendor check and price baiting (Core/VendorCheck.lua). The market value is the
+-- region's average (DBRegionMarketAvg), steadier than one realm's; the realm's DBMarket only when the region has none.
 ns.Sources.Register("market", {
 	name = "TSM",
 	priority = 100,
 	IsAvailable = available,
 	GetMarket = function(itemID)
 		local item = "i:" .. itemID
-		return TSM_API.GetCustomPriceValue("DBMinBuyout", item), TSM_API.GetCustomPriceValue("DBMarket", item)
+		return TSM_API.GetCustomPriceValue("DBMinBuyout", item),
+			TSM_API.GetCustomPriceValue("first(DBRegionMarketAvg, DBMarket)", item)
 	end,
 })
 

@@ -79,7 +79,7 @@ ns.AddLocale({ "zhCN" }, {
 	AH_DETAIL = "约 %s，比商人%s（%s）",
 	VENDOR_DETAIL = "拍卖行：约 %s，%s",
 	QUEST_ITEM_MARK = "任务物品：请确认你的任务不再需要它",
-	BAIT_MARK = "PRICE BAITING：最低挂单（%s）比市场价低 %d%%（市场价 %s）。现在不要出售",
+	BAIT_MARK = "PRICE BAITING：最低挂单（%s）比地区平均市场价低 %d%%（地区平均 %s）。现在不要出售",
 	MARGIN_MORE = "多 %d%%",
 	MARGIN_LESS = "少 %d%%",
 	BELOW_MIN = "低于你的最低 %d%%",

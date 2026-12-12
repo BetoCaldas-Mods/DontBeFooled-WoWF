@@ -79,7 +79,7 @@ ns.AddLocale({ "frFR" }, {
 	AH_DETAIL = "Rapporte ~%s, %s qu’au marchand (%s)",
 	VENDOR_DETAIL = "Hôtel des ventes : ~%s, %s",
 	QUEST_ITEM_MARK = "Objet de quête : vérifiez qu’aucune de vos quêtes n’en a encore besoin",
-	BAIT_MARK = "PRICE BAITING : LA MOINS CHÈRE DES ENCHÈRES (%s) EST %d%% SOUS LA VALEUR DU MARCHÉ (%s). NE VENDEZ PAS MAINTENANT",
+	BAIT_MARK = "PRICE BAITING : LA MOINS CHÈRE DES ENCHÈRES (%s) EST %d%% SOUS LA MOYENNE DU MARCHÉ DE LA RÉGION (%s). NE VENDEZ PAS MAINTENANT",
 	MARGIN_MORE = "%d%% de plus",
 	MARGIN_LESS = "%d%% de moins",
 	BELOW_MIN = "sous votre minimum de %d%%",

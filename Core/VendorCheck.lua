@@ -28,7 +28,7 @@ function VendorCheck.Lowest(listings)
 end
 
 -- The auction house price a sale is judged on. o = { live = lowest listing seen in the last minutes, minBuyout and
--- market = TSM's DBMinBuyout and DBMarket } (copper, each may be nil). The live lowest listing wins; without one, the
+-- market = TSM's DBMinBuyout and region market average (DBRegionMarketAvg) } (copper, each may be nil). The live lowest listing wins; without one, the
 -- lower of min buyout and market (an old min buyout spike must not say "auction house"). When the lowest listing
 -- (live, else min buyout) is more than BAIT_DROP under the market value it is price baiting: the verdict trusts the
 -- market value instead. Returns { price, baiting, drop (0..1, when baiting), lowest, market }.
