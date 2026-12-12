@@ -14,6 +14,40 @@ VendorCheck.AH_CUT = 0.05
 VendorCheck.MIN_DEPOSIT = 1
 VendorCheck.RATE = { [2] = 0.05, [8] = 0.20, [24] = 0.60 }
 
+-- Price baiting: a few units listed well under the usual price so that sellers follow them down, then bought up.
+-- A lowest listing more than BAIT_DROP under the market value is treated as one.
+VendorCheck.BAIT_DROP = 0.10
+
+-- The lowest unit price of a set of listings ({price, qty}), or nil.
+function VendorCheck.Lowest(listings)
+	local low
+	for _, l in ipairs(listings or {}) do
+		if (l.qty or 0) > 0 and type(l.price) == "number" and (not low or l.price < low) then low = l.price end
+	end
+	return low
+end
+
+-- The auction house price a sale is judged on. o = { live = lowest listing seen in the last minutes, minBuyout and
+-- market = TSM's DBMinBuyout and DBMarket } (copper, each may be nil). The live lowest listing wins; without one, the
+-- lower of min buyout and market (an old min buyout spike must not say "auction house"). When the lowest listing
+-- (live, else min buyout) is more than BAIT_DROP under the market value it is price baiting: the verdict trusts the
+-- market value instead. Returns { price, baiting, drop (0..1, when baiting), lowest, market }.
+function VendorCheck.SaleRef(o)
+	local lowest = o.live or o.minBuyout
+	local market = o.market
+	local out = { lowest = lowest, market = market, baiting = false }
+	if lowest and market and market > 0 and lowest < market * (1 - VendorCheck.BAIT_DROP) then
+		out.baiting, out.drop, out.price = true, 1 - lowest / market, market
+	elseif o.live then
+		out.price = o.live
+	elseif o.minBuyout and market then
+		out.price = math.min(o.minBuyout, market)
+	else
+		out.price = o.minBuyout or market
+	end
+	return out
+end
+
 -- An item of the Quest class (12) that is not bound to its quest (bind type 4) sells like any other item, but some
 -- quest may still need it: the bars show it at its best destination and the tooltip warns.
 local QUEST_CLASS, BIND_QUEST = 12, 4

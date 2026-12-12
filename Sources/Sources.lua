@@ -13,11 +13,13 @@ local ADDON, ns = ...
 --       GetSales = function(itemID) return saleRate, soldPerDay end })  -- region data, for the vendor check
 --   ns.Sources.Register("disenchant", { name = "...", priority = 50, IsAvailable = ...,
 --       GetDisenchantValue = function(itemID) return <copper or nil> end })  -- materials' value, for the bars
+--   ns.Sources.Register("market", { name = "...", priority = 50, IsAvailable = ...,
+--       GetMarket = function(itemID) return minBuyout, marketValue end })  -- for the vendor check, price baiting
 -- The available source with the highest priority is used. Nothing else in the addon changes.
 local Sources = {}
 ns.Sources = Sources
 
-local registry = { price = {}, inventory = {}, sales = {}, disenchant = {} }
+local registry = { price = {}, inventory = {}, sales = {}, disenchant = {}, market = {} }
 local preferred = {}
 local countAlts = true
 
@@ -102,6 +104,33 @@ function Sources.Sales(itemID)
 		end
 	end
 	return nil
+end
+
+-- The auction house min buyout and market value (copper; either may be nil), or nil when no available source knows
+-- either.
+function Sources.Market(itemID)
+	for _, s in ipairs(ordered("market")) do
+		local ok, available = pcall(s.IsAvailable)
+		if ok and available then
+			local ok2, minBuyout, market = pcall(s.GetMarket, itemID)
+			local function num(v) return type(v) == "number" and v > 0 and v or nil end
+			if ok2 and (num(minBuyout) or num(market)) then return num(minBuyout), num(market) end
+		end
+	end
+	return nil
+end
+
+-- How long live listings seen at the auction house stay the sale price.
+local LIVE_MAX_AGE = 600
+
+-- The price a sale is judged on, and whether it is price baiting (ns.VendorCheck.SaleRef): the lowest listing seen
+-- at the auction house in the last minutes (ns.AuctionSearch.Lowest), the market source's min buyout and market
+-- value, or else the plain price source standing in for the min buyout.
+function Sources.SaleRef(itemID)
+	local live = ns.AuctionSearch and ns.AuctionSearch.Lowest and ns.AuctionSearch.Lowest(itemID, LIVE_MAX_AGE) or nil
+	local minBuyout, market = Sources.Market(itemID)
+	if not minBuyout and not market then minBuyout = Sources.UnitPrice(itemID) end
+	return ns.VendorCheck.SaleRef({ live = live, minBuyout = minBuyout, market = market })
 end
 
 -- Expected value of the materials from disenchanting one item (copper, before the auction house cut), or nil when

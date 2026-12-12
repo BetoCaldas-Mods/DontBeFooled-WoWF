@@ -57,3 +57,16 @@ end)
 T.test("bars: the sell macro uses the bag slot, never in combat", function()
 	T.eq(B.UseMacro(0, 5), "/use [nocombat] 0 5"); T.eq(B.UseMacro(4, 12), "/use [nocombat] 4 12")
 end)
+
+T.test("bars: a price-baited item shows in the vendor and auction bars, marked, and never acts", function()
+	local e = {
+		{ itemID = 7, count = 2, bag = 0, slot = 1, dest = "vendor", value = 536, baiting = true },
+		{ itemID = 8, count = 1, bag = 0, slot = 2, dest = "vendor", value = 10 },
+	}
+	local v = B.Build(e, "vendor", {}, false)
+	T.eq(#v, 2); T.eq(v[1].itemID, 7); T.eq(v[1].baiting, true)
+	local a = B.Build(e, "auction", {}, false)
+	T.eq(#a, 1); T.eq(a[1].itemID, 7); T.eq(a[1].baiting, true)
+	T.eq(#B.Build(e, "disenchant", {}, false), 0)
+	T.eq(B.ClickAction("vendor", false, true), nil); T.eq(B.ClickAction("auction", false, true), nil)
+end)

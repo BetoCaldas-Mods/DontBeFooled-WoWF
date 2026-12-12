@@ -17,8 +17,9 @@ ns.Compat = { GetItemInfo = function(id)
 	if not it then return nil end
 	return "name", "link", 2, 46, 46, "Armor", "Cloth", 1, "INVTYPE_HEAD", 133134, it.sell, it.class or 4, 1, it.bind
 end }
+local sale = { price = 9493, baiting = false }
 ns.Sources = {
-	UnitPrice = function() return 9493 end,
+	SaleRef = function() return sale end,
 	Sales = function() return 0.144, 2.376 end,
 }
 ns.db = { settings = { vendorCheck = true, minProfit = 10 } }
@@ -66,4 +67,16 @@ T.test("vendortooltip: a quest item that can be sold gets the verdict and a yell
 	T.eq(lines[3].text, ns.L.QUEST_ITEM_MARK)
 	T.eq(lines[3].r, 1); T.eq(lines[3].g, 1); T.eq(lines[3].b, 0)
 	T.eq(#VT.Lines(tooltip(10061)), 2) -- not a quest item: no warning
+end)
+
+T.test("vendortooltip: price baiting adds a red warning in capitals", function()
+	sale = { price = 536, baiting = true, lowest = 480, market = 536, drop = 0.104 }
+	local lines = VT.Lines(tooltip(10061))
+	local last = lines[#lines]
+	T.eq(last.text:find("PRICE BAITING", 1, true) ~= nil, true)
+	T.eq(last.text:find("10%", 1, true) ~= nil, true)
+	T.eq(last.r, 1); T.eq(last.g < 0.3, true); T.eq(last.b < 0.3, true)
+	sale = { price = 9493, baiting = false }
+	lines = VT.Lines(tooltip(10061))
+	T.eq(lines[#lines].text:find("PRICE BAITING", 1, true), nil)
 end)

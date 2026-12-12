@@ -9,12 +9,29 @@ local TIMEOUT = 10
 local MAX_PAGES = 5
 
 local results = {}      -- [itemID] = { listings = {...}, time = time(), failed = true|nil }
+-- The lowest listing of any item whose listings the auction house showed, also on Blizzard's own buy and sell pages
+-- (not only this addon's searches): [itemID] = { price, time }. For the vendor check and price baiting.
+local seen = {}
 local queue = nil       -- { ids = {...}, pos = n, need = {[itemID] = qty}, onItem, onDone }
 local current = nil     -- { itemID, commodity, seq, pages, rows, waitingPage }
 local isOpen = false
 
 function AuctionSearch.IsOpen() return isOpen end
 function AuctionSearch.Get(itemID) return results[itemID] end
+
+local function note(itemID, listings)
+	local low = ns.VendorCheck.Lowest(listings)
+	if itemID and low then seen[itemID] = { price = low, time = time() } end
+end
+
+-- The lowest listing of itemID seen in the last maxAge seconds, or nil.
+function AuctionSearch.Lowest(itemID, maxAge)
+	local s = seen[itemID]
+	if s and time() - s.time <= (maxAge or 600) then return s.price end
+	local r = results[itemID]
+	if r and not r.failed and time() - r.time <= (maxAge or 600) then return ns.VendorCheck.Lowest(r.listings) end
+	return nil
+end
 
 -- { done = n, total = n } while searching, or nil.
 function AuctionSearch.Progress()
@@ -190,6 +207,14 @@ f:SetScript("OnEvent", function(_, event, arg)
 		onCommodity(arg)
 	elseif event == "ITEM_SEARCH_RESULTS_UPDATED" or event == "ITEM_SEARCH_RESULTS_ADDED" then
 		onItems(arg)
+	end
+	-- whoever asked (this addon or Blizzard's pages), remember the lowest listing shown
+	if event == "COMMODITY_SEARCH_RESULTS_UPDATED" or event == "COMMODITY_SEARCH_RESULTS_RECEIVED"
+		or event == "COMMODITY_SEARCH_RESULTS_ADDED" then
+		local id = arg or (current and current.commodity and current.itemID)
+		if type(id) == "number" then pcall(function() note(id, (readCommodity(id))) end) end
+	elseif event == "ITEM_SEARCH_RESULTS_UPDATED" or event == "ITEM_SEARCH_RESULTS_ADDED" then
+		if type(arg) == "table" and arg.itemID then pcall(function() note(arg.itemID, readItems(arg)) end) end
 	end
 	if ns.UI and ns.UI.OnAuctionEvent then ns.UI.OnAuctionEvent(event) end
 end)

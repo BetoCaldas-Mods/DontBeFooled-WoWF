@@ -107,3 +107,38 @@ T.test("vendorcheck: a quest-class item that is not bound to a quest can still b
 	T.eq(VC.IsQuestItem(7, 0), false)   -- trade goods
 	T.eq(VC.IsQuestItem(nil, nil), false)
 end)
+
+T.test("vendorcheck: the sale price is the live lowest listing, else the lower of min buyout and market", function()
+	-- live listings win (seen in the last minutes at the auction house)
+	local r = VC.SaleRef({ live = 514, minBuyout = 779, market = 536 })
+	T.eq(r.price, 514); T.eq(r.baiting, false)
+	-- no live listings: TSM's min buyout can be an old spike, the market value caps it
+	r = VC.SaleRef({ minBuyout = 779, market = 536 })
+	T.eq(r.price, 536); T.eq(r.baiting, false)
+	r = VC.SaleRef({ minBuyout = 500, market = 536 })
+	T.eq(r.price, 500)
+	-- only one of them
+	T.eq(VC.SaleRef({ minBuyout = 700 }).price, 700)
+	T.eq(VC.SaleRef({ market = 700 }).price, 700)
+	T.eq(VC.SaleRef({}).price, nil)
+end)
+
+T.test("vendorcheck: a lowest listing more than 10% under the market value is price baiting", function()
+	-- Thick Hide: 3 listed at 4s 80c against a 5s 36c market value (10.4% down)
+	local r = VC.SaleRef({ live = 480, minBuyout = 779, market = 536 })
+	T.eq(r.baiting, true); T.eq(r.lowest, 480); T.eq(r.market, 536)
+	T.eq(r.price, 536)                                  -- the verdict trusts the market, not the bait
+	T.eq(math.floor(r.drop * 100 + 0.5), 10)
+	-- exactly 10% down is not enough
+	T.eq(VC.SaleRef({ live = 900, market = 1000 }).baiting, false)
+	T.eq(VC.SaleRef({ live = 899, market = 1000 }).baiting, true)
+	-- without live listings TSM's min buyout counts as the lowest listing
+	T.eq(VC.SaleRef({ minBuyout = 400, market = 1000 }).baiting, true)
+	-- no market value: nothing to compare with
+	T.eq(VC.SaleRef({ live = 1, minBuyout = 1000 }).baiting, false)
+end)
+
+T.test("vendorcheck: the lowest price of a set of listings", function()
+	T.eq(VC.Lowest({ { price = 500, qty = 1 }, { price = 480, qty = 3 }, { price = 470, qty = 0 } }), 480)
+	T.eq(VC.Lowest({}), nil); T.eq(VC.Lowest(nil), nil)
+end)

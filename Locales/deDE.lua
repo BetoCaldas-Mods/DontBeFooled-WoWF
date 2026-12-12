@@ -79,6 +79,7 @@ ns.AddLocale({ "deDE" }, {
 	AH_DETAIL = "Bringt ~%s, %s als beim Händler (%s)",
 	VENDOR_DETAIL = "Auktionshaus: ~%s, %s",
 	QUEST_ITEM_MARK = "Questgegenstand: prüfe, ob keine deiner Quests ihn noch braucht",
+	BAIT_MARK = "PRICE BAITING: DAS GÜNSTIGSTE ANGEBOT (%s) LIEGT %d%% UNTER DEM MARKTWERT (%s). JETZT NICHT VERKAUFEN",
 	MARGIN_MORE = "%d%% mehr",
 	MARGIN_LESS = "%d%% weniger",
 	BELOW_MIN = "unter deinem Minimum von %d%%",

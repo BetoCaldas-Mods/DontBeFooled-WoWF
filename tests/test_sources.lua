@@ -106,3 +106,31 @@ T.test("sources: disenchant value from the highest available source that knows i
 		GetDisenchantValue = function() return 321 end })
 	T.eq(de.DisenchantValue(1), 321)
 end)
+
+-- Market data (min buyout, market value) and the sale price built from it. Fresh namespace.
+local mk = T.ns({ "Core/VendorCheck.lua", "Sources/Sources.lua" })
+
+T.test("sources: no market source means no market data", function()
+	T.eq(mk.Sources.Market(1), nil)
+end)
+
+T.test("sources: the sale price uses live listings, then the market source, then the plain price", function()
+	local S = mk.Sources
+	-- nothing at all
+	T.eq(S.SaleRef(1).price, nil)
+	-- only a plain price source (Auctionator, say): it stands in for the min buyout
+	S.Register("price", { name = "P", priority = 1, IsAvailable = function() return true end,
+		GetUnitPrice = function() return 700 end })
+	T.eq(S.SaleRef(1).price, 700); T.eq(S.SaleRef(1).baiting, false)
+	-- a market source: min buyout capped by the market value
+	S.Register("market", { name = "M", priority = 10, IsAvailable = function() return true end,
+		GetMarket = function() return 779, 536 end })
+	local minBuyout, market = S.Market(1)
+	T.eq(minBuyout, 779); T.eq(market, 536)
+	T.eq(S.SaleRef(1).price, 536)
+	-- live listings from the auction house: the bait shows
+	mk.AuctionSearch = { Lowest = function(id) return id == 1 and 480 or nil end }
+	local r = S.SaleRef(1)
+	T.eq(r.baiting, true); T.eq(r.lowest, 480); T.eq(r.price, 536)
+	mk.AuctionSearch = nil
+end)

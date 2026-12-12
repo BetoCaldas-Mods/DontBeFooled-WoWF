@@ -79,6 +79,7 @@ ns.AddLocale({ "ptBR" }, {
 	AH_DETAIL = "Rende ~%s, %s que o vendedor (%s)",
 	VENDOR_DETAIL = "No leilão: ~%s, %s",
 	QUEST_ITEM_MARK = "Item de missão: confira se nenhuma missão sua ainda precisa dele",
+	BAIT_MARK = "PRICE BAITING: O MENOR ANÚNCIO (%s) ESTÁ %d%% ABAIXO DO VALOR DE MERCADO (%s). NÃO VENDA AGORA",
 	MARGIN_MORE = "%d%% a mais",
 	MARGIN_LESS = "%d%% a menos",
 	BELOW_MIN = "abaixo do seu mínimo de %d%%",

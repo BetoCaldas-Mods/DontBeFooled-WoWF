@@ -8,7 +8,8 @@ local ADDON, ns = ...
 -- with the item and fills in the lowest price. Shift + right click adds the item to the ignore list or takes it out.
 -- The bar closes when combat starts (PLAYER_REGEN_DISABLED comes just before the lockdown, so it still can) and comes
 -- back when combat ends if its window is still open. Secure buttons can't change in combat: whatever is asked during
--- it waits for the end.
+-- it waits for the end. A price-baited item (Core/VendorCheck.lua) gets a red warning triangle over its icon and its
+-- right click does nothing, in the vendor and the auction house bars alike.
 local DestinationBar = {}
 ns.DestinationBar = DestinationBar
 
@@ -18,6 +19,7 @@ local ENCHANTING_LINE = 333
 local NAMES = { vendor = "BAR_VENDOR", auction = "BAR_AUCTION", disenchant = "BAR_DISENCHANT" }
 local EMPTY = { vendor = "BAR_EMPTY_VENDOR", auction = "BAR_EMPTY_AUCTION", disenchant = "BAR_EMPTY_DISENCHANT" }
 local BIND_QUEST = 4
+local BAIT_ICON = "Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew" -- the game's warning triangle, tinted red
 
 local frame, current, showIgnored, pending
 -- Changes asked for in combat, applied at PLAYER_REGEN_ENABLED: a bar to show (dest), a hide, or a rebuild.
@@ -104,12 +106,13 @@ local function scan()
 							disenchant = ns.Sources.DisenchantValue(itemID)
 						end
 						local rate, perDay = ns.Sources.Sales(itemID)
+						local sale = not bound and ns.Sources.SaleRef(itemID) or nil
 						local dest, value = ns.Destination.Choose({
-							vendor = vendor, price = not bound and ns.Sources.UnitPrice(itemID) or nil,
+							vendor = vendor, price = sale and sale.price or nil,
 							minProfit = settings.minProfit, saleRate = rate, soldPerDay = perDay, time = time,
 							bound = bound, quest = quest, disenchant = disenchant,
 						})
-						choice = dest and { dest = dest, value = value } or false
+						choice = dest and { dest = dest, value = value, baiting = sale and sale.baiting or nil } or false
 					else
 						choice = false -- not loaded yet: its GET_ITEM_INFO_RECEIVED rescans
 						waiting[itemID] = true
@@ -118,7 +121,7 @@ local function scan()
 				end
 				if choice then
 					entries[#entries + 1] = { itemID = itemID, count = info.stackCount or 1, bag = bag, slot = slot,
-						dest = choice.dest, value = choice.value }
+						dest = choice.dest, value = choice.value, baiting = choice.baiting }
 				end
 			end
 		end
@@ -166,6 +169,19 @@ local function button(i)
 	b.count = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
 	b.count:SetPoint("BOTTOMRIGHT", -2, 2)
 	b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+	-- price baiting: the icon darkened under a red warning triangle
+	b.bait = CreateFrame("Frame", nil, b)
+	b.bait:SetAllPoints()
+	b.bait:SetFrameLevel(b:GetFrameLevel() + 2)
+	local shade = b.bait:CreateTexture(nil, "ARTWORK")
+	shade:SetAllPoints()
+	shade:SetColorTexture(0.3, 0, 0, 0.55)
+	local mark = b.bait:CreateTexture(nil, "OVERLAY")
+	mark:SetTexture(BAIT_ICON)
+	mark:SetPoint("CENTER")
+	mark:SetSize(SIZE - 8, SIZE - 8)
+	mark:SetVertexColor(1, 0.25, 0.25)
+	b.bait:Hide()
 	b:SetScript("OnEnter", onEnter)
 	b:SetScript("OnLeave", GameTooltip_Hide)
 	b:SetScript("PostClick", onClick)
@@ -266,7 +282,8 @@ function DestinationBar.Refresh()
 		b:SetAlpha(icon.ignored and 0.5 or 1)
 		b.count:SetText(icon.count > 1 and icon.count or "")
 		b.itemID, b.bag, b.slot = icon.itemID, icon.bag, icon.slot
-		local action = ns.Bars.ClickAction(current, icon.ignored)
+		b.bait:SetShown(icon.baiting and true or false)
+		local action = ns.Bars.ClickAction(current, icon.ignored, icon.baiting)
 		b.action = action
 		local use = action == "use"
 		b:SetAttribute("type2", use and "macro" or nil)
@@ -274,6 +291,7 @@ function DestinationBar.Refresh()
 		b:Show()
 	end
 	for i = #list + 1, #buttons do
+		buttons[i].bait:Hide()
 		buttons[i].action = nil
 		buttons[i]:SetAttribute("type2", nil)
 		buttons[i]:SetAttribute("macrotext", nil)
@@ -330,7 +348,9 @@ end
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "MERCHANT_SHOW", "MERCHANT_CLOSED", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED",
 	"TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "TRADE_SKILL_LIST_UPDATE", "BAG_UPDATE_DELAYED", "GET_ITEM_INFO_RECEIVED",
-	"PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
+	"PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
+	-- listings shown at the auction house (any page) can change a verdict or reveal price baiting
+	"COMMODITY_SEARCH_RESULTS_UPDATED", "COMMODITY_SEARCH_RESULTS_RECEIVED", "ITEM_SEARCH_RESULTS_UPDATED" }) do
 	pcall(events.RegisterEvent, events, e)
 end
 events:SetScript("OnEvent", function(_, event, arg1)
