@@ -17,8 +17,10 @@ VendorCheck.RATE = { [2] = 0.05, [8] = 0.20, [24] = 0.60 }
 -- Price baiting: a few units listed under the usual price; other sellers undercut them, and the baiter buys up those
 -- victims (cheapest first) and keeps the bait, which ends up above them. So the sign is the whole cheap block sitting
 -- far under the wall, where most of the units are listed: a lowest listing more than BAIT_DROP under the quantity
--- median of the live listings. A real fall has its volume right behind the cheapest listing, and no wall above.
+-- median of the live listings. And the block must be small (under BAIT_SHARE of all the units listed): the baiter has
+-- to buy every victim. A real fall fills the cheap block, even under a stale wall of old listings nobody buys.
 VendorCheck.BAIT_DROP = 0.10
+VendorCheck.BAIT_SHARE = 0.15
 
 -- The lowest unit price of a set of listings ({price, qty}), or nil.
 function VendorCheck.Lowest(listings)
@@ -48,14 +50,30 @@ function VendorCheck.Median(listings)
 	end
 end
 
+-- Live listings boiled down: { lowest, median (the wall), cheap = share of the units listed more than BAIT_DROP under
+-- the median }, or nil without listings.
+function VendorCheck.Summary(listings)
+	local lowest, median = VendorCheck.Lowest(listings), VendorCheck.Median(listings)
+	if not lowest then return nil end
+	local below, total = 0, 0
+	for _, l in ipairs(listings) do
+		if (l.qty or 0) > 0 and type(l.price) == "number" then
+			total = total + l.qty
+			if l.price < median * (1 - VendorCheck.BAIT_DROP) then below = below + l.qty end
+		end
+	end
+	return { lowest = lowest, median = median, cheap = below / total }
+end
+
 -- The auction house price a sale is judged on. o = { live = lowest listing and wall = quantity median of the listings
--- seen in the last minutes, minBuyout = TSM's DBMinBuyout, market = TSM's region market average } (copper, each may
+-- seen in the last minutes, cheap = share of the units in the cheap block, minBuyout = TSM's DBMinBuyout, market = TSM's region market average } (copper, each may
 -- be nil). The live lowest listing wins; without one, the lower of min buyout and market (an old min buyout spike
 -- must not say "auction house"). Price baiting needs live listings: a lowest listing more than BAIT_DROP under the
--- wall; then the verdict trusts the wall. Returns { price, baiting, drop (0..1, when baiting), lowest, wall }.
+-- wall, with under BAIT_SHARE of the units below that line; then the verdict trusts the wall. Returns { price, baiting, drop (0..1, when baiting), lowest, wall }.
 function VendorCheck.SaleRef(o)
 	local out = { lowest = o.live, wall = o.wall, baiting = false }
-	if o.live and o.wall and o.wall > 0 and o.live < o.wall * (1 - VendorCheck.BAIT_DROP) then
+	if o.live and o.wall and o.wall > 0 and o.live < o.wall * (1 - VendorCheck.BAIT_DROP)
+		and o.cheap and o.cheap < VendorCheck.BAIT_SHARE then
 		out.baiting, out.drop, out.price = true, 1 - o.live / o.wall, o.wall
 	elseif o.live then
 		out.price = o.live

@@ -129,7 +129,7 @@ T.test("sources: the sale price uses live listings, then the market source, then
 	T.eq(minBuyout, 779); T.eq(market, 536)
 	T.eq(S.SaleRef(1).price, 536)
 	-- live listings from the auction house: the cheapest one far under the wall is the bait
-	mk.AuctionSearch = { Live = function(id) if id == 1 then return { lowest = 514, median = 779 } end end }
+	mk.AuctionSearch = { Live = function(id) if id == 1 then return { lowest = 514, median = 779, cheap = 0.02 } end end }
 	local r = S.SaleRef(1)
 	T.eq(r.baiting, true); T.eq(r.lowest, 514); T.eq(r.wall, 779); T.eq(r.price, 779)
 	mk.AuctionSearch = nil

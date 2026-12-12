@@ -130,7 +130,7 @@ function Sources.SaleRef(itemID)
 	local live = ns.AuctionSearch and ns.AuctionSearch.Live and ns.AuctionSearch.Live(itemID, LIVE_MAX_AGE) or nil
 	local minBuyout, market = Sources.Market(itemID)
 	if not minBuyout and not market then minBuyout = Sources.UnitPrice(itemID) end
-	return ns.VendorCheck.SaleRef({ live = live and live.lowest, wall = live and live.median,
+	return ns.VendorCheck.SaleRef({ live = live and live.lowest, wall = live and live.median, cheap = live and live.cheap,
 		minBuyout = minBuyout, market = market })
 end
 

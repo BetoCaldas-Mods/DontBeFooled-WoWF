@@ -114,10 +114,15 @@ local function L(rows) local out = {} for i, r in ipairs(rows) do out[i] = { pri
 -- (the rest of the 3602 further up the list).
 local HIDE = L({ { 514, 64 }, { 527, 4 }, { 760, 19 }, { 779, 399 }, { 780, 9 }, { 785, 11 }, { 786, 17 }, { 790, 1 },
 	{ 791, 263 }, { 980, 11 }, { 991, 78 }, { 992, 2 }, { 1045, 47 }, { 1051, 6 }, { 1052, 11 }, { 1055, 7 },
-	{ 1073, 2 }, { 1074, 13 }, { 1275, 7 }, { 1400, 2600 } })
+	{ 1073, 2 }, { 1074, 13 }, { 1275, 7 }, { 800, 2600 } })
 -- Demonslaying Potion: a real fall, the volume right behind the cheapest listing.
 local POTION = L({ { 11298, 1 }, { 11898, 9 }, { 11899, 31 }, { 12000, 41 }, { 12060, 44 }, { 12200, 43 },
 	{ 13890, 26 }, { 13920, 11 }, { 13936, 1 }, { 14037, 2 } })
+
+-- Beast Slaying Potion: a real fall under a stale wall; the cheap block holds a third of everything listed.
+local BEAST = L({ { 3800, 189 }, { 3900, 47 }, { 3998, 19 }, { 3999, 26 }, { 4200, 5 }, { 4297, 14 }, { 4298, 46 },
+	{ 4299, 25 }, { 4300, 32 }, { 4400, 90 }, { 4489, 220 }, { 4500, 25 }, { 4508, 5 }, { 4521, 251 }, { 4590, 129 },
+	{ 4599, 38 }, { 4600, 44 }, { 4700, 4 }, { 4769, 52 }, { 4800, 73 }, { 5997, 2390 } })
 
 T.test("vendorcheck: the lowest price and the quantity median of a set of listings", function()
 	T.eq(VC.Lowest({ { price = 500, qty = 1 }, { price = 480, qty = 3 }, { price = 470, qty = 0 } }), 480)
@@ -143,18 +148,35 @@ T.test("vendorcheck: the sale price is the live lowest listing, else the lower o
 	T.eq(VC.SaleRef({}).price, nil)
 end)
 
-T.test("vendorcheck: price baiting is a lowest listing more than 10% under the wall (the quantity median)", function()
+T.test("vendorcheck: the summary of live listings: lowest, wall and the share of units in the cheap block", function()
+	local s = VC.Summary(HIDE)
+	T.eq(s.lowest, 514); T.eq(s.median >= 779, true); T.eq(s.cheap < 0.02, true)
+	s = VC.Summary(BEAST)
+	T.eq(s.lowest, 3800); T.eq(s.median, 5997); T.eq(s.cheap > 0.3, true)
+	T.eq(VC.Summary({}), nil)
+end)
+
+T.test("vendorcheck: price baiting is a small cheap block more than 10% under the wall (the quantity median)", function()
 	-- Thick Hide: the cheap block sits far under the wall
-	local r = VC.SaleRef({ live = VC.Lowest(HIDE), wall = VC.Median(HIDE), market = 541 })
+	local h = VC.Summary(HIDE)
+	local r = VC.SaleRef({ live = h.lowest, wall = h.median, cheap = h.cheap, market = 541 })
 	T.eq(r.baiting, true); T.eq(r.lowest, 514); T.eq(r.wall >= 779, true)
 	T.eq(r.price, r.wall)                               -- the verdict trusts the wall, not the bait
 	T.eq(r.drop > 0.3, true)
 	-- Demonslaying Potion: the cheapest listing is about 6% under the median, a real fall, not bait
-	r = VC.SaleRef({ live = VC.Lowest(POTION), wall = VC.Median(POTION), market = 13951 })
+	local p = VC.Summary(POTION)
+	r = VC.SaleRef({ live = p.lowest, wall = p.median, cheap = p.cheap, market = 13951 })
 	T.eq(r.baiting, false); T.eq(r.price, 11298)
-	-- exactly 10% under is not enough
-	T.eq(VC.SaleRef({ live = 900, wall = 1000 }).baiting, false)
-	T.eq(VC.SaleRef({ live = 899, wall = 1000 }).baiting, true)
+	-- Beast Slaying Potion: 37% under a stale wall, but a third of the units are down there: a real fall
+	local b = VC.Summary(BEAST)
+	r = VC.SaleRef({ live = b.lowest, wall = b.median, cheap = b.cheap })
+	T.eq(r.baiting, false); T.eq(r.price, 3800)
+	-- exactly 10% under is not enough; a cheap block of 15% or more is not bait
+	T.eq(VC.SaleRef({ live = 900, wall = 1000, cheap = 0.01 }).baiting, false)
+	T.eq(VC.SaleRef({ live = 899, wall = 1000, cheap = 0.01 }).baiting, true)
+	T.eq(VC.SaleRef({ live = 899, wall = 1000, cheap = 0.149 }).baiting, true)
+	T.eq(VC.SaleRef({ live = 899, wall = 1000, cheap = 0.15 }).baiting, false)
+	T.eq(VC.SaleRef({ live = 899, wall = 1000 }).baiting, false)       -- share unknown: no warning
 end)
 
 T.test("vendorcheck: a price-baited item in the Sell tab holds the post button for 5 seconds", function()

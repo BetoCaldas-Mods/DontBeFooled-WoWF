@@ -10,7 +10,7 @@ local MAX_PAGES = 5
 
 local results = {}      -- [itemID] = { listings = {...}, time = time(), failed = true|nil }
 -- The listings of any item the auction house showed, also on Blizzard's own buy and sell pages (not only this
--- addon's searches), boiled down to { lowest, median (by quantity), time }. For the vendor check and price baiting.
+-- addon's searches), boiled down to { lowest, median, cheap, time } (VendorCheck.Summary). For the vendor check and price baiting.
 local seen = {}
 local queue = nil       -- { ids = {...}, pos = n, need = {[itemID] = qty}, onItem, onDone }
 local current = nil     -- { itemID, commodity, seq, pages, rows, waitingPage }
@@ -19,24 +19,18 @@ local isOpen = false
 function AuctionSearch.IsOpen() return isOpen end
 function AuctionSearch.Get(itemID) return results[itemID] end
 
-local function summary(listings)
-	local low = ns.VendorCheck.Lowest(listings)
-	return low and { lowest = low, median = ns.VendorCheck.Median(listings) } or nil
-end
-
 local function note(itemID, listings)
-	local s = itemID and summary(listings)
+	local s = itemID and ns.VendorCheck.Summary(listings)
 	if s then s.time = time(); seen[itemID] = s end
 end
 
--- The lowest listing and the quantity median of itemID's listings seen in the last maxAge seconds
--- ({ lowest, median }), or nil.
+-- itemID's listings seen in the last maxAge seconds, boiled down (VendorCheck.Summary), or nil.
 function AuctionSearch.Live(itemID, maxAge)
 	maxAge = maxAge or 600
 	local s = seen[itemID]
 	if s and time() - s.time <= maxAge then return s end
 	local r = results[itemID]
-	if r and not r.failed and time() - r.time <= maxAge then return summary(r.listings) end
+	if r and not r.failed and time() - r.time <= maxAge then return ns.VendorCheck.Summary(r.listings) end
 	return nil
 end
 
