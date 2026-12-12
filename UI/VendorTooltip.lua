@@ -54,7 +54,7 @@ function VendorTooltip.Lines(tooltip)
 	if quest then out[#out + 1] = { text = ns.L.QUEST_ITEM_MARK, r = QUEST_COLOR[1], g = QUEST_COLOR[2], b = QUEST_COLOR[3] } end
 	if sale and sale.baiting then
 		local text = string.format(ns.L.BAIT_MARK, ns.Money.Format(sale.lowest),
-			math.floor(sale.drop * 100 + 0.5), ns.Money.Format(sale.market))
+			math.floor(sale.drop * 100 + 0.5), ns.Money.Format(sale.wall))
 		out[#out + 1] = { text = text, r = BAIT_COLOR[1], g = BAIT_COLOR[2], b = BAIT_COLOR[3] }
 	end
 	return out

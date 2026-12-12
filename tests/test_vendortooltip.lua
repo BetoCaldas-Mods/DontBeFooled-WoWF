@@ -70,7 +70,7 @@ T.test("vendortooltip: a quest item that can be sold gets the verdict and a yell
 end)
 
 T.test("vendortooltip: price baiting adds a red warning in capitals", function()
-	sale = { price = 536, baiting = true, lowest = 480, market = 536, drop = 0.104 }
+	sale = { price = 536, baiting = true, lowest = 480, wall = 536, drop = 0.104 }
 	local lines = VT.Lines(tooltip(10061))
 	local last = lines[#lines]
 	T.eq(last.text:find("PRICE BAITING", 1, true) ~= nil, true)

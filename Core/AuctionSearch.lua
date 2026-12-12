@@ -9,8 +9,8 @@ local TIMEOUT = 10
 local MAX_PAGES = 5
 
 local results = {}      -- [itemID] = { listings = {...}, time = time(), failed = true|nil }
--- The lowest listing of any item whose listings the auction house showed, also on Blizzard's own buy and sell pages
--- (not only this addon's searches): [itemID] = { price, time }. For the vendor check and price baiting.
+-- The listings of any item the auction house showed, also on Blizzard's own buy and sell pages (not only this
+-- addon's searches), boiled down to { lowest, median (by quantity), time }. For the vendor check and price baiting.
 local seen = {}
 local queue = nil       -- { ids = {...}, pos = n, need = {[itemID] = qty}, onItem, onDone }
 local current = nil     -- { itemID, commodity, seq, pages, rows, waitingPage }
@@ -19,17 +19,24 @@ local isOpen = false
 function AuctionSearch.IsOpen() return isOpen end
 function AuctionSearch.Get(itemID) return results[itemID] end
 
-local function note(itemID, listings)
+local function summary(listings)
 	local low = ns.VendorCheck.Lowest(listings)
-	if itemID and low then seen[itemID] = { price = low, time = time() } end
+	return low and { lowest = low, median = ns.VendorCheck.Median(listings) } or nil
 end
 
--- The lowest listing of itemID seen in the last maxAge seconds, or nil.
-function AuctionSearch.Lowest(itemID, maxAge)
+local function note(itemID, listings)
+	local s = itemID and summary(listings)
+	if s then s.time = time(); seen[itemID] = s end
+end
+
+-- The lowest listing and the quantity median of itemID's listings seen in the last maxAge seconds
+-- ({ lowest, median }), or nil.
+function AuctionSearch.Live(itemID, maxAge)
+	maxAge = maxAge or 600
 	local s = seen[itemID]
-	if s and time() - s.time <= (maxAge or 600) then return s.price end
+	if s and time() - s.time <= maxAge then return s end
 	local r = results[itemID]
-	if r and not r.failed and time() - r.time <= (maxAge or 600) then return ns.VendorCheck.Lowest(r.listings) end
+	if r and not r.failed and time() - r.time <= maxAge then return summary(r.listings) end
 	return nil
 end
 

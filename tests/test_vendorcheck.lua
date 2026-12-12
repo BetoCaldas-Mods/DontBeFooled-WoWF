@@ -108,37 +108,51 @@ T.test("vendorcheck: a quest-class item that is not bound to a quest can still b
 	T.eq(VC.IsQuestItem(nil, nil), false)
 end)
 
+-- Listings seen at the auction house, from the screenshots: { {price, qty}, ... }.
+local function L(rows) local out = {} for i, r in ipairs(rows) do out[i] = { price = r[1], qty = r[2] } end return out end
+-- Thick Hide, 2nd screenshot: 4 at 5s 27c were the bait, 64 at 5s 14c its victims, the wall from 7s 60c up
+-- (the rest of the 3602 further up the list).
+local HIDE = L({ { 514, 64 }, { 527, 4 }, { 760, 19 }, { 779, 399 }, { 780, 9 }, { 785, 11 }, { 786, 17 }, { 790, 1 },
+	{ 791, 263 }, { 980, 11 }, { 991, 78 }, { 992, 2 }, { 1045, 47 }, { 1051, 6 }, { 1052, 11 }, { 1055, 7 },
+	{ 1073, 2 }, { 1074, 13 }, { 1275, 7 }, { 1400, 2600 } })
+-- Demonslaying Potion: a real fall, the volume right behind the cheapest listing.
+local POTION = L({ { 11298, 1 }, { 11898, 9 }, { 11899, 31 }, { 12000, 41 }, { 12060, 44 }, { 12200, 43 },
+	{ 13890, 26 }, { 13920, 11 }, { 13936, 1 }, { 14037, 2 } })
+
+T.test("vendorcheck: the lowest price and the quantity median of a set of listings", function()
+	T.eq(VC.Lowest({ { price = 500, qty = 1 }, { price = 480, qty = 3 }, { price = 470, qty = 0 } }), 480)
+	T.eq(VC.Lowest({}), nil); T.eq(VC.Lowest(nil), nil)
+	-- the price at which half the units are reached, whatever order the listings come in
+	T.eq(VC.Median(L({ { 300, 1 }, { 100, 1 }, { 200, 1 } })), 200)
+	T.eq(VC.Median(L({ { 100, 10 }, { 900, 1 } })), 100)
+	T.eq(VC.Median(L({ { 100, 1 }, { 900, 10 } })), 900)
+	T.eq(VC.Median(POTION), 12060)
+	T.eq(VC.Median({}), nil); T.eq(VC.Median(nil), nil)
+end)
+
 T.test("vendorcheck: the sale price is the live lowest listing, else the lower of min buyout and market", function()
-	-- live listings win (seen in the last minutes at the auction house)
-	local r = VC.SaleRef({ live = 514, minBuyout = 779, market = 536 })
+	local r = VC.SaleRef({ live = 514, wall = 530, minBuyout = 779, market = 536 })
 	T.eq(r.price, 514); T.eq(r.baiting, false)
-	-- no live listings: TSM's min buyout can be an old spike, the market value caps it
+	-- no live listings: TSM's min buyout can be an old spike, the market value caps it; never price baiting
 	r = VC.SaleRef({ minBuyout = 779, market = 536 })
 	T.eq(r.price, 536); T.eq(r.baiting, false)
-	r = VC.SaleRef({ minBuyout = 500, market = 536 })
-	T.eq(r.price, 500)
-	-- only one of them
+	T.eq(VC.SaleRef({ minBuyout = 300, market = 1000 }).baiting, false)
+	T.eq(VC.SaleRef({ minBuyout = 500, market = 536 }).price, 500)
 	T.eq(VC.SaleRef({ minBuyout = 700 }).price, 700)
 	T.eq(VC.SaleRef({ market = 700 }).price, 700)
 	T.eq(VC.SaleRef({}).price, nil)
 end)
 
-T.test("vendorcheck: a lowest listing more than 10% under the market value is price baiting", function()
-	-- Thick Hide: 3 listed at 4s 80c against a 5s 36c market value (10.4% down)
-	local r = VC.SaleRef({ live = 480, minBuyout = 779, market = 536 })
-	T.eq(r.baiting, true); T.eq(r.lowest, 480); T.eq(r.market, 536)
-	T.eq(r.price, 536)                                  -- the verdict trusts the market, not the bait
-	T.eq(math.floor(r.drop * 100 + 0.5), 10)
-	-- exactly 10% down is not enough
-	T.eq(VC.SaleRef({ live = 900, market = 1000 }).baiting, false)
-	T.eq(VC.SaleRef({ live = 899, market = 1000 }).baiting, true)
-	-- without live listings TSM's min buyout counts as the lowest listing
-	T.eq(VC.SaleRef({ minBuyout = 400, market = 1000 }).baiting, true)
-	-- no market value: nothing to compare with
-	T.eq(VC.SaleRef({ live = 1, minBuyout = 1000 }).baiting, false)
-end)
-
-T.test("vendorcheck: the lowest price of a set of listings", function()
-	T.eq(VC.Lowest({ { price = 500, qty = 1 }, { price = 480, qty = 3 }, { price = 470, qty = 0 } }), 480)
-	T.eq(VC.Lowest({}), nil); T.eq(VC.Lowest(nil), nil)
+T.test("vendorcheck: price baiting is a lowest listing more than 10% under the wall (the quantity median)", function()
+	-- Thick Hide: the cheap block sits far under the wall
+	local r = VC.SaleRef({ live = VC.Lowest(HIDE), wall = VC.Median(HIDE), market = 541 })
+	T.eq(r.baiting, true); T.eq(r.lowest, 514); T.eq(r.wall >= 779, true)
+	T.eq(r.price, r.wall)                               -- the verdict trusts the wall, not the bait
+	T.eq(r.drop > 0.3, true)
+	-- Demonslaying Potion: the cheapest listing is about 6% under the median, a real fall, not bait
+	r = VC.SaleRef({ live = VC.Lowest(POTION), wall = VC.Median(POTION), market = 13951 })
+	T.eq(r.baiting, false); T.eq(r.price, 11298)
+	-- exactly 10% under is not enough
+	T.eq(VC.SaleRef({ live = 900, wall = 1000 }).baiting, false)
+	T.eq(VC.SaleRef({ live = 899, wall = 1000 }).baiting, true)
 end)

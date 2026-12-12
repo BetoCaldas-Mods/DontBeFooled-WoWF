@@ -128,9 +128,9 @@ T.test("sources: the sale price uses live listings, then the market source, then
 	local minBuyout, market = S.Market(1)
 	T.eq(minBuyout, 779); T.eq(market, 536)
 	T.eq(S.SaleRef(1).price, 536)
-	-- live listings from the auction house: the bait shows
-	mk.AuctionSearch = { Lowest = function(id) return id == 1 and 480 or nil end }
+	-- live listings from the auction house: the cheapest one far under the wall is the bait
+	mk.AuctionSearch = { Live = function(id) if id == 1 then return { lowest = 514, median = 779 } end end }
 	local r = S.SaleRef(1)
-	T.eq(r.baiting, true); T.eq(r.lowest, 480); T.eq(r.price, 536)
+	T.eq(r.baiting, true); T.eq(r.lowest, 514); T.eq(r.wall, 779); T.eq(r.price, 779)
 	mk.AuctionSearch = nil
 end)

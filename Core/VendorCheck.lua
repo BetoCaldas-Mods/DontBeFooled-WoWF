@@ -14,8 +14,10 @@ VendorCheck.AH_CUT = 0.05
 VendorCheck.MIN_DEPOSIT = 1
 VendorCheck.RATE = { [2] = 0.05, [8] = 0.20, [24] = 0.60 }
 
--- Price baiting: a few units listed well under the usual price so that sellers follow them down, then bought up.
--- A lowest listing more than BAIT_DROP under the market value is treated as one.
+-- Price baiting: a few units listed under the usual price; other sellers undercut them, and the baiter buys up those
+-- victims (cheapest first) and keeps the bait, which ends up above them. So the sign is the whole cheap block sitting
+-- far under the wall, where most of the units are listed: a lowest listing more than BAIT_DROP under the quantity
+-- median of the live listings. A real fall has its volume right behind the cheapest listing, and no wall above.
 VendorCheck.BAIT_DROP = 0.10
 
 -- The lowest unit price of a set of listings ({price, qty}), or nil.
@@ -27,23 +29,40 @@ function VendorCheck.Lowest(listings)
 	return low
 end
 
--- The auction house price a sale is judged on. o = { live = lowest listing seen in the last minutes, minBuyout and
--- market = TSM's DBMinBuyout and region market average (DBRegionMarketAvg) } (copper, each may be nil). The live lowest listing wins; without one, the
--- lower of min buyout and market (an old min buyout spike must not say "auction house"). When the lowest listing
--- (live, else min buyout) is more than BAIT_DROP under the market value it is price baiting: the verdict trusts the
--- market value instead. Returns { price, baiting, drop (0..1, when baiting), lowest, market }.
+-- The quantity median of a set of listings: the unit price at which half of all the units listed are reached,
+-- cheapest first. Nil without listings.
+function VendorCheck.Median(listings)
+	local rows, total = {}, 0
+	for _, l in ipairs(listings or {}) do
+		if (l.qty or 0) > 0 and type(l.price) == "number" then
+			rows[#rows + 1] = l
+			total = total + l.qty
+		end
+	end
+	if total == 0 then return nil end
+	table.sort(rows, function(x, y) return x.price < y.price end)
+	local count = 0
+	for _, l in ipairs(rows) do
+		count = count + l.qty
+		if count * 2 >= total then return l.price end
+	end
+end
+
+-- The auction house price a sale is judged on. o = { live = lowest listing and wall = quantity median of the listings
+-- seen in the last minutes, minBuyout = TSM's DBMinBuyout, market = TSM's region market average } (copper, each may
+-- be nil). The live lowest listing wins; without one, the lower of min buyout and market (an old min buyout spike
+-- must not say "auction house"). Price baiting needs live listings: a lowest listing more than BAIT_DROP under the
+-- wall; then the verdict trusts the wall. Returns { price, baiting, drop (0..1, when baiting), lowest, wall }.
 function VendorCheck.SaleRef(o)
-	local lowest = o.live or o.minBuyout
-	local market = o.market
-	local out = { lowest = lowest, market = market, baiting = false }
-	if lowest and market and market > 0 and lowest < market * (1 - VendorCheck.BAIT_DROP) then
-		out.baiting, out.drop, out.price = true, 1 - lowest / market, market
+	local out = { lowest = o.live, wall = o.wall, baiting = false }
+	if o.live and o.wall and o.wall > 0 and o.live < o.wall * (1 - VendorCheck.BAIT_DROP) then
+		out.baiting, out.drop, out.price = true, 1 - o.live / o.wall, o.wall
 	elseif o.live then
 		out.price = o.live
-	elseif o.minBuyout and market then
-		out.price = math.min(o.minBuyout, market)
+	elseif o.minBuyout and o.market then
+		out.price = math.min(o.minBuyout, o.market)
 	else
-		out.price = o.minBuyout or market
+		out.price = o.minBuyout or o.market
 	end
 	return out
 end

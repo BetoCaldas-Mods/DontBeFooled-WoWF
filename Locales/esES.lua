@@ -79,7 +79,7 @@ ns.AddLocale({ "esES", "esMX" }, {
 	AH_DETAIL = "Rinde ~%s, %s que el vendedor (%s)",
 	VENDOR_DETAIL = "Casa de subastas: ~%s, %s",
 	QUEST_ITEM_MARK = "Objeto de misión: comprueba que ninguna de tus misiones lo necesite",
-	BAIT_MARK = "PRICE BAITING: LA OFERTA MÁS BARATA (%s) ESTÁ UN %d%% POR DEBAJO DE LA MEDIA DE MERCADO DE LA REGIÓN (%s). NO VENDAS AHORA",
+	BAIT_MARK = "PRICE BAITING: LA OFERTA MÁS BARATA (%s) ESTÁ UN %d%% POR DEBAJO DE DONDE SE OFRECE LA MAYORÍA (%s). NO VENDAS AHORA",
 	MARGIN_MORE = "%d%% más",
 	MARGIN_LESS = "%d%% menos",
 	BELOW_MIN = "por debajo de tu mínimo del %d%%",
