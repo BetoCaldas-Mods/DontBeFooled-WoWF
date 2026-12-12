@@ -80,6 +80,8 @@ ns.AddLocale({ "ruRU" }, {
 	VENDOR_DETAIL = "Аукцион: ~%s, %s",
 	QUEST_ITEM_MARK = "Предмет для задания: убедитесь, что он больше не нужен ни одному вашему заданию",
 	BAIT_MARK = "PRICE BAITING: САМЫЙ ДЕШЁВЫЙ ЛОТ (%s) НА %d%% НИЖЕ ЦЕНЫ БОЛЬШИНСТВА ЛОТОВ (%s). НЕ ПРОДАВАЙТЕ СЕЙЧАС",
+	BAIT_POST_WARN = "PRICE BAITING: НА %d%% НИЖЕ ЦЕНЫ БОЛЬШИНСТВА ЛОТОВ",
+	BAIT_POST_WAIT = "Подождите %d…",
 	MARGIN_MORE = "%d%% больше",
 	MARGIN_LESS = "%d%% меньше",
 	BELOW_MIN = "ниже вашего минимума %d%%",

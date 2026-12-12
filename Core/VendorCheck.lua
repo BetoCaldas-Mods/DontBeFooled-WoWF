@@ -67,6 +67,18 @@ function VendorCheck.SaleRef(o)
 	return out
 end
 
+-- How long the auction house's post button stays covered when a price-baited item is put in the Sell tab.
+VendorCheck.POST_WAIT = 5
+
+-- The seconds left (rounded up) before a price-baited item may be posted, 0 once over, or nil when there is nothing
+-- to warn about. st keeps the item and when its countdown began; a new marked item, or one put back after an unmarked
+-- one, starts again.
+function VendorCheck.PostWait(st, itemID, baiting, now)
+	if not itemID or not baiting then st.item, st.start = nil, nil; return nil end
+	if st.item ~= itemID then st.item, st.start = itemID, now end
+	return math.max(0, math.ceil(VendorCheck.POST_WAIT - (now - st.start) - 1e-9))
+end
+
 -- An item of the Quest class (12) that is not bound to its quest (bind type 4) sells like any other item, but some
 -- quest may still need it: the bars show it at its best destination and the tooltip warns.
 local QUEST_CLASS, BIND_QUEST = 12, 4

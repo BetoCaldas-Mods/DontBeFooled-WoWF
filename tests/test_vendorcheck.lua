@@ -156,3 +156,17 @@ T.test("vendorcheck: price baiting is a lowest listing more than 10% under the w
 	T.eq(VC.SaleRef({ live = 900, wall = 1000 }).baiting, false)
 	T.eq(VC.SaleRef({ live = 899, wall = 1000 }).baiting, true)
 end)
+
+T.test("vendorcheck: a price-baited item in the Sell tab holds the post button for 5 seconds", function()
+	local st = {}
+	T.eq(VC.PostWait(st, nil, false, 100), nil)              -- nothing in the Sell tab
+	T.eq(VC.PostWait(st, 7, false, 100), nil)                -- not baiting
+	T.eq(VC.PostWait(st, 7, true, 101), 5)                   -- marked: the countdown starts
+	T.eq(VC.PostWait(st, 7, true, 102.2), 4)
+	T.eq(VC.PostWait(st, 7, true, 105.9), 1)
+	T.eq(VC.PostWait(st, 7, true, 106), 0)                   -- over: the button is free, the warning stays
+	T.eq(VC.PostWait(st, 7, true, 200), 0)
+	T.eq(VC.PostWait(st, 8, true, 201), 5)                   -- another marked item starts again
+	VC.PostWait(st, 9, false, 202)                           -- an unmarked one in between
+	T.eq(VC.PostWait(st, 8, true, 203), 5)                   -- back to the marked one: again
+end)
