@@ -25,6 +25,7 @@ local frame, current, showIgnored, pending
 -- Changes asked for in combat, applied at PLAYER_REGEN_ENABLED: a bar to show (dest), a hide, or a rebuild.
 local afterCombat
 local buttons = {}
+local order = {}   -- where each item sat when the bar last showed it (Bars.Remember); reset when the bar opens
 -- Bag items whose data was not loaded at the last scan: only their GET_ITEM_INFO_RECEIVED triggers a rescan (the event
 -- fires for every item the client loads, hundreds a second while the auction house is browsed).
 local waiting = {}
@@ -265,7 +266,8 @@ function DestinationBar.Refresh()
 		return
 	end
 	local L = ns.L
-	local list = ns.Bars.Build(scan(), current, ns.db.ignored, showIgnored)
+	local list = ns.Bars.Build(scan(), current, ns.db.ignored, showIgnored, order)
+	ns.Bars.Remember(order, list)
 	frame.title:SetText(L.BAR_TITLE:format(L[NAMES[current]], #list))
 	frame.ignored:SetText(showIgnored and L.BAR_BACK or L.BAR_IGNORED)
 	frame.hint:SetText(L[ns.Bars.HintKey(current, showIgnored)])
@@ -316,6 +318,7 @@ function DestinationBar.Show(dest)
 	end
 	if not frame then create() end
 	current, showIgnored = dest, false
+	order = {}
 	place()
 	frame:Show()
 	DestinationBar.Refresh()

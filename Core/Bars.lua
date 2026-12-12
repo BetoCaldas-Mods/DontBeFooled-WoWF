@@ -9,7 +9,9 @@ ns.Bars = Bars
 -- first stack's bag and slot kept for the tooltip), highest total first, then by item ID. Ignored items are left
 -- out, or kept with ignored = true when showIgnored. A price-baited entry (baiting = true) shows in the vendor and the
 -- auction house bars alike, marked, whatever its destination.
-function Bars.Build(entries, dest, ignored, showIgnored)
+-- order (optional, kept with Bars.Remember) holds the places icons had when last shown: they keep them, so icons
+-- don't jump around while the window is open and prices come in; new ones go after them, highest total first.
+function Bars.Build(entries, dest, ignored, showIgnored, order)
 	ignored = ignored or {}
 	local byItem, list = {}, {}
 	for _, e in ipairs(entries or {}) do
@@ -27,11 +29,24 @@ function Bars.Build(entries, dest, ignored, showIgnored)
 		end
 	end
 	for _, icon in ipairs(list) do icon.total = icon.value * icon.count end
+	order = order or {}
 	table.sort(list, function(a, b)
+		local ra, rb = order[a.itemID], order[b.itemID]
+		if ra and rb then return ra < rb end
+		if ra or rb then return ra ~= nil end
 		if a.total ~= b.total then return a.total > b.total end
 		return a.itemID < b.itemID
 	end)
 	return list
+end
+
+-- Keeps the places of the icons just shown, for the next Bars.Build; items already placed keep theirs.
+function Bars.Remember(order, list)
+	local n = 0
+	for _, r in pairs(order) do if r > n then n = r end end
+	for _, icon in ipairs(list) do
+		if not order[icon.itemID] then n = n + 1; order[icon.itemID] = n end
+	end
 end
 
 -- Adds the item to the ignore list or takes it out; returns true when it is now ignored.
