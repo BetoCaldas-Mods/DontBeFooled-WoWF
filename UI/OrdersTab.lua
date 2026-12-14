@@ -294,8 +294,9 @@ local function darkmoonRow(deps, id, data, count, tickets, total, via, tier, cra
 			tickets = { text = tostring(tickets) },
 			item = { money = total },
 			craft = { dash = not craft, craft = craft and function()
-				-- already on the list: only the mode changes, its number of turn-ins stays
+				-- already on the list: it takes this row's number of turn-ins too, so the list matches what is shown
 				if ns.List.HasOrder(lists, "darkmoon", id) then
+					ns.List.SetOrderQty(lists, "darkmoon", id, count)
 					ns.List.SetOrderMode(lists, "darkmoon", id, "mat")
 				else
 					ns.List.AddOrder(lists, "darkmoon", id, count, "mat")

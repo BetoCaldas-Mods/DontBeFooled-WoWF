@@ -88,8 +88,11 @@ local function orderRow(it, indent)
 		label = (data.n > 1 and (data.n .. "x ") or "") .. (ns.Recipes.ItemName(data.i) or "...")
 		craftable = ns.Known.CrafterOf(data.i) ~= nil
 	elseif kind == "darkmoon" then
-		-- one turn-in's worth in the label; the quantity box counts turn-ins
-		label = L.EVENT_DARKMOON .. ": " .. UI.DarkmoonLabel(id, ns.DarkmoonData.turnins[id])
+		-- the items of all the turn-ins and how many are owned (handed in first); the quantity box counts turn-ins
+		local data = ns.DarkmoonData.turnins[id]
+		local owned = ns.Sources.Owned(id) or 0
+		label = L.EVENT_DARKMOON .. ": " .. (ns.Recipes.ItemName(id) or "...") .. "  " .. UI.COLORS.MUTED
+			.. string.format(L.HAVE, data.n * (it.qty or 1), owned) .. "|r"
 		craftable = ns.Known.CrafterOf(id) ~= nil
 	else
 		local data = ns.OrderData.crates[id]
