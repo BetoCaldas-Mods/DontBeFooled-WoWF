@@ -14,6 +14,89 @@ VendorCheck.AH_CUT = 0.05
 VendorCheck.MIN_DEPOSIT = 1
 VendorCheck.RATE = { [2] = 0.05, [8] = 0.20, [24] = 0.60 }
 
+-- Price baiting: a few units listed under the usual price; other sellers undercut them, and the baiter buys up those
+-- victims (cheapest first) and keeps the bait, which ends up above them. So the sign is the whole cheap block sitting
+-- far under the wall, where most of the units are listed: a lowest listing more than BAIT_DROP under the quantity
+-- median of the live listings. And the block must be small (under BAIT_SHARE of all the units listed): the baiter has
+-- to buy every victim. A real fall fills the cheap block, even under a stale wall of old listings nobody buys.
+VendorCheck.BAIT_DROP = 0.10
+VendorCheck.BAIT_SHARE = 0.15
+
+-- The lowest unit price of a set of listings ({price, qty}), or nil.
+function VendorCheck.Lowest(listings)
+	local low
+	for _, l in ipairs(listings or {}) do
+		if (l.qty or 0) > 0 and type(l.price) == "number" and (not low or l.price < low) then low = l.price end
+	end
+	return low
+end
+
+-- The quantity median of a set of listings: the unit price at which half of all the units listed are reached,
+-- cheapest first. Nil without listings.
+function VendorCheck.Median(listings)
+	local rows, total = {}, 0
+	for _, l in ipairs(listings or {}) do
+		if (l.qty or 0) > 0 and type(l.price) == "number" then
+			rows[#rows + 1] = l
+			total = total + l.qty
+		end
+	end
+	if total == 0 then return nil end
+	table.sort(rows, function(x, y) return x.price < y.price end)
+	local count = 0
+	for _, l in ipairs(rows) do
+		count = count + l.qty
+		if count * 2 >= total then return l.price end
+	end
+end
+
+-- Live listings boiled down: { lowest, median (the wall), cheap = share of the units listed more than BAIT_DROP under
+-- the median }, or nil without listings.
+function VendorCheck.Summary(listings)
+	local lowest, median = VendorCheck.Lowest(listings), VendorCheck.Median(listings)
+	if not lowest then return nil end
+	local below, total = 0, 0
+	for _, l in ipairs(listings) do
+		if (l.qty or 0) > 0 and type(l.price) == "number" then
+			total = total + l.qty
+			if l.price < median * (1 - VendorCheck.BAIT_DROP) then below = below + l.qty end
+		end
+	end
+	return { lowest = lowest, median = median, cheap = below / total }
+end
+
+-- The auction house price a sale is judged on. o = { live = lowest listing and wall = quantity median of the listings
+-- seen in the last minutes, cheap = share of the units in the cheap block, minBuyout = TSM's DBMinBuyout, market = TSM's region market average } (copper, each may
+-- be nil). The live lowest listing wins; without one, the lower of min buyout and market (an old min buyout spike
+-- must not say "auction house"). Price baiting needs live listings: a lowest listing more than BAIT_DROP under the
+-- wall, with under BAIT_SHARE of the units below that line; then the verdict trusts the wall. Returns { price, baiting, drop (0..1, when baiting), lowest, wall }.
+function VendorCheck.SaleRef(o)
+	local out = { lowest = o.live, wall = o.wall, baiting = false }
+	if o.live and o.wall and o.wall > 0 and o.live < o.wall * (1 - VendorCheck.BAIT_DROP)
+		and o.cheap and o.cheap < VendorCheck.BAIT_SHARE then
+		out.baiting, out.drop, out.price = true, 1 - o.live / o.wall, o.wall
+	elseif o.live then
+		out.price = o.live
+	elseif o.minBuyout and o.market then
+		out.price = math.min(o.minBuyout, o.market)
+	else
+		out.price = o.minBuyout or o.market
+	end
+	return out
+end
+
+-- How long the auction house's post button stays covered when a price-baited item is put in the Sell tab.
+VendorCheck.POST_WAIT = 5
+
+-- The seconds left (rounded up) before a price-baited item may be posted, 0 once over, or nil when there is nothing
+-- to warn about. st keeps the item and when its countdown began; a new marked item, or one put back after an unmarked
+-- one, starts again.
+function VendorCheck.PostWait(st, itemID, baiting, now)
+	if not itemID or not baiting then st.item, st.start = nil, nil; return nil end
+	if st.item ~= itemID then st.item, st.start = itemID, now end
+	return math.max(0, math.ceil(VendorCheck.POST_WAIT - (now - st.start) - 1e-9))
+end
+
 -- An item of the Quest class (12) that is not bound to its quest (bind type 4) sells like any other item, but some
 -- quest may still need it: the bars show it at its best destination and the tooltip warns.
 local QUEST_CLASS, BIND_QUEST = 12, 4

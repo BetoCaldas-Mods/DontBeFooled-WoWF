@@ -57,3 +57,35 @@ end)
 T.test("bars: the sell macro uses the bag slot, never in combat", function()
 	T.eq(B.UseMacro(0, 5), "/use [nocombat] 0 5"); T.eq(B.UseMacro(4, 12), "/use [nocombat] 4 12")
 end)
+
+T.test("bars: a price-baited item shows in the vendor and auction bars, marked, and never acts", function()
+	local e = {
+		{ itemID = 7, count = 2, bag = 0, slot = 1, dest = "vendor", value = 536, baiting = true },
+		{ itemID = 8, count = 1, bag = 0, slot = 2, dest = "vendor", value = 10 },
+	}
+	local v = B.Build(e, "vendor", {}, false)
+	T.eq(#v, 2); T.eq(v[1].itemID, 7); T.eq(v[1].baiting, true)
+	local a = B.Build(e, "auction", {}, false)
+	T.eq(#a, 1); T.eq(a[1].itemID, 7); T.eq(a[1].baiting, true)
+	T.eq(#B.Build(e, "disenchant", {}, false), 0)
+	T.eq(B.ClickAction("vendor", false, true), nil); T.eq(B.ClickAction("auction", false, true), nil)
+end)
+
+T.test("bars: with an order kept from before, icons stay put when values change; new ones go after them", function()
+	local order = {}
+	local list = B.Build(E, "vendor", {}, false, order)
+	T.eq(list[1].itemID, 1); T.eq(list[2].itemID, 2); T.eq(list[3].itemID, 4)
+	B.Remember(order, list)
+	-- item 4 is now worth far more (a live price came in), and item 9 shows up
+	local changed = {
+		{ itemID = 4, count = 1, bag = 0, slot = 5, dest = "vendor", value = 999 },
+		{ itemID = 9, count = 1, bag = 0, slot = 6, dest = "vendor", value = 500 },
+		{ itemID = 2, count = 1, bag = 0, slot = 2, dest = "vendor", value = 70 },
+		{ itemID = 1, count = 5, bag = 0, slot = 1, dest = "vendor", value = 10 },
+	}
+	list = B.Build(changed, "vendor", {}, false, order)
+	T.eq(list[1].itemID, 1); T.eq(list[2].itemID, 2); T.eq(list[3].itemID, 4); T.eq(list[4].itemID, 9)
+	-- without an order, by value as before
+	list = B.Build(changed, "vendor", {}, false)
+	T.eq(list[1].itemID, 4)
+end)
